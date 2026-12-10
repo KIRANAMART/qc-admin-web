@@ -1,0 +1,56 @@
+# qc-admin-web
+
+Admin web portal for KiranaMart company staff (super admin, city head, store manager, ...). Modules M01 to M16 from doc 13. Built on Next.js 16 (App Router), React 19, TypeScript, Tailwind 4 and shadcn/ui, starting from the MIT next-shadcn-dashboard-starter (licence in `third_party/`).
+
+## Commands (pnpm only, Node 22)
+| Task | Command |
+|---|---|
+| Install | `pnpm install` |
+| Run (dev) | `pnpm dev` then open http://localhost:3000/dashboard/overview |
+| Build | `pnpm build` |
+| Type check | `pnpm typecheck` |
+| Lint | `pnpm lint` (oxlint) |
+| Format | `pnpm format` (oxfmt) |
+| **Tests** | Not set up yet. Vitest + Testing Library and a Playwright smoke test come in KAN-59 (ADM-6). Until then, "tests" = `pnpm typecheck && pnpm lint && pnpm build`. |
+
+Husky runs lint-staged (oxfmt) on commit and `pnpm build` on push.
+
+## Structure and rules
+- Routes in `src/app/dashboard/<module>`; feature code in `src/features/<module>` (components, api, schemas); shared UI in `src/components`.
+- UI components come from shadcn/ui now and from `@qc/ui-web` + `@qc/tokens` after KAN-56 (ADM-3). Don't restyle components locally; change the design system instead.
+- Sidebar items are config-driven and permission-aware (KAN-57). A page a role can't access must return 403.
+- Data from the backend goes through the generated `/admin/v1` API client with TanStack Query (KAN-58). Don't hand-write fetch calls to the backend.
+- Auth: Clerk was removed. Our own Laravel auth with httpOnly cookies comes in KAN-55. Never store tokens in localStorage.
+- Forms: TanStack Form + Zod schemas. Tables: TanStack Table via `src/components/data-table`.
+
+## How we work (all KiranaMart repos)
+- Every change starts from a Jira ticket in project **KAN** (kiranamartshop.atlassian.net).
+- Branch: `KAN-123-short-name` from `main`. Commits and PR title start with `KAN-123: `.
+- Never push to `main`. Open a PR and fill the template: paste the Jira acceptance criteria the bot posts, tick only what is really done, tick the Definition of Done.
+- PR checks that must be green: Jira key in branch/title, Jira acceptance criteria ticked, Definition of Done ticked, secret scan (gitleaks), plus this repo's own quality job.
+- Rules: [CONTRIBUTING.md](CONTRIBUTING.md) and the [working agreement](https://github.com/KIRANAMART/qc-ci-templates/blob/main/WORKING_AGREEMENT.md).
+
+## Design docs (source of truth for requirements)
+| Doc | Link |
+|---|---|
+| 01 BRD | https://claude.ai/artifact/JTCgwKczSLmZze9zcMJ43w |
+| 02 Questionnaire and decision register | https://claude.ai/artifact/R8cbQzzZYrVgCoAWe9CrpC |
+| 03 SRS | https://claude.ai/artifact/6rgPpw854w5VnDjYR7HTc4 |
+| 04 Solution architecture HLD/LLD | https://claude.ai/artifact/1MQMzWm4Z4xTzq8EPTjha4 |
+| 05 App architecture web and mobile | https://claude.ai/artifact/HMGKFegPAH3rUNrb1WpBnM |
+| 06 DB design and ERD | https://claude.ai/artifact/79VxMBMY1ZtptHvjjP1XgG |
+| 07 API and integration contracts | https://claude.ai/artifact/SrZXjdhHknnDG26tfYYETu |
+| 08 Business workflows and state machines | https://claude.ai/artifact/NW66Hq5jYQi6ZNrWCbZSsp |
+| 09 Security and privacy | https://claude.ai/artifact/9VoP5hiviHzfj2SzLc8iim |
+| 10 DevOps and deployment | https://claude.ai/artifact/Hf4o6Vg9S92mU7pN2972Nd |
+| 11 Roadmap and milestones | https://claude.ai/artifact/PvrnXChC1ZoqnMXayCXooi |
+| 12 Claude Code skills and plugins | https://claude.ai/artifact/Jgd5AU6LWepc7fUMK91z93 |
+| 13 Admin web modules and theme | https://claude.ai/artifact/7Y8944sJj8UgRVEte1MGqF |
+| 14 Sprint 0 kickoff plan | https://claude.ai/artifact/Bq1ZFCtqpp8H64za8uCxFi |
+
+## Never do
+- **This repo is public.** Never commit secrets, API keys, tokens, passwords, `.env` files or customer data. Secrets live in AWS Secrets Manager; local values go in `.env` (git-ignored).
+- Never push to `main`, force-push shared branches, or merge without green checks and a review.
+- Never edit generated code by hand (generated API clients, lockfiles except through the package manager).
+- Never disable, skip or delete a test or check to make CI pass. Fix the cause.
+- Never add a dependency without saying why in the PR.
