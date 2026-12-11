@@ -23,4 +23,4 @@ jobs:
 
   quality:
     if: github.event.action != 'edited'
-    uses: KIRANAMART/qc-ci-templates/.github/workflows/node-quality.yml@v1
+    uses: KIRANAMART/qc-ci-templates/.github/workflows/node-quality.yml@KAN-27-reusable-quality
