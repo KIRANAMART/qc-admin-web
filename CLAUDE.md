@@ -20,7 +20,7 @@ Husky runs lint-staged (oxfmt) on commit and `pnpm build` on push.
 - UI components come from shadcn/ui now and from `@qc/ui-web` + `@qc/tokens` after KAN-56 (ADM-3). Don't restyle components locally; change the design system instead.
 - Sidebar items are config-driven and permission-aware (KAN-57). A page a role can't access must return 403.
 - Data from the backend goes through the generated `/admin/v1` API client with TanStack Query (KAN-58). Don't hand-write fetch calls to the backend.
-- Auth: Clerk was removed. Our own Laravel auth with httpOnly cookies comes in KAN-55. Never store tokens in localStorage.
+- Auth (KAN-55): `src/lib/auth` with an adapter (`AUTH_MODE=mock` locally, `laravel` once the backend auth API exists). Tokens live only in httpOnly cookies set by `src/app/api/auth/*`; `src/proxy.ts` sends visitors without a session to `/login`, and the dashboard layout verifies the token. Never store tokens in localStorage or read them in client code.
 - Forms: TanStack Form + Zod schemas. Tables: TanStack Table via `src/components/data-table`.
 
 ## How we work (all KiranaMart repos)

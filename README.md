@@ -22,7 +22,18 @@ pnpm dev                        # http://localhost:3000
 | `pnpm format` | oxfmt |
 
 ## Theme
-Built on [next-shadcn-dashboard-starter](https://github.com/Kiranism/next-shadcn-dashboard-starter) by Kiranism (MIT, licence kept in `third_party/`). Demo features (kanban, chat, AI chat, examples) and Clerk were removed. Our own Laravel auth comes in KAN-55.
+Built on [next-shadcn-dashboard-starter](https://github.com/Kiranism/next-shadcn-dashboard-starter) by Kiranism (MIT, licence kept in `third_party/`). Demo features (kanban, chat, AI chat, examples) and the starter's third-party auth were removed. Login uses our own auth layer (KAN-55): see "Local login" below.
+
+## Local login
+Until the backend auth API exists, the portal uses a mock login (`AUTH_MODE=mock`).
+
+```bash
+cp .env.example .env.local
+# then fill in AUTH_SESSION_SECRET (openssl rand -base64 32) and MOCK_ADMIN_PASSWORD (any 8+ chars)
+pnpm dev
+```
+
+Open http://localhost:3000/dashboard: you are sent to `/login`. Sign in with `MOCK_ADMIN_EMAIL` (or `MOCK_ADMIN_PHONE`) and `MOCK_ADMIN_PASSWORD`. The session lives in httpOnly cookies `qc_admin_at` (15 min) and `qc_admin_rt` (7 days, rotated). Mock mode refuses to start when `APP_ENV=production`.
 
 ## How we work
 - Branch from a Jira ticket: `KAN-123-short-name`
