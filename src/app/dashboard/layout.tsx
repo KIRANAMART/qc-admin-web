@@ -7,10 +7,12 @@ import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { getCurrentUser } from '@/lib/auth/session';
 
 export const metadata: Metadata = {
-  title: 'Next Shadcn Dashboard Starter',
-  description: 'Basic dashboard with Next.js and Shadcn',
+  title: 'KiranaMart Admin',
+  description: 'KiranaMart admin portal',
   robots: {
     index: false,
     follow: false
@@ -18,6 +20,11 @@ export const metadata: Metadata = {
 };
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+  // The proxy only checks that a session cookie exists; here the token itself is verified.
+  // An invalid token goes through the refresh route, which rotates it or clears the
+  // cookies and ends at /login (so /login never bounces back here with a bad cookie).
+  if (!(await getCurrentUser())) redirect('/api/auth/refresh?next=/dashboard/overview');
+
   // Persisting the sidebar state in the cookie.
   const cookieStore = await cookies();
   const defaultOpen = cookieStore.get('sidebar_state')?.value === 'true';

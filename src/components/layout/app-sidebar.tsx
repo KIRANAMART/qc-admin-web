@@ -6,6 +6,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import {
@@ -30,6 +31,7 @@ import type { NavGroup, NavItem } from '@/types';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Icons } from '@/components/icons';
+import { useSession } from '@/features/auth/hooks/use-session';
 
 // Nav styling lives here so ui/sidebar.tsx stays identical to upstream.
 // Active = soft pill + medium weight + primary-coloured icon. Hover is the same pill at 30%,
@@ -241,6 +243,7 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
 
 function NavUser() {
   const router = useRouter();
+  const { user, logout } = useSession();
   const { isMobile, state } = useSidebar();
   const railMenu = state === 'collapsed' && !isMobile;
 
@@ -257,7 +260,7 @@ function NavUser() {
             }
           >
             <Icons.account />
-            <span className='truncate'>Account</span>
+            <span className='truncate'>{user?.name ?? 'Account'}</span>
             <Icons.chevronsUpDown className='text-muted-foreground ml-auto size-4' />
           </DropdownMenuTrigger>
           {/* Desktop: opens to the right, bottom edge aligned with the content panel
@@ -271,7 +274,14 @@ function NavUser() {
             alignOffset={isMobile ? 0 : -8}
           >
             <DropdownMenuGroup>
-              <DropdownMenuLabel>Account</DropdownMenuLabel>
+              <DropdownMenuLabel>
+                <span className='block truncate'>{user?.name ?? 'Account'}</span>
+                {user && (
+                  <span className='text-muted-foreground block truncate text-xs font-normal'>
+                    {user.email}
+                  </span>
+                )}
+              </DropdownMenuLabel>
               <DropdownMenuItem onClick={() => router.push('/dashboard/notifications')}>
                 <Icons.notification />
                 Notifications
@@ -281,6 +291,11 @@ function NavUser() {
                 Settings
               </DropdownMenuItem>
             </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => void logout()}>
+              <Icons.logout />
+              Log out
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
