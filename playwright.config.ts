@@ -1,0 +1,41 @@
+import { defineConfig, devices } from '@playwright/test';
+
+// Smoke tests against a production build (KAN-59). Run: pnpm test:e2e
+const PORT = 3100;
+
+export const E2E_ADMIN = {
+  email: 'admin@kiranamart.local',
+  phone: '9876543210',
+  // Throwaway value for the mock adapter in tests only; never a real credential.
+  password: 'e2e-mock-only-pass'
+};
+
+export default defineConfig({
+  testDir: './e2e',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    trace: 'retain-on-failure'
+  },
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  webServer: {
+    // CI builds in an earlier step; locally this builds first.
+    command: process.env.CI
+      ? `pnpm exec next start -p ${PORT}`
+      : `pnpm build && pnpm exec next start -p ${PORT}`,
+    url: `http://localhost:${PORT}/login`,
+    reuseExistingServer: !process.env.CI,
+    timeout: 240_000,
+    env: {
+      AUTH_MODE: 'mock',
+      APP_ENV: 'test',
+      AUTH_SESSION_SECRET: 'e2e-test-secret-e2e-test-secret-000000',
+      MOCK_ADMIN_EMAIL: E2E_ADMIN.email,
+      MOCK_ADMIN_PHONE: E2E_ADMIN.phone,
+      MOCK_ADMIN_PASSWORD: E2E_ADMIN.password
+    }
+  }
+});

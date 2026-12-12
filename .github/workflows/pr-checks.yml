@@ -1,5 +1,5 @@
 # PR checks for this repo. Governance rules live in KIRANAMART/qc-ci-templates.
-# Lint, type-check, tests and build jobs are added to this file when the app code lands (ticket CI-1).
+# quality = shared lint, typecheck, unit tests (Vitest), build. e2e = Playwright smoke on a production build (KAN-59).
 name: pr-checks
 
 on:
@@ -23,3 +23,34 @@ jobs:
 
   quality:
     uses: KIRANAMART/qc-ci-templates/.github/workflows/node-quality.yml@v1
+
+  e2e:
+    name: Playwright smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Build
+        run: pnpm build
+        env:
+          AUTH_MODE: mock
+          APP_ENV: test
+      - name: Smoke tests
+        run: pnpm test:e2e
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

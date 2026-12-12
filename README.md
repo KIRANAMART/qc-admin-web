@@ -18,6 +18,8 @@ pnpm dev                        # http://localhost:3000
 | `pnpm dev` | Dev server |
 | `pnpm build` | Production build |
 | `pnpm typecheck` | TypeScript check |
+| `pnpm test` | Unit and component tests (Vitest) |
+| `pnpm test:e2e` | Playwright smoke tests (first time: `pnpm exec playwright install chromium`) |
 | `pnpm lint` | oxlint |
 | `pnpm format` | oxfmt |
 
