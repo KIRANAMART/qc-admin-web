@@ -11,7 +11,8 @@ Admin web portal for KiranaMart company staff (super admin, city head, store man
 | Type check | `pnpm typecheck` |
 | Lint | `pnpm lint` (oxlint) |
 | Format | `pnpm format` (oxfmt) |
-| **Tests** | Not set up yet. Vitest + Testing Library and a Playwright smoke test come in KAN-59 (ADM-6). Until then, "tests" = `pnpm typecheck && pnpm lint && pnpm build`. |
+| **Unit tests** | `pnpm test` (Vitest + Testing Library, files `src/**/*.test.ts(x)`) |
+| **Smoke tests** | `pnpm test:e2e` (Playwright, `e2e/`; builds and starts the app on port 3100 with mock auth) |
 
 Husky runs lint-staged (oxfmt) on commit and `pnpm build` on push.
 
