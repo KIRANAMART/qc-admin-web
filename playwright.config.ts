@@ -31,6 +31,8 @@ export default defineConfig({
     timeout: 240_000,
     env: {
       AUTH_MODE: 'mock',
+      // Nothing listens here, so the backend proxy test gets a predictable 502 (KAN-58).
+      ADMIN_API_URL: 'http://127.0.0.1:9',
       APP_ENV: 'test',
       AUTH_SESSION_SECRET: 'e2e-test-secret-e2e-test-secret-000000',
       MOCK_ADMIN_EMAIL: E2E_ADMIN.email,

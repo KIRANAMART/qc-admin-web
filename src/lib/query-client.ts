@@ -1,16 +1,42 @@
 // Mirrors TanStack's official Next.js App Router example:
 // https://github.com/TanStack/query/blob/main/examples/react/nextjs-app-prefetching/app/get-query-client.ts
+// plus the KiranaMart rules (KAN-58): retry only what can succeed on retry, and one
+// global error handler (src/lib/api/handle-api-error.ts) for every query and mutation.
 import {
+  MutationCache,
+  QueryCache,
   QueryClient,
   defaultShouldDehydrateQuery,
   environmentManager
 } from '@tanstack/react-query';
+import { ApiError } from '@/lib/api/api-error';
+import { handleApiError } from '@/lib/api/handle-api-error';
 
-function makeQueryClient() {
+export const MAX_QUERY_RETRIES = 2;
+
+/** Network errors and 5xx get up to 2 retries; 4xx (bad input, 401, 403, 404, 429) never. */
+export function shouldRetryQuery(failureCount: number, error: unknown): boolean {
+  if (failureCount >= MAX_QUERY_RETRIES) return false;
+  return error instanceof ApiError ? error.isRetryable : false;
+}
+
+function onError(error: unknown) {
+  // Toasts and redirects only make sense in the browser.
+  if (!environmentManager.isServer()) void handleApiError(error);
+}
+
+export function makeQueryClient() {
   return new QueryClient({
+    queryCache: new QueryCache({ onError }),
+    mutationCache: new MutationCache({ onError }),
     defaultOptions: {
       queries: {
-        staleTime: 60 * 1000
+        staleTime: 60 * 1000,
+        retry: shouldRetryQuery
+      },
+      mutations: {
+        // Never repeat a write automatically (it could create an order twice).
+        retry: false
       },
       dehydrate: {
         // include pending queries in dehydration
