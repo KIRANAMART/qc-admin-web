@@ -1,6 +1,7 @@
 import { getAuthAdapter } from '@/lib/auth/adapters';
 import { REFRESH_COOKIE, safeNextPath } from '@/lib/auth/config';
 import { clearSessionCookies, isSameOriginJson, setSessionCookies } from '@/lib/auth/session';
+import { redirectTo } from '@/lib/http/redirect';
 import { NextRequest, NextResponse } from 'next/server';
 
 /** Called by the session hook before the access token expires. */
@@ -26,13 +27,11 @@ export async function GET(req: NextRequest) {
   const next = safeNextPath(req.nextUrl.searchParams.get('next'));
   const result = await rotate(req);
   if (!result) {
-    const login = new URL('/login', req.url);
-    login.searchParams.set('next', next);
-    const res = NextResponse.redirect(login);
+    const res = redirectTo(`/login?${new URLSearchParams({ next })}`);
     clearSessionCookies(res);
     return res;
   }
-  const res = NextResponse.redirect(new URL(next, req.url));
+  const res = redirectTo(next);
   setSessionCookies(res, result.tokens);
   return res;
 }

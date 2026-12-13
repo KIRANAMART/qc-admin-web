@@ -34,6 +34,8 @@ export default defineConfig({
       // Nothing listens here, so the backend proxy test gets a predictable 502 (KAN-58).
       ADMIN_API_URL: 'http://127.0.0.1:9',
       APP_ENV: 'test',
+      // Fixed here so a local .env.local with FEATURE_R2=true can't change what the RBAC tests expect.
+      FEATURE_R2: 'false',
       AUTH_SESSION_SECRET: 'e2e-test-secret-e2e-test-secret-000000',
       MOCK_ADMIN_EMAIL: E2E_ADMIN.email,
       MOCK_ADMIN_PHONE: E2E_ADMIN.phone,

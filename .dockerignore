@@ -11,6 +11,9 @@ build/
 
 # Tests
 coverage/
+e2e/
+playwright-report/
+test-results/
 __tests__/
 __mocks__/
 *.test.*

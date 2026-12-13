@@ -12,7 +12,8 @@
 // - /dashboard/* without an access cookie -> /api/auth/refresh?next=<page>, which either
 //   rotates the session (refresh cookie still valid) and returns to the page, or ends at
 //   /login?next=<page>. The refresh cookie is scoped to /api/auth, so only that route sees it.
-// - /api/* (except /api/auth/*) without a session -> 401 JSON
+// - /api/* (except /api/auth/* and /api/health) without a session -> 401 JSON
+// - /api/health is public: the Docker/Kubernetes health probe has no session (KAN-60)
 // - /login with a session -> /dashboard/overview
 // This only checks that the cookie exists; the dashboard pages verify the token and the
 // user's permissions themselves (lib/rbac/guard.ts, defence in depth).
@@ -24,6 +25,7 @@ import { clientIp, loginIpLimiter, tooManyRequests } from '@/lib/security/rate-l
 
 const PUBLIC_API_PREFIX = '/api/auth/';
 const LOGIN_API = '/api/auth/login';
+const HEALTH_API = '/api/health';
 
 export function proxy(req: NextRequest) {
   const requestId = requestIdFrom(req.headers);
@@ -48,7 +50,9 @@ function route(req: NextRequest, requestId: string): NextResponse {
   }
 
   if (pathname.startsWith('/api/')) {
-    if (pathname.startsWith(PUBLIC_API_PREFIX) || hasAccess) return forward();
+    if (pathname.startsWith(PUBLIC_API_PREFIX) || pathname === HEALTH_API || hasAccess) {
+      return forward();
+    }
     return NextResponse.json({ message: 'Unauthenticated' }, { status: 401 });
   }
 
