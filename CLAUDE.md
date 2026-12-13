@@ -23,7 +23,7 @@ Husky runs lint-staged (oxfmt) on commit and `pnpm build` on push.
 - Installing `@kiranamart/*` needs a GitHub token with `read:packages` in your user `~/.npmrc` (`//npm.pkg.github.com/:_authToken=...`). The repo `.npmrc` holds only the registry line; never commit a token.
 - Sidebar and Cmd+K are built on the server from the registry and the user's permissions (KAN-57). A page a role can't access returns 403 (`forbidden()`), a switched-off release (`FEATURE_R2`) 404.
 - `src/proxy.ts` is the middleware: session check, `X-Request-Id`, security headers, login rate limit (429 + Retry-After).
-- Data from the backend goes through the generated `/admin/v1` API client with TanStack Query (KAN-58). Don't hand-write fetch calls to the backend.
+- Data from the backend goes through the generated `/admin/v1` API client `@kiranamart/api-admin` (KAN-46; built from qc-backend `openapi/admin-v1.json`), created in `src/lib/api/backend.ts` (server-side, `ADMIN_API_URL`), with TanStack Query (KAN-58). Don't hand-write fetch calls or types for the backend; when the API changes, update the package version.
 - Auth (KAN-55): `src/lib/auth` with an adapter (`AUTH_MODE=mock` locally, `laravel` once the backend auth API exists). Tokens live only in httpOnly cookies set by `src/app/api/auth/*`; `src/proxy.ts` sends visitors without a session to `/login`, and the dashboard layout verifies the token. Never store tokens in localStorage or read them in client code.
 - Forms: TanStack Form + Zod schemas. Tables: TanStack Table via `src/components/data-table`.
 

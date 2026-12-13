@@ -23,6 +23,7 @@
     "@base-ui/utils": "0.5.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@fontsource/noto-sans-devanagari": "^5.3.2",
+    "@kiranamart/api-admin": "^1.0.0",
     "@kiranamart/tokens": "^0.4.0",
     "@kiranamart/ui-web": "^0.4.0",
     "@sentry/nextjs": "^11.16.0",
