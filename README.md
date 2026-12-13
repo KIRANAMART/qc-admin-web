@@ -43,7 +43,10 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-Open http://localhost:3000/dashboard: you are sent to `/login`. Sign in with `MOCK_ADMIN_EMAIL` (or `MOCK_ADMIN_PHONE`) and `MOCK_ADMIN_PASSWORD`. The session lives in httpOnly cookies `qc_admin_at` (15 min) and `qc_admin_rt` (7 days, rotated). Mock mode refuses to start when `APP_ENV=production`.
+Open http://localhost:3000/dashboard: you are sent to `/login`. To try another role's sidebar, sign in as `<role>@kiranamart.local` (e.g. `store_manager@kiranamart.local`, `finance@kiranamart.local`) with the same password; roles are listed in `src/lib/rbac/roles.mock.ts`. Sign in with `MOCK_ADMIN_EMAIL` (or `MOCK_ADMIN_PHONE`) and `MOCK_ADMIN_PASSWORD`. The session lives in httpOnly cookies `qc_admin_at` (15 min) and `qc_admin_rt` (7 days, rotated). Mock mode refuses to start when `APP_ENV=production`.
+
+## Routes and access
+Modules, routes and permissions come from `src/config/modules.ts` (doc 13). See [docs/routes-and-access.md](docs/routes-and-access.md) for the route convention, how to add a screen, permissions and the middleware (security headers, request id, login rate limit).
 
 ## How we work
 - Branch from a Jira ticket: `KAN-123-short-name`

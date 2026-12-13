@@ -1,19 +1,57 @@
 // Mock auth adapter for local development until the backend auth API exists.
-// One admin user, credentials from env (never committed). Not allowed when APP_ENV=production.
+// Credentials from env (never committed). Not allowed when APP_ENV=production.
+// - MOCK_ADMIN_EMAIL / MOCK_ADMIN_PHONE sign in as Super Admin.
+// - <role>@kiranamart.local (e.g. store_manager@kiranamart.local) signs in as that role,
+//   with the same MOCK_ADMIN_PASSWORD, so every role's sidebar can be tried (KAN-57).
 
+import { MOCK_ROLE_PERMISSIONS } from '@/lib/rbac/roles.mock';
 import { ACCESS_TTL_SECONDS, REFRESH_TTL_SECONDS } from '../config';
 import { signToken, verifyToken } from '../token';
-import type { AuthAdapter, LoginResult, SessionUser } from '../types';
+import {
+  ADMIN_ROLES,
+  type AdminRole,
+  type AuthAdapter,
+  type LoginResult,
+  type SessionUser
+} from '../types';
 
-const MOCK_USER_ID = 'mock-super-admin';
+const ID_PREFIX = 'mock-';
+const ROLE_EMAIL_DOMAIN = 'kiranamart.local';
 
-function mockUser(): SessionUser {
+const roleTitle = (role: AdminRole) =>
+  role
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+
+function mockUser(role: AdminRole): SessionUser {
   return {
-    id: MOCK_USER_ID,
-    name: 'Mock Super Admin',
-    email: process.env.MOCK_ADMIN_EMAIL ?? 'admin@kiranamart.local',
-    role: 'super_admin'
+    id: `${ID_PREFIX}${role}`,
+    name: `Mock ${roleTitle(role)}`,
+    email:
+      role === 'super_admin'
+        ? (process.env.MOCK_ADMIN_EMAIL ?? `admin@${ROLE_EMAIL_DOMAIN}`)
+        : `${role}@${ROLE_EMAIL_DOMAIN}`,
+    role,
+    permissions: [...MOCK_ROLE_PERMISSIONS[role]]
   };
+}
+
+/** The role a login identifier (email or phone) belongs to, if any. */
+function roleFor(identifier: string): AdminRole | null {
+  const id = identifier.trim().toLowerCase();
+  const phone = process.env.MOCK_ADMIN_PHONE ?? '';
+  if (id === mockUser('super_admin').email.toLowerCase() || (phone !== '' && id === phone)) {
+    return 'super_admin';
+  }
+  return ADMIN_ROLES.find((role) => role !== 'super_admin' && id === mockUser(role).email) ?? null;
+}
+
+/** The mock user a token subject points at, if it is a known role. */
+function userFromSubject(sub: unknown): SessionUser | null {
+  if (typeof sub !== 'string' || !sub.startsWith(ID_PREFIX)) return null;
+  const role = sub.slice(ID_PREFIX.length) as AdminRole;
+  return ADMIN_ROLES.includes(role) ? mockUser(role) : null;
 }
 
 /** Compares in constant time so the mock does not leak password length/prefix timing. */
@@ -58,23 +96,20 @@ export const mockAuthAdapter: AuthAdapter = {
     if (!expectedPassword) {
       throw new Error('MOCK_ADMIN_PASSWORD is not set. Add it to .env.local (see .env.example).');
     }
-    const user = mockUser();
-    const phone = process.env.MOCK_ADMIN_PHONE ?? '';
-    const idMatches =
-      identifier.toLowerCase() === user.email.toLowerCase() ||
-      (phone !== '' && identifier === phone);
+    const role = roleFor(identifier);
     const passwordMatches = safeEqual(password, expectedPassword);
-    return idMatches && passwordMatches ? issue(user) : null;
+    return role && passwordMatches ? issue(mockUser(role)) : null;
   },
 
   async getUser(accessToken) {
     const payload = await verifyToken(accessToken, 'access');
-    return payload?.sub === MOCK_USER_ID ? mockUser() : null;
+    return payload ? userFromSubject(payload.sub) : null;
   },
 
   async refresh(refreshToken) {
     const payload = await verifyToken(refreshToken, 'refresh');
-    return payload?.sub === MOCK_USER_ID ? issue(mockUser()) : null;
+    const user = payload ? userFromSubject(payload.sub) : null;
+    return user ? issue(user) : null;
   },
 
   async logout() {

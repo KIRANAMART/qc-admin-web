@@ -3,13 +3,13 @@ import { E2E_ADMIN } from '../playwright.config';
 
 test.describe('admin auth smoke', () => {
   test('unauthenticated visitor is sent to /login', async ({ page }) => {
-    await page.goto('/dashboard/users');
-    await expect(page).toHaveURL(/\/login\?next=%2Fdashboard%2Fusers$/);
+    await page.goto('/dashboard/orders');
+    await expect(page).toHaveURL(/\/login\?next=%2Fdashboard%2Forders$/);
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
   });
 
   test('API without a session returns 401', async ({ request }) => {
-    const res = await request.get('/api/users');
+    const res = await request.get('/api/orders');
     expect(res.status()).toBe(401);
   });
 
@@ -25,11 +25,11 @@ test.describe('admin auth smoke', () => {
     page,
     context
   }) => {
-    await page.goto('/dashboard/users');
+    await page.goto('/dashboard/orders');
     await page.getByLabel('Email or mobile number').fill(E2E_ADMIN.email);
     await page.getByLabel('Password').fill(E2E_ADMIN.password);
     await page.getByRole('button', { name: 'Sign in' }).click();
-    await expect(page).toHaveURL(/\/dashboard\/users$/);
+    await expect(page).toHaveURL(/\/dashboard\/orders$/);
 
     const auth = (await context.cookies()).filter((c) => c.name.startsWith('qc_admin_'));
     expect(auth.map((c) => c.name).toSorted()).toEqual(['qc_admin_at', 'qc_admin_rt']);
