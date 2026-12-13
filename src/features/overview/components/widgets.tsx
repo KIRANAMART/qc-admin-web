@@ -17,7 +17,7 @@ import {
 
 import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@kiranamart/ui-web';
 import {
   ChartConfig,
   ChartContainer,

@@ -1,6 +1,6 @@
 'use client';
 
-import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldError, FieldLabel } from '@kiranamart/ui-web';
 import {
   InputOTP,
   InputOTPGroup,

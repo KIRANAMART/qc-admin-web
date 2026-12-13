@@ -8,7 +8,7 @@ import * as React from 'react';
 import type { DataTableFeatures } from '@/lib/data-table-features';
 
 import { getVisibleSelectedRows } from '@/lib/data-table-utils';
-import { Button } from '@/components/ui/button';
+import { Button } from '@kiranamart/ui-web';
 import { useDirection } from '@/components/ui/direction';
 import {
   Select,
@@ -17,7 +17,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue
-} from '@/components/ui/select';
+} from '@kiranamart/ui-web';
 import {
   IconChevronsLeft,
   IconChevronLeft,

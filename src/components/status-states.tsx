@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { GoBackButton } from '@/components/go-back-button';
 import { Icons } from '@/components/icons';
 import { StatusPage } from '@/components/status-page';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@kiranamart/ui-web';
 import { cn } from '@/lib/utils';
 
 // The copy and actions for each full-page state, shared by the route files

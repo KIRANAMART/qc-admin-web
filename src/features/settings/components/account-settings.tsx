@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@kiranamart/ui-web';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,10 +12,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
-import { FieldGroup } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Button } from '@kiranamart/ui-web';
+import { FieldGroup } from '@kiranamart/ui-web';
+import { Input } from '@kiranamart/ui-web';
+import { Label } from '@kiranamart/ui-web';
 import { useAppForm } from '@/lib/form';
 import {
   DATE_FORMATS,

@@ -2,7 +2,7 @@
 import { useKBar } from 'kbar';
 import { useSyncExternalStore } from 'react';
 import { Icons } from '@/components/icons';
-import { Button } from '@/components/ui/button';
+import { Button } from '@kiranamart/ui-web';
 import { Kbd } from '@/components/ui/kbd';
 
 const noopSubscribe = () => () => {};

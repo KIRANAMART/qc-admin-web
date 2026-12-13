@@ -7,7 +7,7 @@ import { type Column, type RowData, Subscribe } from '@tanstack/react-table';
 import type { DataTableFeatures } from '@/lib/data-table-features';
 import type { FilterOption } from '@/lib/data-table-types';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@kiranamart/ui-web';
 import { useDirection } from '@/components/ui/direction';
 import {
   Faceted,
@@ -24,7 +24,7 @@ import {
   FacetedTrigger,
   FacetedValue
 } from '@/components/ui/faceted';
-import { Separator } from '@/components/ui/separator';
+import { Separator } from '@kiranamart/ui-web';
 import { IconCircleX, IconCirclePlus } from '@tabler/icons-react';
 
 interface DataTableFacetedFilterProps<TData extends RowData, TValue> {

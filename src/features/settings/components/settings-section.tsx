@@ -1,4 +1,4 @@
-import { Separator } from '@/components/ui/separator';
+import { Separator } from '@kiranamart/ui-web';
 
 /** Title, description and divider shared by every settings page. */
 export function SettingsSection({

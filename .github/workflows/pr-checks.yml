@@ -22,12 +22,21 @@ jobs:
       JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
 
   quality:
-    uses: KIRANAMART/qc-ci-templates/.github/workflows/node-quality.yml@v1
+    uses: KIRANAMART/qc-ci-templates/.github/workflows/node-quality.yml@KAN-56-node-github-packages
+    # @kiranamart/* design system packages come from GitHub Packages (KAN-56).
+    permissions:
+      contents: read
+      packages: read
+    with:
+      github-packages: true
 
   e2e:
     name: Playwright smoke
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
     env:
       CI: true
     steps:
@@ -37,7 +46,11 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: '@kiranamart'
       - run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
       - name: Install Playwright browser
         run: pnpm exec playwright install --with-deps chromium
       - name: Build

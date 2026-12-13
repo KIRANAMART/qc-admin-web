@@ -4,9 +4,9 @@ import { Icons } from '@/components/icons';
 import Image from 'next/image';
 import * as React from 'react';
 import Dropzone, { type DropzoneProps, type FileRejection } from 'react-dropzone';
-import { toast } from 'sonner';
+import { toast } from '@kiranamart/ui-web';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@kiranamart/ui-web';
 import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useControllableState } from '@/hooks/use-controllable-state';

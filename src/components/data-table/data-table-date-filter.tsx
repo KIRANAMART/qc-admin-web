@@ -8,11 +8,11 @@ import * as React from 'react';
 import type { DataTableFeatures } from '@/lib/data-table-features';
 
 import { formatDate } from '@/lib/format';
-import { Button } from '@/components/ui/button';
+import { Button } from '@kiranamart/ui-web';
 import { Calendar } from '@/components/ui/calendar';
 import { useDirection } from '@/components/ui/direction';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Separator } from '@/components/ui/separator';
+import { Separator } from '@kiranamart/ui-web';
 import { IconCircleX, IconCalendar } from '@tabler/icons-react';
 
 type DateSelection = Date[] | DateRange;

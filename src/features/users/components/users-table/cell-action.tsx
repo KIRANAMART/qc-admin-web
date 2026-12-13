@@ -1,6 +1,6 @@
 'use client';
 import { AlertModal } from '@/components/modal/alert-modal';
-import { Button } from '@/components/ui/button';
+import { Button } from '@kiranamart/ui-web';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,13 +8,13 @@ import {
   DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu';
+} from '@kiranamart/ui-web';
 import { userMutations, userQueries } from '../../api/queries';
 import type { User } from '../../api/types';
 import { Icons } from '@/components/icons';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from '@kiranamart/ui-web';
 import { UserFormSheet } from '../user-form-sheet';
 
 interface CellActionProps {

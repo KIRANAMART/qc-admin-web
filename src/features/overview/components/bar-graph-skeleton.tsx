@@ -1,5 +1,5 @@
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent, CardHeader } from '@kiranamart/ui-web';
+import { Skeleton } from '@kiranamart/ui-web';
 
 const heights = ['h-[55%]', 'h-[70%]', 'h-[60%]', 'h-[80%]', 'h-full', 'h-[65%]', 'h-[58%]'];
 

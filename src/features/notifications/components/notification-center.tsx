@@ -2,7 +2,7 @@
 
 import { Icons } from '@/components/icons';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
+import { Button } from '@kiranamart/ui-web';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { NotificationCard } from '@/components/ui/notification-card';

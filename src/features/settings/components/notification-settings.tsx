@@ -1,7 +1,7 @@
 'use client';
 
-import { toast } from 'sonner';
-import { FieldGroup, FieldLegend, FieldSeparator, FieldSet } from '@/components/ui/field';
+import { toast } from '@kiranamart/ui-web';
+import { FieldGroup, FieldLegend, FieldSeparator, FieldSet } from '@kiranamart/ui-web';
 import { useAppForm } from '@/lib/form';
 import {
   NOTIFY_ABOUT,

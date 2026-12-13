@@ -1,6 +1,6 @@
 'use client';
 import { Icons } from '@/components/icons';
-import { Button } from '@/components/ui/button';
+import { Button } from '@kiranamart/ui-web';
 import { useSidebar } from '@/components/ui/sidebar';
 
 // The icon shows what the click will do: close an open sidebar, open a closed one

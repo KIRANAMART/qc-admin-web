@@ -2,15 +2,8 @@ import type * as React from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@/components/ui/table';
+import { Skeleton } from '@kiranamart/ui-web';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@kiranamart/ui-web';
 
 interface DataTableSkeletonProps extends React.ComponentProps<'div'> {
   columnCount: number;

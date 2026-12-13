@@ -14,9 +14,9 @@ field component, and pages use them as one-liners inside `form.AppField`.
 
 | File | What it provides |
 | --- | --- |
-| `src/lib/form-context.ts` | `createFormHookContexts` — `fieldContext`, `formContext`, `useFieldContext`, `useFieldInvalid`, `BaseFieldProps` |
-| `src/components/forms/fields/*.tsx` | 16 field components, each the exact shadcn doc anatomy for its widget |
-| `src/components/forms/submit-button.tsx` | `SubmitButton` — disables while submitting (`form.Subscribe`) |
+| `src/lib/form-context.ts` | Re-exports the form contexts from `@kiranamart/ui-web` (`fieldContext`, `formContext`, `useFieldContext`, `useFieldInvalid`, `BaseFieldProps`), so local and design-system fields share one form |
+| `@kiranamart/ui-web` | `TextField`, `TextareaField`, `SelectField`, `CheckboxField` and `SubmitButton` (design system, KAN-50) |
+| `src/components/forms/fields/*.tsx` | The other 11 admin-only field components (combobox, date picker, file upload, ...), same shadcn anatomy |
 | `src/lib/form.ts` | `createFormHook` — exports `useAppForm` / `withForm` with everything registered |
 
 ## The pattern
@@ -28,7 +28,7 @@ One `useAppForm` per form, a Zod schema validated on submit, and one
 'use client';
 
 import { useAppForm } from '@/lib/form';
-import { FieldGroup } from '@/components/ui/field';
+import { FieldGroup } from '@kiranamart/ui-web';
 import * as z from 'zod';
 
 const formSchema = z.object({

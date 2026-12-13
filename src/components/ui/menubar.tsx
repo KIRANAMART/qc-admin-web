@@ -19,7 +19,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu';
+} from '@kiranamart/ui-web';
 import { IconCheck } from '@tabler/icons-react';
 
 function Menubar({ className, ...props }: MenubarPrimitive.Props) {

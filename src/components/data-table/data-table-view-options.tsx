@@ -6,7 +6,7 @@ import * as React from 'react';
 
 import type { DataTableFeatures } from '@/lib/data-table-features';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@kiranamart/ui-web';
 import { useDirection } from '@/components/ui/direction';
 import {
   Faceted,

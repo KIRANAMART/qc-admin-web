@@ -9,7 +9,7 @@ import {
 } from '@shadcn/react/message-scroller';
 
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { Button } from '@kiranamart/ui-web';
 import { IconArrowDown } from '@tabler/icons-react';
 
 function MessageScrollerProvider(

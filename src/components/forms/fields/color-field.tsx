@@ -1,7 +1,7 @@
 'use client';
 
-import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Field, FieldDescription, FieldLabel } from '@kiranamart/ui-web';
+import { Input } from '@kiranamart/ui-web';
 import { useFieldContext, type BaseFieldProps } from '@/lib/form-context';
 
 /** Native color picker with a hex text input beside it. */

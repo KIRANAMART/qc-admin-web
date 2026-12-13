@@ -18,7 +18,7 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu';
+} from '@kiranamart/ui-web';
 import { IconChevronDown, IconChevronUp, IconSelector, IconEyeClosed } from '@tabler/icons-react';
 
 interface DataTableColumnHeaderProps<TData extends RowData, TValue> extends React.ComponentProps<

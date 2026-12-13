@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu';
+} from '@kiranamart/ui-web';
 import {
   SidebarGroup,
   SidebarGroupLabel,

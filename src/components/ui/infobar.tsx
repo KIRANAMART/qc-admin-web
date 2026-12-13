@@ -1,16 +1,10 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Separator } from '@/components/ui/separator';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle
-} from '@/components/ui/sheet';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@kiranamart/ui-web';
+import { Input } from '@kiranamart/ui-web';
+import { Separator } from '@kiranamart/ui-web';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@kiranamart/ui-web';
+import { Skeleton } from '@kiranamart/ui-web';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
