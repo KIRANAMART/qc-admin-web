@@ -1,5 +1,6 @@
 # PR checks for this repo. Governance rules live in KIRANAMART/qc-ci-templates.
 # quality = shared lint, typecheck, unit tests (Vitest), build. e2e = Playwright smoke on a production build (KAN-59).
+# docker = the production image builds, is healthy, serves /login and mock login opens the dashboard (KAN-60).
 name: pr-checks
 
 on:
@@ -67,3 +68,82 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  docker:
+    name: Docker image (build + health check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    env:
+      IMAGE: qc-admin-web:pr-${{ github.event.pull_request.number }}
+      # Throwaway values for this check only; never real credentials.
+      MOCK_EMAIL: admin@kiranamart.local
+      MOCK_PASSWORD: docker-check-mock-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      # The workflow token goes into the build only as a BuildKit secret (never a layer).
+      - name: Write npmrc for the build secret
+        run: |
+          umask 077
+          printf '@kiranamart:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=%s\n' "$NODE_AUTH_TOKEN" > "$RUNNER_TEMP/npmrc"
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+      - name: Build image (no push; registry push comes with KAN-75)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          push: false
+          tags: ${{ env.IMAGE }}
+          secret-files: npmrc=${{ runner.temp }}/npmrc
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Remove npmrc
+        if: always()
+        run: rm -f "$RUNNER_TEMP/npmrc"
+      - name: Run the image and wait until healthy
+        run: |
+          # Host port 3100 on purpose: differs from the container port, like a real port mapping.
+          docker run -d --name web -p 3100:3000 \
+            -e AUTH_MODE=mock -e APP_ENV=test -e FEATURE_R2=false \
+            -e AUTH_SESSION_SECRET="docker-check-secret-$(openssl rand -hex 16)" \
+            -e MOCK_ADMIN_EMAIL="$MOCK_EMAIL" -e MOCK_ADMIN_PASSWORD="$MOCK_PASSWORD" \
+            -e ADMIN_API_URL=http://127.0.0.1:9 \
+            "$IMAGE"
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:3100/api/health && break
+            sleep 2
+          done
+          curl -fsS http://localhost:3100/api/health
+          test "$(docker inspect -f '{{.State.Health.Status}}' web)" != "unhealthy"
+      - name: Login page, mock login and dashboard
+        run: |
+          base=http://localhost:3100
+          login_page=$(curl -fsS "$base/login")
+          grep -q 'Sign in' <<<"$login_page"
+          echo "Login page served from the Docker image."
+          # Without a session: proxy -> /api/auth/refresh -> /login. Every redirect must stay on the
+          # browser's host and port (Next itself listens on 0.0.0.0:3000 inside the container).
+          final=$(curl -fsS -L -o /dev/null -w '%{url_effective}' "$base/dashboard/orders")
+          echo "Ended at: $final"
+          test "$final" = "$base/login?next=%2Fdashboard%2Forders"
+          jar="$RUNNER_TEMP/cookies.txt"
+          curl -fsS -c "$jar" -H 'Content-Type: application/json' -H "Origin: $base" \
+            -d "{\"identifier\":\"$MOCK_EMAIL\",\"password\":\"$MOCK_PASSWORD\"}" \
+            "$base/api/auth/login" > /dev/null
+          echo "Mock login accepted."
+          overview=$(curl -fsS -b "$jar" "$base/dashboard/overview")
+          grep -q 'Welcome back' <<<"$overview"
+          echo "Dashboard overview served after login."
+          test "$(docker exec web id -u)" != "0"
+          echo "Container runs as a non-root user."
+          if docker run --rm --user 0 --entrypoint sh "$IMAGE" -c 'grep -rqsF "npm.pkg.github.com/:_authToken" /app /root /home'; then
+            echo "npm token found in the image"; exit 1
+          fi
+          echo "No npm token in the image."
+      - name: Container logs
+        if: always()
+        run: docker logs web || true

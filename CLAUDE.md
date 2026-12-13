@@ -13,8 +13,11 @@ Admin web portal for KiranaMart company staff (super admin, city head, store man
 | Format | `pnpm format` (oxfmt) |
 | **Unit tests** | `pnpm test` (Vitest + Testing Library, files `src/**/*.test.ts(x)`) |
 | **Smoke tests** | `pnpm test:e2e` (Playwright, `e2e/`; builds and starts the app on port 3100 with mock auth; `design-system.spec.ts` checks colours/font come from `@kiranamart/tokens`) |
+| Docker image | `DOCKER_BUILDKIT=1 docker build --secret id=npmrc,src=$HOME/.npmrc -t qc-admin-web:local .`, run: see README "Docker" (port 3100, mock auth env). `/api/health` is public |
 
 Husky runs lint-staged (oxfmt) on commit and `pnpm build` on push.
+
+CI (`.github/workflows/pr-checks.yml`): governance, `quality / Node quality (lint, typecheck, test, build)`, "Playwright smoke" and "Docker image (build + health check)" (KAN-60: image builds, healthy, `/login` served, mock login opens the dashboard, non-root, no token). Deploy to dev is KAN-75.
 
 ## Structure and rules
 - Routes: `/dashboard/<module>/<resource>` (kebab-case, plural, `[id]` for records) in `src/app/(admin)/dashboard/`; public pages in `src/app/(auth)/`. Feature code in `src/features/<module>` (components, api, schemas); shared UI in `src/components`. Full rules: [docs/routes-and-access.md](docs/routes-and-access.md).
@@ -29,6 +32,7 @@ Husky runs lint-staged (oxfmt) on commit and `pnpm build` on push.
   - Errors are `ApiError` (problem+json `code`, `detail`, `request_id`). `src/lib/query-client.ts` retries only network/5xx (max 2), never mutations, and sends every error to `handleApiError`: 401 logs out and redirects to `/login?next=`, 403 and others show a toast with the request id. Screens don't add their own 401 handling. Full rules: [docs/data-layer.md](docs/data-layer.md).
 - Auth (KAN-55): `src/lib/auth` with an adapter (`AUTH_MODE=mock` locally, `laravel` once the backend auth API exists). Tokens live only in httpOnly cookies set by `src/app/api/auth/*`; `src/proxy.ts` sends visitors without a session to `/login`, and the dashboard layout verifies the token. Never store tokens in localStorage or read them in client code.
 - Forms: TanStack Form + Zod schemas. Tables: TanStack Table via `src/components/data-table`.
+- Redirects in route handlers use `redirectTo(path)` (`src/lib/http/redirect.ts`, relative Location) and the CSRF check compares Origin with Host/X-Forwarded-Host: inside Docker `req.url` is `http://0.0.0.0:3000`, not the browser's URL.
 
 ## How we work (all KiranaMart repos)
 - Every change starts from a Jira ticket in project **KAN** (kiranamartshop.atlassian.net).
