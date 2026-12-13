@@ -22,7 +22,7 @@ jobs:
       JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
 
   quality:
-    uses: KIRANAMART/qc-ci-templates/.github/workflows/node-quality.yml@KAN-56-node-github-packages
+    uses: KIRANAMART/qc-ci-templates/.github/workflows/node-quality.yml@v1
     # @kiranamart/* design system packages come from GitHub Packages (KAN-56).
     permissions:
       contents: read
