@@ -8,6 +8,7 @@ import {
 } from '@/features/overview/components/overview-tiles';
 import React from 'react';
 import { requireAccess } from '@/lib/rbac/guard';
+import { BackendStatusCard } from '@/features/system/components/backend-status-card';
 
 // Bento grid: 1 column on phones, 2 on tablets, 4 on desktop. The four slots (revenue,
 // devices, sales, weekly visitors) stream in through parallel routes with their own
@@ -39,6 +40,8 @@ export default async function OverViewLayout({
           <KpiTile kpiKey='accounts' />
           <GoalTile />
           <KpiTile kpiKey='orders' bars />
+          {/* Real backend data through the typed client (KAN-58); the other tiles are still demo data. */}
+          <BackendStatusCard />
 
           <ChannelsTile className='md:col-span-2' />
           <div>{pie_stats}</div>
