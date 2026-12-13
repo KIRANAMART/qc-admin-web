@@ -7,7 +7,7 @@ import {
   FieldLabel,
   FieldLegend,
   FieldSet
-} from '@/components/ui/field';
+} from '@kiranamart/ui-web';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useFieldContext, useFieldInvalid, type BaseFieldProps } from '@/lib/form-context';
 

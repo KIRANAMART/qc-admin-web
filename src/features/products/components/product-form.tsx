@@ -1,15 +1,14 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
-import { LoadingButton } from '@/components/ui/loading-button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { FieldGroup } from '@/components/ui/field';
+import { Button } from '@kiranamart/ui-web';
+import { Card, CardContent, CardHeader, CardTitle } from '@kiranamart/ui-web';
+import { FieldGroup } from '@kiranamart/ui-web';
 import { useAppForm } from '@/lib/form';
 import { categoryOptions } from '@/features/products/constants/product-options';
 import { productSchema, type ProductFormValues } from '@/features/products/schemas/product';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
+import { toast } from '@kiranamart/ui-web';
 import { productMutations, productQueries } from '../api/queries';
 import type { Product } from '../api/types';
 
@@ -156,9 +155,9 @@ export default function ProductForm({
             <Button type='button' variant='outline' onClick={() => router.back()}>
               Cancel
             </Button>
-            <LoadingButton loading={isPending} type='submit'>
+            <Button loading={isPending} type='submit'>
               {isEdit ? 'Update Product' : 'Add Product'}
-            </LoadingButton>
+            </Button>
           </div>
         </form>
       </CardContent>

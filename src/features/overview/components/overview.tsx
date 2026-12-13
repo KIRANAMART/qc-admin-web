@@ -1,5 +1,5 @@
 import PageContainer from '@/components/layout/page-container';
-import { Button } from '@/components/ui/button';
+import { Button } from '@kiranamart/ui-web';
 import {
   Card,
   CardDescription,
@@ -7,14 +7,14 @@ import {
   CardHeader,
   CardTitle,
   CardAction
-} from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+} from '@kiranamart/ui-web';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@kiranamart/ui-web';
 import { AreaGraph } from './area-graph';
 import { BarGraph } from './bar-graph';
 import { PieGraph } from './pie-graph';
 import { RecentSales } from './recent-sales';
 import { Icons } from '@/components/icons';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@kiranamart/ui-web';
 
 export default function OverViewPage() {
   return (

@@ -2,7 +2,7 @@
 
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
-import { Button } from '@/components/ui/button';
+import { Button } from '@kiranamart/ui-web';
 import {
   Empty,
   EmptyDescription,
@@ -11,7 +11,7 @@ import {
   EmptyTitle
 } from '@/components/ui/empty';
 import { NotificationCard } from '@/components/ui/notification-card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@kiranamart/ui-web';
 import { useRouter } from 'next/navigation';
 import { useNotificationStore } from '../utils/store';
 

@@ -7,7 +7,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle
-} from '@/components/ui/card';
+} from '@kiranamart/ui-web';
 import { cn } from '@/lib/utils';
 
 import {

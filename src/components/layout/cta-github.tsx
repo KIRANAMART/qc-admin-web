@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button';
+import { Button } from '@kiranamart/ui-web';
 import { Icons } from '@/components/icons';
 
 export default function CtaGithub() {

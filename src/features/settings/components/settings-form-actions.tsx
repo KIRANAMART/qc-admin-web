@@ -1,7 +1,7 @@
 'use client';
 
-import { SubmitButton } from '@/components/forms/submit-button';
-import { Button } from '@/components/ui/button';
+import { SubmitButton } from '@kiranamart/ui-web';
+import { Button } from '@kiranamart/ui-web';
 import { useFormContext } from '@/lib/form-context';
 
 /** Save + discard for a settings form. Render inside `form.AppForm`. */

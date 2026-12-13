@@ -10,8 +10,8 @@ import { DataTableDateFilter } from '@/components/data-table/data-table-date-fil
 import { DataTableFacetedFilter } from '@/components/data-table/data-table-faceted-filter';
 import { DataTableSliderFilter } from '@/components/data-table/data-table-slider-filter';
 import { DataTableViewOptions } from '@/components/data-table/data-table-view-options';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button } from '@kiranamart/ui-web';
+import { Input } from '@kiranamart/ui-web';
 import { IconX } from '@tabler/icons-react';
 
 interface DataTableToolbarProps<TData extends RowData> extends React.ComponentProps<'div'> {

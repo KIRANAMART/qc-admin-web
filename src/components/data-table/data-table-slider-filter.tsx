@@ -6,12 +6,12 @@ import * as React from 'react';
 
 import type { DataTableFeatures } from '@/lib/data-table-features';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@kiranamart/ui-web';
 import { useDirection } from '@/components/ui/direction';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Input } from '@kiranamart/ui-web';
+import { Label } from '@kiranamart/ui-web';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Separator } from '@/components/ui/separator';
+import { Separator } from '@kiranamart/ui-web';
 import { Slider } from '@/components/ui/slider';
 import { IconCircleX, IconCirclePlus } from '@tabler/icons-react';
 

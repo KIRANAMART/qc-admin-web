@@ -1,7 +1,6 @@
 'use client';
-import { Button } from '@/components/ui/button';
+import { Button } from '@kiranamart/ui-web';
 import { Modal } from '@/components/ui/modal';
-import { LoadingButton } from '@/components/ui/loading-button';
 
 interface AlertModalProps {
   isOpen: boolean;
@@ -28,9 +27,9 @@ export function AlertModal({
         <Button variant='outline' onClick={onClose}>
           Cancel
         </Button>
-        <LoadingButton loading={loading} type='button' variant='destructive' onClick={onConfirm}>
+        <Button loading={loading} type='button' variant='destructive' onClick={onConfirm}>
           {confirmLabel}
-        </LoadingButton>
+        </Button>
       </div>
     </Modal>
   );

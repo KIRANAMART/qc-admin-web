@@ -7,6 +7,12 @@ Part of the **KiranaMart** quick commerce platform. Work is tracked in Jira proj
 ## Run locally
 Needs Node 22 (see `.nvmrc`) and pnpm 10 (`corepack enable`).
 
+The design system packages `@kiranamart/tokens` and `@kiranamart/ui-web` come from GitHub Packages. Once per machine, create a GitHub token (classic) with only `read:packages` and add it to your **user** `~/.npmrc` (never to the repo):
+
+```bash
+echo "//npm.pkg.github.com/:_authToken=YOUR_TOKEN" >> ~/.npmrc
+```
+
 ```bash
 pnpm install
 cp env.example.txt .env.local   # optional; set NEXT_PUBLIC_SENTRY_DISABLED=true to skip Sentry
@@ -24,6 +30,8 @@ pnpm dev                        # http://localhost:3000
 | `pnpm format` | oxfmt |
 
 ## Theme
+Colours, fonts and components come from the KiranaMart design system ([qc-design-system](https://github.com/KIRANAMART/qc-design-system)): green theme, Plus Jakarta Sans, light and dark mode. To change the look, change the tokens there, release a new version and bump `@kiranamart/tokens` here.
+
 Built on [next-shadcn-dashboard-starter](https://github.com/Kiranism/next-shadcn-dashboard-starter) by Kiranism (MIT, licence kept in `third_party/`). Demo features (kanban, chat, AI chat, examples) and the starter's third-party auth were removed. Login uses our own auth layer (KAN-55): see "Local login" below.
 
 ## Local login

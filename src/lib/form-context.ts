@@ -1,23 +1,14 @@
 'use client';
 
-import { createFormHookContexts } from '@tanstack/react-form';
-
-export const { fieldContext, formContext, useFieldContext, useFormContext } =
-  createFormHookContexts();
-
 /**
- * The doc's "touched + invalid" check, shared by every field component:
- * errors surface after the user interacts with a field or a submit paints it.
+ * Form contexts come from the design system, so ui-web's fields (Text, Textarea, Select, Checkbox,
+ * SubmitButton) and the admin-only fields in src/components/forms/fields share one form state.
  */
-export function useFieldInvalid() {
-  const field = useFieldContext();
-  return field.state.meta.isTouched && !field.state.meta.isValid;
-}
-
-/** Props every field component shares. */
-export type BaseFieldProps = {
-  label: string;
-  description?: string;
-  /** Appends ' *' to the label. Purely visual — rules live in the schema. */
-  required?: boolean;
-};
+export {
+  fieldContext,
+  formContext,
+  useFieldContext,
+  useFormContext,
+  useFieldInvalid,
+  type BaseFieldProps
+} from '@kiranamart/ui-web';

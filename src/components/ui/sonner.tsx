@@ -1,26 +1,10 @@
 'use client';
 
+import { Toaster as KmToaster } from '@kiranamart/ui-web';
 import { useTheme } from 'next-themes';
-import { Toaster as Sonner, ToasterProps } from 'sonner';
 
-const Toaster = ({ ...props }: ToasterProps) => {
+/** The design-system Toaster, following the light/dark mode chosen with next-themes. */
+export function Toaster() {
   const { theme = 'system' } = useTheme();
-
-  return (
-    <Sonner
-      theme={theme as ToasterProps['theme']}
-      className='toaster group'
-      style={
-        {
-          '--normal-bg': 'var(--popover)',
-          '--normal-text': 'var(--popover-foreground)',
-          '--normal-border': 'var(--border)'
-        } as React.CSSProperties
-      }
-      position='top-center'
-      {...props}
-    />
-  );
-};
-
-export { Toaster };
+  return <KmToaster theme={theme as 'light' | 'dark' | 'system'} />;
+}

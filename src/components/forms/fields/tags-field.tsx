@@ -1,10 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { Badge } from '@kiranamart/ui-web';
+import { Button } from '@kiranamart/ui-web';
+import { Field, FieldDescription, FieldError, FieldLabel } from '@kiranamart/ui-web';
+import { Input } from '@kiranamart/ui-web';
 import { Icons } from '@/components/icons';
 import { useFieldContext, useFieldInvalid, type BaseFieldProps } from '@/lib/form-context';
 

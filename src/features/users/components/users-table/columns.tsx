@@ -1,5 +1,5 @@
 'use client';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@kiranamart/ui-web';
 import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header';
 import type { User } from '../../api/types';
 import type { ColumnDef } from '@tanstack/react-table';

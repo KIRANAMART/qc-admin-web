@@ -1,10 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { FieldGroup } from '@/components/ui/field';
+import { Button } from '@kiranamart/ui-web';
+import { FieldGroup } from '@kiranamart/ui-web';
 import { useAppForm } from '@/lib/form';
-import { LoadingButton } from '@/components/ui/loading-button';
 import {
   Sheet,
   SheetContent,
@@ -12,12 +11,12 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle
-} from '@/components/ui/sheet';
+} from '@kiranamart/ui-web';
 import { Icons } from '@/components/icons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { userMutations, userQueries } from '../api/queries';
 import type { User } from '../api/types';
-import { toast } from 'sonner';
+import { toast } from '@kiranamart/ui-web';
 import { userSchema, type UserFormValues } from '../schemas/user';
 import { ROLE_OPTIONS } from './users-table/options';
 
@@ -168,9 +167,9 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
           <Button type='button' variant='outline' onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <LoadingButton loading={isPending} type='submit' form='user-form-sheet'>
+          <Button loading={isPending} type='submit' form='user-form-sheet'>
             {isEdit ? 'Update User' : 'Create User'}
-          </LoadingButton>
+          </Button>
         </SheetFooter>
       </SheetContent>
     </Sheet>

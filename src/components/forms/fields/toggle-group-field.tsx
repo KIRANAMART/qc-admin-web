@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldLabel } from '@kiranamart/ui-web';
 import { ToggleGroup } from '@/components/ui/toggle-group';
 import { useFieldContext, type BaseFieldProps } from '@/lib/form-context';
 

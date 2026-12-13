@@ -12,13 +12,14 @@ Admin web portal for KiranaMart company staff (super admin, city head, store man
 | Lint | `pnpm lint` (oxlint) |
 | Format | `pnpm format` (oxfmt) |
 | **Unit tests** | `pnpm test` (Vitest + Testing Library, files `src/**/*.test.ts(x)`) |
-| **Smoke tests** | `pnpm test:e2e` (Playwright, `e2e/`; builds and starts the app on port 3100 with mock auth) |
+| **Smoke tests** | `pnpm test:e2e` (Playwright, `e2e/`; builds and starts the app on port 3100 with mock auth; `design-system.spec.ts` checks colours/font come from `@kiranamart/tokens`) |
 
 Husky runs lint-staged (oxfmt) on commit and `pnpm build` on push.
 
 ## Structure and rules
 - Routes in `src/app/dashboard/<module>`; feature code in `src/features/<module>` (components, api, schemas); shared UI in `src/components`.
-- UI components come from shadcn/ui now and from `@qc/ui-web` + `@qc/tokens` after KAN-56 (ADM-3). Don't restyle components locally; change the design system instead.
+- UI components and colours come from the design system (KAN-56): `@kiranamart/ui-web` + `@kiranamart/tokens` (qc-design-system, GitHub Packages). Import shared components from `@kiranamart/ui-web`; `src/components/ui` keeps only admin-only pieces not in the design system yet. Don't restyle components or add colours locally; change qc-design-system and bump the version. Theme = tokens (light/dark via next-themes), no theme picker.
+- Installing `@kiranamart/*` needs a GitHub token with `read:packages` in your user `~/.npmrc` (`//npm.pkg.github.com/:_authToken=...`). The repo `.npmrc` holds only the registry line; never commit a token.
 - Sidebar items are config-driven and permission-aware (KAN-57). A page a role can't access must return 403.
 - Data from the backend goes through the generated `/admin/v1` API client with TanStack Query (KAN-58). Don't hand-write fetch calls to the backend.
 - Auth (KAN-55): `src/lib/auth` with an adapter (`AUTH_MODE=mock` locally, `laravel` once the backend auth API exists). Tokens live only in httpOnly cookies set by `src/app/api/auth/*`; `src/proxy.ts` sends visitors without a session to `/login`, and the dashboard layout verifies the token. Never store tokens in localStorage or read them in client code.

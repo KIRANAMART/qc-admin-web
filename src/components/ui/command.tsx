@@ -10,7 +10,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle
-} from '@/components/ui/dialog';
+} from '@kiranamart/ui-web';
 import { InputGroup, InputGroupAddon } from '@/components/ui/input-group';
 import { IconSearch, IconCheck } from '@tabler/icons-react';
 

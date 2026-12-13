@@ -5,7 +5,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle
-} from '@/components/ui/dialog';
+} from '@kiranamart/ui-web';
 
 interface ModalProps {
   title: string;

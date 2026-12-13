@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@kiranamart/ui-web';
 import { LoginForm } from '@/features/auth/components/login-form';
 import { safeNextPath } from '@/lib/auth/config';
 

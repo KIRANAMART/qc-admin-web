@@ -1,6 +1,6 @@
 'use client';
 
-import { Checkbox } from '@/components/ui/checkbox';
+import { Checkbox } from '@kiranamart/ui-web';
 import {
   Field,
   FieldDescription,
@@ -9,7 +9,7 @@ import {
   FieldLabel,
   FieldLegend,
   FieldSet
-} from '@/components/ui/field';
+} from '@kiranamart/ui-web';
 import { cn } from '@/lib/utils';
 import { useFieldContext, useFieldInvalid, type BaseFieldProps } from '@/lib/form-context';
 

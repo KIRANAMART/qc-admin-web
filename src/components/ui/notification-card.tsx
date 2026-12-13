@@ -2,7 +2,7 @@
 
 import type { FC } from 'react';
 import { Icons } from '@/components/icons';
-import { Button } from '@/components/ui/button';
+import { Button } from '@kiranamart/ui-web';
 import { cn } from '@/lib/utils';
 
 export type NotificationStatus = 'unread' | 'read' | 'archived';

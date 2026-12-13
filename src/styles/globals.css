@@ -1,8 +1,8 @@
 @import 'tailwindcss';
 
-@import 'tw-animate-css';
-
-@custom-variant dark (&:is(.dark *));
+/* KiranaMart design system: token colours/fonts/radius (light + .dark), then ui-web component styles. */
+@import '@kiranamart/tokens/tailwind.css';
+@import '@kiranamart/ui-web/styles.css';
 
 /* Base UI exposes orientation as data-orientation="…"; the base-nova
    components style it via these shorthand variants. */
@@ -20,7 +20,13 @@
   }
 }
 
-@import './theme.css';
+body {
+  @apply overscroll-none;
+}
+
+:root {
+  --header-height: calc(var(--spacing, 0.25rem) * 12 + 1px);
+}
 
 @layer base {
   * {
