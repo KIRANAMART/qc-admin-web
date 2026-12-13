@@ -1,13 +1,37 @@
 // Shared auth types for the admin portal (KAN-55).
 // The browser never sees tokens: only `SessionUser` comes back from /api/auth/me.
 
-export type AdminRole = 'super_admin' | 'admin' | 'city_head' | 'store_manager';
+// Staff roles from doc 13 (Marketing arrives with R2 modules but exists already).
+export type AdminRole =
+  | 'super_admin'
+  | 'admin'
+  | 'city_head'
+  | 'store_manager'
+  | 'catalog_manager'
+  | 'ops_executive'
+  | 'finance'
+  | 'support_agent'
+  | 'marketing';
+
+export const ADMIN_ROLES: readonly AdminRole[] = [
+  'super_admin',
+  'admin',
+  'city_head',
+  'store_manager',
+  'catalog_manager',
+  'ops_executive',
+  'finance',
+  'support_agent',
+  'marketing'
+];
 
 export interface SessionUser {
   id: string;
   name: string;
   email: string;
   role: AdminRole;
+  /** Permission codes from the backend (mocked per role until M11), see lib/rbac. */
+  permissions: string[];
 }
 
 export interface AuthTokens {

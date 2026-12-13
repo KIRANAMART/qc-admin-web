@@ -17,10 +17,12 @@ Admin web portal for KiranaMart company staff (super admin, city head, store man
 Husky runs lint-staged (oxfmt) on commit and `pnpm build` on push.
 
 ## Structure and rules
-- Routes in `src/app/dashboard/<module>`; feature code in `src/features/<module>` (components, api, schemas); shared UI in `src/components`.
+- Routes: `/dashboard/<module>/<resource>` (kebab-case, plural, `[id]` for records) in `src/app/(admin)/dashboard/`; public pages in `src/app/(auth)/`. Feature code in `src/features/<module>` (components, api, schemas); shared UI in `src/components`. Full rules: [docs/routes-and-access.md](docs/routes-and-access.md).
+- Modules, routes and permissions come from one registry, `src/config/modules.ts` (doc 13). Every admin page calls `await requireAccess('<code>')` (`src/lib/rbac/guard.ts`) itself or in its layout; a test enforces it. Unbuilt routes are served by `[...rest]` (404/403/placeholder).
 - UI components and colours come from the design system (KAN-56): `@kiranamart/ui-web` + `@kiranamart/tokens` (qc-design-system, GitHub Packages). Import shared components from `@kiranamart/ui-web`; `src/components/ui` keeps only admin-only pieces not in the design system yet. Don't restyle components or add colours locally; change qc-design-system and bump the version. Theme = tokens (light/dark via next-themes), no theme picker.
 - Installing `@kiranamart/*` needs a GitHub token with `read:packages` in your user `~/.npmrc` (`//npm.pkg.github.com/:_authToken=...`). The repo `.npmrc` holds only the registry line; never commit a token.
-- Sidebar items are config-driven and permission-aware (KAN-57). A page a role can't access must return 403.
+- Sidebar and Cmd+K are built on the server from the registry and the user's permissions (KAN-57). A page a role can't access returns 403 (`forbidden()`), a switched-off release (`FEATURE_R2`) 404.
+- `src/proxy.ts` is the middleware: session check, `X-Request-Id`, security headers, login rate limit (429 + Retry-After).
 - Data from the backend goes through the generated `/admin/v1` API client with TanStack Query (KAN-58). Don't hand-write fetch calls to the backend.
 - Auth (KAN-55): `src/lib/auth` with an adapter (`AUTH_MODE=mock` locally, `laravel` once the backend auth API exists). Tokens live only in httpOnly cookies set by `src/app/api/auth/*`; `src/proxy.ts` sends visitors without a session to `/login`, and the dashboard layout verifies the token. Never store tokens in localStorage or read them in client code.
 - Forms: TanStack Form + Zod schemas. Tables: TanStack Table via `src/components/data-table`.

@@ -1,6 +1,7 @@
 import { loginSchema } from '@/features/auth/schemas';
 import { getAuthAdapter } from '@/lib/auth/adapters';
 import { isSameOriginJson, setSessionCookies } from '@/lib/auth/session';
+import { loginIdentifierLimiter, tooManyRequests } from '@/lib/security/rate-limit';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(req: NextRequest) {
@@ -12,6 +13,10 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ message: 'Invalid input' }, { status: 422 });
   }
+
+  // Brute-force guard per account, on top of the per-IP limit in proxy.ts (KAN-57)
+  const limit = loginIdentifierLimiter.hit(parsed.data.identifier.trim().toLowerCase());
+  if (!limit.allowed) return tooManyRequests(limit.retryAfter);
 
   const result = await getAuthAdapter().login(parsed.data.identifier, parsed.data.password);
   if (!result) {

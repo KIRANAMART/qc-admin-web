@@ -89,12 +89,39 @@ import {
   IconUsers,
   IconVideo,
   IconCrown,
-  IconX
+  IconX,
+  IconShoppingCart,
+  IconUsersGroup,
+  IconPackages,
+  IconBuildingStore,
+  IconTag,
+  IconCash,
+  IconHeartHandshake,
+  IconTruckDelivery,
+  IconShieldLock,
+  IconHeadset,
+  IconSpeakerphone,
+  IconChartBar,
+  IconAdjustments
 } from '@tabler/icons-react';
 
 export type Icon = React.ComponentType<IconProps>;
 
 export const Icons = {
+  // Admin modules (KAN-57, doc 13)
+  orders: IconShoppingCart,
+  customers: IconUsersGroup,
+  inventory: IconPackages,
+  stores: IconBuildingStore,
+  pricing: IconTag,
+  finance: IconCash,
+  partners: IconHeartHandshake,
+  delivery: IconTruckDelivery,
+  access: IconShieldLock,
+  support: IconHeadset,
+  content: IconSpeakerphone,
+  reports: IconChartBar,
+  systemSettings: IconAdjustments,
   // General
   alertCircle: IconAlertCircle,
   warning: IconAlertTriangle,

@@ -1,8 +1,7 @@
 import * as z from 'zod';
 
 // Demo settings. The forms start from these values and "save" with a short delay and a toast.
-// To persist for real, swap saveSettings() for your API call (see features/products/api for the
-// data layer pattern this kit uses).
+// To persist for real, swap saveSettings() for the generated /admin/v1 client (KAN-58).
 
 export const profileSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters.').max(50),

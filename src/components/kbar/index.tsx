@@ -1,15 +1,21 @@
 'use client';
-import { navGroups } from '@/config/nav-config';
+import type { NavGroup } from '@/types';
 import { KBarAnimator, KBarPortal, KBarPositioner, KBarProvider, KBarSearch } from 'kbar';
 import { Kbd } from '@/components/ui/kbd';
 import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
 import RenderResults from './render-result';
-import { useFilteredNavGroups } from '@/hooks/use-nav';
 
-export default function KBar({ children }: { children: React.ReactNode }) {
+/** Cmd+K lists the same permission-filtered links as the sidebar (KAN-57). */
+export default function KBar({
+  children,
+  navGroups
+}: {
+  children: React.ReactNode;
+  navGroups: NavGroup[];
+}) {
   const router = useRouter();
-  const filteredGroups = useFilteredNavGroups(navGroups);
+  const filteredGroups = navGroups;
 
   // These action are for the navigation
   const actions = useMemo(() => {
@@ -21,11 +27,11 @@ export default function KBar({ children }: { children: React.ReactNode }) {
     const allItems = filteredGroups.flatMap((group) => group.items);
 
     return allItems.flatMap((navItem) => {
-      // Only include base action if the navItem has a real URL and is not just a container
+      // A module with pages is a container: its pages are the actions (unique ids = URLs)
       const baseAction =
-        navItem.url !== '#'
+        navItem.url !== '#' && !navItem.items?.length
           ? {
-              id: `${navItem.title.toLowerCase()}Action`,
+              id: `${navItem.url}`,
               name: navItem.title,
               shortcut: navItem.shortcut,
               keywords: navItem.title.toLowerCase(),
@@ -38,7 +44,7 @@ export default function KBar({ children }: { children: React.ReactNode }) {
       // Map child items into actions
       const childActions =
         navItem.items?.map((childItem) => ({
-          id: `${childItem.title.toLowerCase()}Action`,
+          id: `${childItem.url}`,
           name: childItem.title,
           shortcut: childItem.shortcut,
           keywords: childItem.title.toLowerCase(),

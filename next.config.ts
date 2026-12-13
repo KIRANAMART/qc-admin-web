@@ -16,6 +16,10 @@ const baseConfig: NextConfig = {
   transpilePackages: ['geist'],
   // Our own CLAUDE.md is written in KAN-23; don't let Next generate AGENTS.md
   agentRules: false,
+  // forbidden() + forbidden.tsx give a real HTTP 403 for pages a role may not open (KAN-57)
+  experimental: {
+    authInterrupts: true
+  },
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production'
   }

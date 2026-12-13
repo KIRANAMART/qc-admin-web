@@ -24,8 +24,6 @@ import {
   SidebarMenuSubItem,
   useSidebar
 } from '@/components/ui/sidebar';
-import { navGroups } from '@/config/nav-config';
-import { useFilteredNavGroups } from '@/hooks/use-nav';
 import { cn } from '@/lib/utils';
 import type { NavGroup, NavItem } from '@/types';
 import Link from 'next/link';
@@ -47,9 +45,10 @@ const subItemClass =
 // 4px horizontal padding on the icon rail lets 32px buttons fit the 2.375rem rail
 const railPadding = 'group-data-[collapsible=icon]:px-1';
 
-export default function AppSidebar() {
+/** `navGroups` comes from the dashboard layout, already filtered by the user's permissions (KAN-57). */
+export default function AppSidebar({ navGroups }: { navGroups: NavGroup[] }) {
   const pathname = usePathname();
-  const filteredGroups = useFilteredNavGroups(navGroups);
+  const filteredGroups = navGroups;
   const activeUrl = getActiveUrl(pathname, filteredGroups);
 
   return (
@@ -84,8 +83,8 @@ function matchesPath(pathname: string, url: string) {
   return pathname === url || (url !== '/' && url !== '#' && pathname.startsWith(`${url}/`));
 }
 
-// The current page's nav link: the longest URL that matches, so /dashboard/workspaces/team
-// highlights Teams only, not Workspaces too, while /dashboard/product/1 still highlights Product.
+// The current page's nav link: the longest URL that matches, so /dashboard/orders/vendor
+// highlights Vendor Orders only, while /dashboard/orders/123 still highlights All Orders.
 function getActiveUrl(pathname: string, groups: NavGroup[]) {
   const urls = groups.flatMap((group) =>
     group.items.flatMap((item) => [item.url, ...(item.items ?? []).map((child) => child.url)])
@@ -282,13 +281,13 @@ function NavUser() {
                   </span>
                 )}
               </DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => router.push('/dashboard/notifications')}>
+              <DropdownMenuItem onClick={() => router.push('/dashboard/account/notifications')}>
                 <Icons.notification />
                 Notifications
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>
-                <Icons.settings />
-                Settings
+              <DropdownMenuItem onClick={() => router.push('/dashboard/account')}>
+                <Icons.account />
+                My account
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
