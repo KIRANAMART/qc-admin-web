@@ -8,6 +8,15 @@ test.describe('admin auth smoke', () => {
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
   });
 
+  test('health check is public and never cached (Docker/Kubernetes probe, KAN-60)', async ({
+    request
+  }) => {
+    const res = await request.get('/api/health');
+    expect(res.status()).toBe(200);
+    expect(res.headers()['cache-control']).toBe('no-store');
+    expect(await res.json()).toEqual({ status: 'ok' });
+  });
+
   test('API without a session returns 401', async ({ request }) => {
     const res = await request.get('/api/orders');
     expect(res.status()).toBe(401);

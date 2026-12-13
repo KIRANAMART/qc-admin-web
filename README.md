@@ -26,6 +26,7 @@ pnpm dev                        # http://localhost:3000
 | `pnpm typecheck` | TypeScript check |
 | `pnpm test` | Unit and component tests (Vitest) |
 | `pnpm test:e2e` | Playwright smoke tests (first time: `pnpm exec playwright install chromium`) |
+| `DOCKER_BUILDKIT=1 docker build --secret id=npmrc,src=$HOME/.npmrc -t qc-admin-web:local .` | Production Docker image (KAN-60); run it with the command below |
 | `pnpm lint` | oxlint |
 | `pnpm format` | oxfmt |
 
@@ -59,3 +60,21 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before your first PR, and the [working a
 
 ## Jira
 Tickets: https://kiranamartshop.atlassian.net/jira/software/projects/KAN/boards/2
+
+## Docker (KAN-60)
+
+The image is the Next.js standalone server, runs as the non-root `node` user and has a health check on `/api/health`.
+All settings come from environment variables at runtime (nothing is baked in):
+
+```bash
+DOCKER_BUILDKIT=1 docker build --secret id=npmrc,src=$HOME/.npmrc -t qc-admin-web:local .
+docker run --rm -p 3100:3000 \
+  -e AUTH_MODE=mock -e APP_ENV=local \
+  -e AUTH_SESSION_SECRET="$(openssl rand -base64 32)" \
+  -e MOCK_ADMIN_EMAIL=admin@kiranamart.local -e MOCK_ADMIN_PASSWORD=<your local mock password> \
+  -e ADMIN_API_URL=http://host.docker.internal:8001 \
+  qc-admin-web:local
+```
+
+Open http://localhost:3100/login. Mock auth is refused when `APP_ENV=production`. The npm token is only mounted during
+`pnpm install` (BuildKit secret) and never ends up in the image. Deploy to dev comes in KAN-75.
