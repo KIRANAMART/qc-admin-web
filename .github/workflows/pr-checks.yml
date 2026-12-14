@@ -149,3 +149,13 @@ jobs:
       - name: Container logs
         if: always()
         run: docker logs web || true
+
+  # KAN-70: SAST (Semgrep + CodeQL) and dependency audit, shared from qc-ci-templates.
+  security:
+    uses: KIRANAMART/qc-ci-templates/.github/workflows/security-scan.yml@v1
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    with:
+      codeql-languages: '["actions", "javascript-typescript"]'
