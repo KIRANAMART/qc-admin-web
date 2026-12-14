@@ -30,6 +30,10 @@ RUN pnpm build
 # 3. Runtime: only the standalone server, static assets, public files and Node.
 #    Runs as the non-root "node" user.
 FROM node:${NODE_VERSION} AS run
+# KAN-28: the runtime only needs `node`. Remove npm, npx and corepack (unused at runtime; the bundled
+# npm carries its own CVEs, e.g. a critical in cross-spawn, which the image scan would flag).
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \

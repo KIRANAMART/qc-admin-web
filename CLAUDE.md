@@ -19,6 +19,8 @@ Husky runs lint-staged (oxfmt) on commit and `pnpm build` on push.
 
 CI (`.github/workflows/pr-checks.yml`): governance, `quality / Node quality (lint, typecheck, test, build)`, "Playwright smoke" and "Docker image (build + health check)" (KAN-60: image builds, healthy, `/login` served, mock login opens the dashboard, non-root, no token). Deploy to dev is KAN-75.
 
+Images (KAN-28): the PR job `image / Image (build, scan, sign)` builds the image and fails on CRITICAL vulnerabilities; `.github/workflows/image.yml` pushes to `ghcr.io/kiranamart/qc-admin-web` on main and `v*` tags (tag = commit SHA), signs it with cosign keyless and attaches the SBOM. Shared workflow: qc-ci-templates `container-image.yml`.
+
 ## Structure and rules
 - Routes: `/dashboard/<module>/<resource>` (kebab-case, plural, `[id]` for records) in `src/app/(admin)/dashboard/`; public pages in `src/app/(auth)/`. Feature code in `src/features/<module>` (components, api, schemas); shared UI in `src/components`. Full rules: [docs/routes-and-access.md](docs/routes-and-access.md).
 - Modules, routes and permissions come from one registry, `src/config/modules.ts` (doc 13). Every admin page calls `await requireAccess('<code>')` (`src/lib/rbac/guard.ts`) itself or in its layout; a test enforces it. Unbuilt routes are served by `[...rest]` (404/403/placeholder).
