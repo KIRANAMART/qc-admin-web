@@ -150,6 +150,17 @@ jobs:
         if: always()
         run: docker logs web || true
 
+  # KAN-28: build the production image, fail on CRITICAL vulnerabilities (image + lockfiles), keep the
+  # SBOM as an artifact. Nothing is pushed from a PR; image.yml pushes and signs after merge.
+  image:
+    uses: KIRANAMART/qc-ci-templates/.github/workflows/container-image.yml@v1
+    permissions:
+      contents: read
+      packages: read      # @kiranamart/* packages from GitHub Packages
+    with:
+      push: false
+      github-packages-npmrc: true
+
   # KAN-70: SAST (Semgrep + CodeQL) and dependency audit, shared from qc-ci-templates.
   security:
     uses: KIRANAMART/qc-ci-templates/.github/workflows/security-scan.yml@v1
