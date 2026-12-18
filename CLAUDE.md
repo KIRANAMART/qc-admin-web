@@ -17,7 +17,7 @@ Admin web portal for KiranaMart company staff (super admin, city head, store man
 
 Husky runs lint-staged (oxfmt) on commit and `pnpm build` on push.
 
-CI (`.github/workflows/pr-checks.yml`): governance, `quality / Node quality (lint, typecheck, test, build)`, "Playwright smoke" and "Docker image (build + health check)" (KAN-60: image builds, healthy, `/login` served, mock login opens the dashboard, non-root, no token). Deploy to dev is KAN-75.
+CI (`.github/workflows/pr-checks.yml`): governance, `quality / Node quality (lint, typecheck, test, build)`, "Playwright smoke" and "Docker image (build + health check)" (KAN-60: image builds, healthy, `/login` served, mock login opens the dashboard, non-root, no token). Deploy to dev is KAN-75. `preview.yml` (KAN-30): every PR from a KAN-* branch pushes an arm64 image tagged with the head SHA and gets a sticky comment with `https://admin-pr-<N>.<dev domain>` (qc-gitops apps/previews.yaml deploys it, PR close deletes it).
 
 Images (KAN-28): the PR job `image / Image (build, scan, sign)` builds the image and fails on CRITICAL vulnerabilities; `.github/workflows/image.yml` pushes to `ghcr.io/kiranamart/qc-admin-web` on main and `v*` tags (tag = commit SHA), signs it with cosign keyless and attaches the SBOM. Shared workflow: qc-ci-templates `container-image.yml`.
 
