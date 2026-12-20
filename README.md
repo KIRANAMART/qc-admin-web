@@ -78,3 +78,4 @@ docker run --rm -p 3100:3000 \
 
 Open http://localhost:3100/login. Mock auth is refused when `APP_ENV=production`. The npm token is only mounted during
 `pnpm install` (BuildKit secret) and never ends up in the image. Deploy to dev comes in KAN-75.
+
