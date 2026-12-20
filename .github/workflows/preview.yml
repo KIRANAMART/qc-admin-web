@@ -1,0 +1,72 @@
+# KAN-30: preview environment for every pull request from a KAN-* branch.
+#   1. image   -> shared pipeline builds the PR head commit, scans it, pushes
+#                 ghcr.io/kiranamart/qc-admin-web:<head SHA> (arm64: the dev node is ARM) and signs it.
+#   2. comment -> one sticky PR comment with the preview URL.
+# qc-gitops apps/previews.yaml (Argo CD pull request generator) deploys that tag to
+# https://admin-pr-<N>.<domain> in namespace kiranamart-preview-admin-pr-<N>, and deletes the
+# namespace when the PR is closed or merged. Nothing here touches the cluster.
+name: preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Dev domain (qc-gitops envs/dev/env.yaml). Change both when the real domain is bought.
+  PREVIEW_DOMAIN: 130-210-93-66.sslip.io
+
+jobs:
+  image:
+    # Same-repo KAN-* branches only (fork PRs get no write token; bot PRs need no preview).
+    if: startsWith(github.head_ref, 'KAN-') && github.event.pull_request.head.repo.full_name == github.repository
+    uses: KIRANAMART/qc-ci-templates/.github/workflows/container-image.yml@v1
+    permissions:
+      contents: read
+      packages: write   # push the preview image to GHCR (also reads @kiranamart/* packages)
+      id-token: write   # cosign keyless signing
+    with:
+      push: true
+      github-packages-npmrc: true
+      platforms: linux/arm64
+      ref: ${{ github.event.pull_request.head.sha }}
+
+  comment:
+    name: Preview URL comment
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Post or update the preview URL
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          marker='<!-- kan-30-preview -->'
+          url="https://admin-pr-${PR}.${PREVIEW_DOMAIN}"
+          body="${marker}
+          ### Preview environment
+          **${url}**
+
+          Commit \`${SHA:0:7}\` (image \`ghcr.io/kiranamart/qc-admin-web:${SHA}\`). Argo CD picks it up within about 3 minutes; the first HTTPS certificate can take 1 more minute.
+          Login: mock users from the sealed preview secret. Data comes from the dev backend.
+          The preview and its namespace \`kiranamart-preview-admin-pr-${PR}\` are deleted when this PR is closed or merged."
+          id=$(gh api "repos/${REPO}/issues/${PR}/comments?per_page=100" \
+            --jq "[.[] | select(.body | startswith(\"${marker}\")) | .id][0] // empty")
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${REPO}/issues/comments/${id}" -f body="$body" > /dev/null
+          else
+            gh api -X POST "repos/${REPO}/issues/${PR}/comments" -f body="$body" > /dev/null
+          fi
+          echo "Preview: ${url}" >> "$GITHUB_STEP_SUMMARY"
