@@ -1,0 +1,38 @@
+# Dev end-to-end test: staff login (KAN-170)
+
+`pnpm test:e2e:dev` runs `e2e-dev/*.spec.ts` with Playwright against the **real dev stack**:
+browser -> https://admin.<domain> (AUTH_MODE=laravel) -> Kong -> qc-backend `/admin/v1/auth`.
+It is not part of CI: it needs real accounts and reads the reset email from the backend worker log.
+
+Covers: wrong password, login (httpOnly cookies, /api/auth/me from the backend), silent refresh of an
+expired access token (page load and in-page call), refresh token reuse = whole session ends,
+sign out revokes the session in the backend, reset password by email link (single use) + new login.
+
+## Accounts (once, in the dev api pod)
+Two staff users. Passwords: 10+ chars, upper, lower, number. The first one needs a role that can
+open /dashboard/overview: `--role=super_admin` once IAM-B3 (KAN-160) is merged (before that, drop the flag).
+```bash
+kubectl -n kiranamart-dev exec -it deploy/qc-backend-api -- php artisan identity:create-staff e2e@kiranamart.test "E2E Staff" --role=super_admin
+kubectl -n kiranamart-dev exec -it deploy/qc-backend-api -- php artisan identity:create-staff e2e-reset@kiranamart.test "E2E Reset"
+```
+The reset test changes the second user's password on every run (nobody needs to know it).
+
+## Run (needs the SSH tunnel + KUBECONFIG of qc-infra-terraform docs/k3s.md, for kubectl logs)
+```bash
+export E2E_STAFF_IDENTIFIER=e2e@kiranamart.test
+read -rsp 'E2E staff password: ' E2E_STAFF_PASSWORD; echo; export E2E_STAFF_PASSWORD
+export E2E_RESET_EMAIL=e2e-reset@kiranamart.test
+pnpm test:e2e:dev            # report: playwright-report-dev/index.html
+```
+| Variable | Default | Meaning |
+|---|---|---|
+| `E2E_BASE_URL` | `https://admin.130-210-93-66.sslip.io` | admin web to test |
+| `E2E_MAIL_LOG_CMD` | `kubectl -n kiranamart-dev logs deploy/qc-backend-worker --since=5m --tail=2000` | prints the mail log (MAIL_MAILER=log) |
+| `E2E_RESET_LINK` | - | once Brevo sends real emails: paste the link from the inbox instead of reading the log |
+
+Limits to keep in mind: 5 login tries per account per minute and 3 reset emails per account per hour
+(backend, KAN-72/158). Wait a minute between runs, and at most 3 runs an hour.
+
+Locally against `php artisan serve` (QUEUE_CONNECTION=sync, MAIL_MAILER=log):
+`E2E_BASE_URL=http://localhost:3000 E2E_MAIL_LOG_CMD='cat ../qc-backend/storage/logs/laravel.log' pnpm test:e2e:dev`
+(admin web started with `AUTH_MODE=laravel ADMIN_API_URL=http://127.0.0.1:8001`).

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AuthError } from '../errors';
+import { forwardedHeadersFrom } from '../forwarded-headers';
 import { createLaravelAuthAdapter } from './laravel';
 
 const profile = {
@@ -32,7 +33,10 @@ function backend(status: number, body: unknown, headers: Record<string, string> 
       ? new Response(null, { status })
       : Response.json(body, { status, headers });
   });
-  return { adapter: createLaravelAuthAdapter({ fetch }), requests };
+  return {
+    adapter: createLaravelAuthAdapter({ fetch, forwardedHeaders: async () => ({}) }),
+    requests
+  };
 }
 
 async function failure(promise: Promise<unknown>): Promise<AuthError> {
@@ -99,7 +103,8 @@ describe('laravel auth adapter (KAN-164 -> qc-backend IAM-B1)', () => {
 
   it('turns a network failure or 5xx into SERVER_ERROR with the request id', async () => {
     const down = createLaravelAuthAdapter({
-      fetch: vi.fn().mockRejectedValue(new TypeError('fetch failed'))
+      fetch: vi.fn().mockRejectedValue(new TypeError('fetch failed')),
+      forwardedHeaders: async () => ({})
     });
     expect((await failure(down.login('a@b.in', 'x', false))).code).toBe('SERVER_ERROR');
     const broken = backend(500, { code: 'INTERNAL_ERROR', request_id: 'req_9' });
@@ -164,5 +169,26 @@ describe('laravel auth adapter (KAN-164 -> qc-backend IAM-B1)', () => {
       code: 'VALIDATION_FAILED',
       fields: { password: 'Choose a password you have not used for your last 3 passwords.' }
     });
+  });
+
+  it('passes the browser IP and request id on to the backend (KAN-170)', async () => {
+    const requests: Request[] = [];
+    const adapter = createLaravelAuthAdapter({
+      fetch: async (request) => {
+        requests.push(request);
+        return Response.json({ data: tokens });
+      },
+      forwardedHeaders: async () =>
+        forwardedHeadersFrom(
+          new Headers({ 'x-forwarded-for': '203.0.113.7, 10.42.0.1', 'x-request-id': 'req_abc' })
+        )
+    });
+    await adapter.login('anish@kiranamart.in', 'Secret-pass-1', false);
+    expect(requests[0]?.headers.get('x-forwarded-for')).toBe('203.0.113.7');
+    expect(requests[0]?.headers.get('x-request-id')).toBe('req_abc');
+  });
+
+  it('forwards nothing outside a request', () => {
+    expect(forwardedHeadersFrom(new Headers())).toEqual({});
   });
 });

@@ -4,6 +4,7 @@
 import type { components } from '@kiranamart/api-admin';
 import { createBackendClient } from '@/lib/api/backend';
 import { AuthError } from '../errors';
+import { currentForwardedHeaders } from '../forwarded-headers';
 import {
   ADMIN_ROLES,
   type AdminRole,
@@ -128,8 +129,21 @@ async function call<T>(request: Promise<Result<T>>): Promise<T> {
 
 const bearer = (token: string) => ({ headers: { Authorization: `Bearer ${token}` } });
 
-export function createLaravelAuthAdapter(options: { fetch?: FetchFn } = {}): AuthAdapter {
-  const api = () => createBackendClient(options.fetch ? { fetch: options.fetch } : {});
+interface LaravelAdapterOptions {
+  fetch?: FetchFn;
+  /** Browser IP + request id to pass to the backend (KAN-170); defaults to the current request. */
+  forwardedHeaders?: () => Promise<Record<string, string>>;
+}
+
+export function createLaravelAuthAdapter(options: LaravelAdapterOptions = {}): AuthAdapter {
+  const forwarded = options.forwardedHeaders ?? currentForwardedHeaders;
+  const backendFetch: FetchFn = async (request) => {
+    for (const [name, value] of Object.entries(await forwarded())) {
+      if (!request.headers.has(name)) request.headers.set(name, value);
+    }
+    return (options.fetch ?? fetch)(request);
+  };
+  const api = () => createBackendClient({ fetch: backendFetch });
 
   return {
     async login(identifier, password, remember) {
