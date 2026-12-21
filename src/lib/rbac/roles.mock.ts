@@ -8,7 +8,7 @@ const ACCOUNT = 'account.*';
 
 export const MOCK_ROLE_PERMISSIONS: Record<AdminRole, readonly string[]> = {
   super_admin: ['*'],
-  // Everything except managing roles and the permission matrix (super admin only)
+  // Everything except changing roles and the permission matrix (super admin only)
   admin: [
     'dashboard.*',
     'orders.*',
@@ -30,7 +30,17 @@ export const MOCK_ROLE_PERMISSIONS: Record<AdminRole, readonly string[]> = {
     'access.users.create',
     'access.users.edit',
     'access.users.delete',
+    // IAM-B3 system role "admin": may read roles and the matrix (no role writes) and assign
+    // roles + scope to staff users.
+    'access.roles',
+    'access.roles.view',
+    'access.permissions',
+    'access.permissions.view',
     'access.scope',
+    'access.scope.view',
+    'access.scope.create',
+    'access.scope.edit',
+    'access.scope.delete',
     'access.security',
     'access.audit',
     ACCOUNT
@@ -47,6 +57,23 @@ export const MOCK_ROLE_PERMISSIONS: Record<AdminRole, readonly string[]> = {
     'partners.vendor-listings',
     'support.*',
     'reports.*',
+    // IAM-B3 system role "city_head": city staff and their access, roles read only.
+    'access.users',
+    'access.users.view',
+    'access.users.create',
+    'access.users.edit',
+    'access.users.delete',
+    'access.scope',
+    'access.scope.view',
+    'access.scope.create',
+    'access.scope.edit',
+    'access.scope.delete',
+    'access.roles',
+    'access.roles.view',
+    'access.permissions',
+    'access.permissions.view',
+    'access.audit',
+    'access.audit.view',
     ACCOUNT
   ],
   store_manager: [

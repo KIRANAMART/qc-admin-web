@@ -21,6 +21,8 @@ import type { StaffUser, Viewer } from '../types';
 import { LoadError } from './load-error';
 import { StaffUserStatusBadge } from './staff-user-status-badge';
 import { StaffUserStatusDialog } from './staff-user-status-dialog';
+import { StaffAccessSheet } from './staff-access-sheet';
+import { canAssignAccess } from '@/features/roles/lib/permissions';
 
 import { AUDIT_PATH, USERS_PATH } from '../lib/paths';
 
@@ -42,8 +44,11 @@ export function StaffUserDetail({ id, viewer }: { id: string; viewer: Viewer }) 
 
 function Detail({ user, viewer }: { user: StaffUser; viewer: Viewer }) {
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [accessOpen, setAccessOpen] = useState(false);
   const abilities = staffUserAbilities(viewer.permissions);
   const isSelf = user.id === viewer.id;
+  // Nobody changes their own roles or scope (IAM-W3.3).
+  const canAccess = canAssignAccess(viewer.permissions) && !isSelf;
   const inactive = user.status === 'inactive';
 
   return (
@@ -63,6 +68,11 @@ function Detail({ user, viewer }: { user: StaffUser; viewer: Viewer }) {
           <span className='text-muted-foreground text-sm'>{user.email}</span>
         </div>
         <div className='flex flex-wrap gap-2'>
+          {canAccess && (
+            <Button variant='outline' onClick={() => setAccessOpen(true)}>
+              Roles and access
+            </Button>
+          )}
           {abilities.canEdit && (
             <Link
               href={`${USERS_PATH}/${user.id}/edit`}
@@ -129,6 +139,7 @@ function Detail({ user, viewer }: { user: StaffUser; viewer: Viewer }) {
         </Section>
       </div>
 
+      {canAccess && <StaffAccessSheet user={user} open={accessOpen} onOpenChange={setAccessOpen} />}
       {abilities.canDeactivate && !isSelf && (
         <StaffUserStatusDialog user={user} open={dialogOpen} onOpenChange={setDialogOpen} />
       )}
