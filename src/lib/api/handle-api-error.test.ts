@@ -14,11 +14,13 @@ function makeDeps(path = '/dashboard/orders?page=2') {
 describe('handleApiError', () => {
   beforeEach(() => resetErrorHandlerState());
 
-  it('401: logs out, then redirects to /login with the current page as next', async () => {
+  it('401: logs out, then shows /session-expired with the current page as next', async () => {
     const deps = makeDeps();
     await handleApiError(new ApiError(401), deps);
     expect(deps.logout).toHaveBeenCalledOnce();
-    expect(deps.redirect).toHaveBeenCalledWith('/login?next=%2Fdashboard%2Forders%3Fpage%3D2');
+    expect(deps.redirect).toHaveBeenCalledWith(
+      '/session-expired?next=%2Fdashboard%2Forders%3Fpage%3D2'
+    );
     expect(deps.logout.mock.invocationCallOrder[0]).toBeLessThan(
       deps.redirect.mock.invocationCallOrder[0]
     );

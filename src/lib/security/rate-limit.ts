@@ -73,10 +73,14 @@ export function clientIp(headers: Headers): string {
   return forwarded || headers.get('x-real-ip') || 'unknown';
 }
 
-/** 429 body in the same shape as our other API errors, with Retry-After. */
+/** 429 in the same shape as the other /api/auth errors (lib/auth/errors.ts), with Retry-After. */
 export function tooManyRequests(retryAfter: number): NextResponse {
   return NextResponse.json(
-    { message: 'Too many attempts. Try again later.', retryAfter },
+    {
+      code: 'RATE_LIMITED',
+      message: 'Too many attempts. Try again later.',
+      retry_after: retryAfter
+    },
     { status: 429, headers: { 'Retry-After': String(retryAfter) } }
   );
 }

@@ -2,7 +2,9 @@
 
 export const ACCESS_COOKIE = 'qc_admin_at';
 export const REFRESH_COOKIE = 'qc_admin_rt';
-/** The refresh cookie is only sent to the refresh/logout endpoints. */
+/** Set when "Remember me" was ticked, so a token refresh keeps the 30-day cookie (KAN-164). */
+export const REMEMBER_COOKIE = 'qc_admin_rm';
+/** The refresh and remember cookies are only sent to the /api/auth endpoints. */
 export const REFRESH_COOKIE_PATH = '/api/auth';
 
 export const ACCESS_TTL_SECONDS = 15 * 60;

@@ -15,6 +15,7 @@ import { SliderField } from '@/components/forms/fields/slider-field';
 import { ComboboxField } from '@/components/forms/fields/combobox-field';
 import { DatePickerField, DateRangeField } from '@/components/forms/fields/date-picker-field';
 import { OtpField } from '@/components/forms/fields/otp-field';
+import { PasswordField } from '@/components/forms/fields/password-field';
 import { ColorField } from '@/components/forms/fields/color-field';
 import { FileUploadField } from '@/components/forms/fields/file-upload-field';
 import { CheckboxGroupField } from '@/components/forms/fields/checkbox-group-field';
@@ -51,6 +52,7 @@ export const { useAppForm, withForm } = createFormHook({
     DatePickerField,
     DateRangeField,
     OtpField,
+    PasswordField,
     ColorField,
     FileUploadField,
     CheckboxGroupField,

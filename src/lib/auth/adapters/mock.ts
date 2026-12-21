@@ -3,9 +3,12 @@
 // - MOCK_ADMIN_EMAIL / MOCK_ADMIN_PHONE sign in as Super Admin.
 // - <role>@kiranamart.local (e.g. store_manager@kiranamart.local) signs in as that role,
 //   with the same MOCK_ADMIN_PASSWORD, so every role's sidebar can be tried (KAN-57).
+// - Reset password (KAN-164): token `expired` shows the link-expired screen, reusing
+//   MOCK_ADMIN_PASSWORD shows the "used recently" error, anything else succeeds.
 
 import { MOCK_ROLE_PERMISSIONS } from '@/lib/rbac/roles.mock';
 import { ACCESS_TTL_SECONDS, REFRESH_TTL_SECONDS } from '../config';
+import { AuthError } from '../errors';
 import { signToken, verifyToken } from '../token';
 import {
   ADMIN_ROLES,
@@ -24,6 +27,11 @@ const roleTitle = (role: AdminRole) =>
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 
+const MOCK_SCOPES: Partial<Record<AdminRole, string>> = {
+  city_head: '1 city',
+  store_manager: '1 store'
+};
+
 function mockUser(role: AdminRole): SessionUser {
   return {
     id: `${ID_PREFIX}${role}`,
@@ -33,7 +41,8 @@ function mockUser(role: AdminRole): SessionUser {
         ? (process.env.MOCK_ADMIN_EMAIL ?? `admin@${ROLE_EMAIL_DOMAIN}`)
         : `${role}@${ROLE_EMAIL_DOMAIN}`,
     role,
-    permissions: [...MOCK_ROLE_PERMISSIONS[role]]
+    permissions: [...MOCK_ROLE_PERMISSIONS[role]],
+    scopeLabel: MOCK_SCOPES[role] ?? 'All cities'
   };
 }
 
@@ -98,7 +107,10 @@ export const mockAuthAdapter: AuthAdapter = {
     }
     const role = roleFor(identifier);
     const passwordMatches = safeEqual(password, expectedPassword);
-    return role && passwordMatches ? issue(mockUser(role)) : null;
+    if (!role || !passwordMatches) {
+      throw new AuthError('INVALID_CREDENTIALS', { message: 'Email or password is incorrect.' });
+    }
+    return issue(mockUser(role));
   },
 
   async getUser(accessToken) {
@@ -114,5 +126,18 @@ export const mockAuthAdapter: AuthAdapter = {
 
   async logout() {
     // Stateless mock: clearing the cookies is enough.
+  },
+
+  async forgotPassword() {
+    // No email in mock mode: the screen shows the same "Check your email" message.
+  },
+
+  async resetPassword({ token, password }) {
+    if (token === 'expired') throw new AuthError('RESET_TOKEN_INVALID');
+    if (password === process.env.MOCK_ADMIN_PASSWORD) {
+      throw new AuthError('VALIDATION_FAILED', {
+        fields: { password: "Choose a password you haven't used recently." }
+      });
+    }
   }
 };
