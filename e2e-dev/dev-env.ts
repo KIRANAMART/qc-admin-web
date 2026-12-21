@@ -17,7 +17,26 @@ export const devEnv = {
     password: required('E2E_STAFF_PASSWORD')
   }),
   /** A second staff user whose password the reset test changes on every run. */
-  resetEmail: () => required('E2E_RESET_EMAIL')
+  resetEmail: () => required('E2E_RESET_EMAIL'),
+  /**
+   * KAN-172: one account per test role (made with identity:create-staff, same password for both).
+   * The city head's scope is E2E_CITY_A; E2E_CITY_B is a city it must never see.
+   */
+  roles: () => {
+    const password = required('E2E_ROLES_PASSWORD');
+    return {
+      cityHead: {
+        identifier: process.env.E2E_CITY_HEAD_IDENTIFIER ?? 'e2e-city-head@kiranamart.test',
+        password
+      },
+      support: {
+        identifier: process.env.E2E_SUPPORT_IDENTIFIER ?? 'e2e-support@kiranamart.test',
+        password
+      },
+      cityA: process.env.E2E_CITY_A ?? 'e2e-city-a',
+      cityB: process.env.E2E_CITY_B ?? 'e2e-city-b'
+    };
+  }
 };
 
 /** Default: queued emails (reset, invite) are sent by the backend worker, MAIL_MAILER=log prints them. */

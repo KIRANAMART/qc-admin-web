@@ -1,4 +1,4 @@
-# Dev end-to-end tests: staff login (KAN-170) and staff users (KAN-171)
+# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172)
 
 `pnpm test:e2e:dev` runs `e2e-dev/*.spec.ts` with Playwright against the **real dev stack**:
 browser -> https://admin.<domain> (AUTH_MODE=laravel) -> Kong -> qc-backend `/admin/v1/auth`.
@@ -14,6 +14,13 @@ browser, the new user signs in, the admin deactivates them, their open session i
 sign-in is refused. Each run leaves one deactivated `e2e-invite-<time>@kiranamart.test` user behind
 (staff users are never deleted). The first account needs `access.users.*` (super admin has it).
 
+`roles-access.spec.ts` (KAN-172): three roles sign in. Super admin sees every R1 module and opens
+New role; city head sees its menus only, gets the 403 page (with "Needs: <code>") on Finance and New
+role, and its staff users list shows only its city (`Scope Alpha`, city A); `Scope Beta` (city B)
+opened by URL is "Staff user not found". Support sees Support/Orders/Customers and gets 403 on Access
+Control and Finance. The super admin creates the two scope users once through the API (invited, no
+role) and reuses them on later runs.
+
 ## Accounts (once, in the dev api pod)
 Two staff users. Passwords: 10+ chars, upper, lower, number. The first one needs a role that can
 open /dashboard/overview: `--role=super_admin` once IAM-B3 (KAN-160) is merged (before that, drop the flag).
@@ -22,6 +29,15 @@ kubectl -n kiranamart-dev exec -it deploy/qc-backend-api -- php artisan identity
 kubectl -n kiranamart-dev exec -it deploy/qc-backend-api -- php artisan identity:create-staff e2e-reset@kiranamart.test "E2E Reset"
 ```
 The reset test changes the second user's password on every run (nobody needs to know it).
+
+KAN-172 roles test: two more accounts with the same password (`E2E_ROLES_PASSWORD`):
+```bash
+kubectl -n kiranamart-dev exec -it deploy/qc-backend-api -- php artisan identity:create-staff e2e-city-head@kiranamart.test "E2E City Head" --role=city_head --city=e2e-city-a
+kubectl -n kiranamart-dev exec -it deploy/qc-backend-api -- php artisan identity:create-staff e2e-support@kiranamart.test "E2E Support" --role=support
+```
+Optional: `E2E_CITY_HEAD_IDENTIFIER`, `E2E_SUPPORT_IDENTIFIER`, `E2E_CITY_A` (default `e2e-city-a`,
+must be the city head's `--city`), `E2E_CITY_B` (default `e2e-city-b`). Only this file:
+`pnpm test:e2e:dev roles-access` (no mail log needed).
 
 ## Run (needs the SSH tunnel + KUBECONFIG of qc-infra-terraform docs/k3s.md, for kubectl logs)
 ```bash
