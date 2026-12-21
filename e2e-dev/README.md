@@ -1,4 +1,4 @@
-# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172)
+# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173)
 
 `pnpm test:e2e:dev` runs `e2e-dev/*.spec.ts` with Playwright against the **real dev stack**:
 browser -> https://admin.<domain> (AUTH_MODE=laravel) -> Kong -> qc-backend `/admin/v1/auth`.
@@ -20,6 +20,15 @@ role, and its staff users list shows only its city (`Scope Alpha`, city A); `Sco
 opened by URL is "Staff user not found". Support sees Support/Orders/Customers and gets 403 on Access
 Control and Finance. The super admin creates the two scope users once through the API (invited, no
 role) and reuses them on later runs.
+
+`audit-log.spec.ts` (KAN-173): the first account types one wrong password, signs in, renames the
+staff user `Audit Trail` (`e2e-audit@kiranamart.test`, made on the first run) and changes the custom
+role `Audit Watchers` while the audit log is open. The log shows the sign-in, the staff user change
+and, without a reload, the role change within 60 s (the first page refreshes every 30 s); the drawer
+shows the permission change and `?action=auth.login_failed` the failed sign-in. Last it reads every
+entry of the last 7 days through the API and fails if the typed passwords, this browser's session
+cookies (access + refresh token) or anything shaped like a token, password hash or JWT is in it.
+Uses only `E2E_STAFF_*` (super admin), no mail log. Only this file: `pnpm test:e2e:dev audit-log`.
 
 ## Accounts (once, in the dev api pod)
 Two staff users. Passwords: 10+ chars, upper, lower, number. The first one needs a role that can

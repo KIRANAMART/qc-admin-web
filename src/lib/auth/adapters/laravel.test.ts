@@ -188,6 +188,15 @@ describe('laravel auth adapter (KAN-164 -> qc-backend IAM-B1)', () => {
     expect(requests[0]?.headers.get('x-request-id')).toBe('req_abc');
   });
 
+  it('forwards the browser User-Agent, cut to 255 characters (KAN-173)', () => {
+    expect(forwardedHeadersFrom(new Headers({ 'user-agent': 'Firefox/133' }))).toEqual({
+      'User-Agent': 'Firefox/133'
+    });
+    expect(
+      forwardedHeadersFrom(new Headers({ 'user-agent': 'x'.repeat(400) }))['User-Agent']
+    ).toHaveLength(255);
+  });
+
   it('forwards nothing outside a request', () => {
     expect(forwardedHeadersFrom(new Headers())).toEqual({});
   });
