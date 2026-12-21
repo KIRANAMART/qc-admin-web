@@ -76,3 +76,30 @@ describe('ResetPasswordForm (IAM-W1.2b)', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('ResetPasswordForm kind="invite" (/set-password, KAN-171)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('welcomes the new user and saves the first password', async () => {
+    const fetch = answer(200, { ok: true });
+    renderWithQuery(<ResetPasswordForm token='inv' kind='invite' />);
+    expect(screen.getByText('Set your password')).toBeInTheDocument();
+    expect(screen.queryByText('Not one of your last 3 passwords')).not.toBeInTheDocument();
+    await fill('Kirana-Secret-1', 'Kirana-Secret-1');
+    await userEvent.click(screen.getByRole('button', { name: 'Set password' }));
+    expect(await screen.findByText('Password set')).toBeInTheDocument();
+    expect(screen.getByText(/Your account is active/)).toBeInTheDocument();
+    expect(sentBody(fetch)).toMatchObject({ token: 'inv' });
+    expect(screen.getByRole('link', { name: 'Go to sign in' })).toHaveAttribute('href', '/login');
+  });
+
+  it('an expired invite asks for a new invite, not "forgot password"', async () => {
+    answer(410, { code: 'RESET_TOKEN_INVALID', message: 'x' });
+    renderWithQuery(<ResetPasswordForm token='old' kind='invite' />);
+    await fill('Kirana-Secret-1', 'Kirana-Secret-1');
+    await userEvent.click(screen.getByRole('button', { name: 'Set password' }));
+    expect(await screen.findByText('This invite has expired')).toBeInTheDocument();
+    expect(screen.getByText(/Ask your administrator to send a new invite/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Request a new link' })).not.toBeInTheDocument();
+  });
+});

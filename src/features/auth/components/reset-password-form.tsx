@@ -18,8 +18,43 @@ import { PasswordRules } from './password-rules';
 
 type Outcome = 'form' | 'expired' | 'changed';
 
+/**
+ * Both links are backend password tokens finished with the same call (IAM-B1/B2); only the words
+ * differ. `invite` = first password of a new staff user (/set-password, 48 h link, KAN-171).
+ */
+export type PasswordLinkKind = 'reset' | 'invite';
+
+const COPY = {
+  reset: {
+    title: 'Set a new password',
+    subtitle: 'Choose a password you have not used before.',
+    submit: 'Save new password',
+    expiredTitle: 'This link has expired',
+    expiredText: 'Reset links work for 30 minutes and only once. Ask for a new one.',
+    doneTitle: 'Password changed',
+    doneText: "Your new password is saved. You've been signed out on all other devices."
+  },
+  invite: {
+    title: 'Set your password',
+    subtitle: 'Welcome to KiranaMart admin. Choose a password to activate your account.',
+    submit: 'Set password',
+    expiredTitle: 'This invite has expired',
+    expiredText:
+      'Invite links work for 48 hours and only once. Ask your administrator to send a new invite.',
+    doneTitle: 'Password set',
+    doneText: 'Your account is active. Sign in with your work email and this password.'
+  }
+} as const;
+
 /** IAM-W1.2b: new password from the email link, with a live rules checklist. */
-export function ResetPasswordForm({ token }: { token: string }) {
+export function ResetPasswordForm({
+  token,
+  kind = 'reset'
+}: {
+  token: string;
+  kind?: PasswordLinkKind;
+}) {
+  const copy = COPY[kind];
   const reset = useResetPassword();
   // No token in the link at all: same screen as an expired one.
   const [outcome, setOutcome] = useState<Outcome>(token ? 'form' : 'expired');
@@ -44,13 +79,14 @@ export function ResetPasswordForm({ token }: { token: string }) {
   if (outcome === 'expired') {
     return (
       <div className='flex flex-col gap-6'>
-        <AuthHeading title='This link has expired' />
-        <AuthBanner tone='warning'>
-          Reset links work for 30 minutes and only once. Ask for a new one.
-        </AuthBanner>
-        <Link href='/forgot-password' className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
-          Request a new link
-        </Link>
+        <AuthHeading title={copy.expiredTitle} />
+        <AuthBanner tone='warning'>{copy.expiredText}</AuthBanner>
+        {/* An invited user has no password yet, so "forgot password" can't help them. */}
+        {kind === 'reset' && (
+          <Link href='/forgot-password' className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
+            Request a new link
+          </Link>
+        )}
         <BackToSignIn />
       </div>
     );
@@ -59,10 +95,8 @@ export function ResetPasswordForm({ token }: { token: string }) {
   if (outcome === 'changed') {
     return (
       <div className='flex flex-col gap-6'>
-        <AuthHeading title='Password changed' />
-        <AuthBanner tone='success'>
-          Your new password is saved. You&apos;ve been signed out on all other devices.
-        </AuthBanner>
+        <AuthHeading title={copy.doneTitle} />
+        <AuthBanner tone='success'>{copy.doneText}</AuthBanner>
         <Link href='/login' className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
           Go to sign in
         </Link>
@@ -72,10 +106,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
   return (
     <div className='flex flex-col gap-6'>
-      <AuthHeading
-        title='Set a new password'
-        subtitle='Choose a password you have not used before.'
-      />
+      <AuthHeading title={copy.title} subtitle={copy.subtitle} />
       <form
         noValidate
         onSubmit={(e) => {
@@ -105,7 +136,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
                     />
                   )}
                 />
-                <PasswordRules value={password} />
+                <PasswordRules value={password} showHistory={kind === 'reset'} />
               </div>
               <form.AppField
                 name='passwordConfirmation'
@@ -131,7 +162,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
                   size='lg'
                   disabled={!passwordMeetsRules(password)}
                 >
-                  {isSubmitting ? 'Saving…' : 'Save new password'}
+                  {isSubmitting ? 'Saving…' : copy.submit}
                 </form.SubmitButton>
               </form.AppForm>
             </FieldGroup>

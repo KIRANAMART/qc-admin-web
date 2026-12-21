@@ -2,8 +2,17 @@ import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { PASSWORD_RULES } from '../schemas/reset-password';
 
-/** Live checklist under the new password (IAM-W1.2b): grey until typing starts. */
-export function PasswordRules({ value }: { value: string }) {
+/**
+ * Live checklist under the new password (IAM-W1.2b): grey until typing starts.
+ * `showHistory` = false on the invite page: a new user has no old passwords (KAN-171).
+ */
+export function PasswordRules({
+  value,
+  showHistory = true
+}: {
+  value: string;
+  showHistory?: boolean;
+}) {
   const started = value.length > 0;
   return (
     <ul className='flex flex-col gap-1 text-sm' aria-label='Password rules'>
@@ -27,10 +36,12 @@ export function PasswordRules({ value }: { value: string }) {
           </li>
         );
       })}
-      <li className='text-muted-foreground flex items-center gap-2'>
-        <Icons.circle className='size-4 shrink-0' aria-hidden='true' />
-        <span>Not one of your last 3 passwords</span>
-      </li>
+      {showHistory && (
+        <li className='text-muted-foreground flex items-center gap-2'>
+          <Icons.circle className='size-4 shrink-0' aria-hidden='true' />
+          <span>Not one of your last 3 passwords</span>
+        </li>
+      )}
     </ul>
   );
 }

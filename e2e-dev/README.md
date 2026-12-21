@@ -1,4 +1,4 @@
-# Dev end-to-end test: staff login (KAN-170)
+# Dev end-to-end tests: staff login (KAN-170) and staff users (KAN-171)
 
 `pnpm test:e2e:dev` runs `e2e-dev/*.spec.ts` with Playwright against the **real dev stack**:
 browser -> https://admin.<domain> (AUTH_MODE=laravel) -> Kong -> qc-backend `/admin/v1/auth`.
@@ -7,6 +7,12 @@ It is not part of CI: it needs real accounts and reads the reset email from the 
 Covers: wrong password, login (httpOnly cookies, /api/auth/me from the backend), silent refresh of an
 expired access token (page load and in-page call), refresh token reuse = whole session ends,
 sign out revokes the session in the backend, reset password by email link (single use) + new login.
+
+`staff-users.spec.ts` (KAN-171): the first account creates a staff user in the real form (role
+Support), sees it in the list, the invite email's `/set-password` link sets the password in a second
+browser, the new user signs in, the admin deactivates them, their open session is gone at once and
+sign-in is refused. Each run leaves one deactivated `e2e-invite-<time>@kiranamart.test` user behind
+(staff users are never deleted). The first account needs `access.users.*` (super admin has it).
 
 ## Accounts (once, in the dev api pod)
 Two staff users. Passwords: 10+ chars, upper, lower, number. The first one needs a role that can
@@ -28,7 +34,10 @@ pnpm test:e2e:dev            # report: playwright-report-dev/index.html
 |---|---|---|
 | `E2E_BASE_URL` | `https://admin.130-210-93-66.sslip.io` | admin web to test |
 | `E2E_MAIL_LOG_CMD` | `kubectl -n kiranamart-dev logs deploy/qc-backend-worker --since=5m --tail=2000` | prints the mail log (MAIL_MAILER=log) |
-| `E2E_RESET_LINK` | - | once Brevo sends real emails: paste the link from the inbox instead of reading the log |
+| `E2E_RESET_LINK` | - | once Brevo sends real emails: paste the reset link from the inbox instead of reading the log |
+
+The invite test always reads the log (it invites a new made-up address each run), so with Brevo on
+run it against a local backend. Only one file: `pnpm test:e2e:dev staff-users`.
 
 Limits to keep in mind: 5 login tries per account per minute and 3 reset emails per account per hour
 (backend, KAN-72/158). Wait a minute between runs, and at most 3 runs an hour.

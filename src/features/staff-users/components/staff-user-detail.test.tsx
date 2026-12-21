@@ -1,5 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { toast } from '@kiranamart/ui-web';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeBackend, renderWithQuery, staffUser, superAdmin } from '../test-utils';
 import { StaffUserDetail } from './staff-user-detail';
@@ -84,5 +85,66 @@ describe('StaffUserDetail (IAM-W2.3)', () => {
     expect(
       await screen.findByText(/At least one active super admin is needed/)
     ).toBeInTheDocument();
+  });
+
+  it('resends the invite to an invited user (KAN-171)', async () => {
+    const sent = fakeBackend({
+      'GET /access/users/u1': { body: { data: staffUser({ status: 'invited' }) } },
+      'POST /access/users/u1/resend-invite': { body: { data: staffUser({ status: 'invited' }) } }
+    });
+    renderWithQuery(<StaffUserDetail id='u1' viewer={superAdmin} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Resend invite' }));
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith(
+        expect.stringContaining('New invite sent to'),
+        expect.objectContaining({ description: expect.stringContaining('previous link') })
+      )
+    );
+    expect(
+      sent.some((r) => r.method === 'POST' && r.path === '/access/users/u1/resend-invite')
+    ).toBe(true);
+  });
+
+  it('shows the backend refusal with the request id when the resend fails', async () => {
+    fakeBackend({
+      'GET /access/users/u1': { body: { data: staffUser({ status: 'invited' }) } },
+      'POST /access/users/u1/resend-invite': {
+        status: 409,
+        body: {
+          code: 'STAFF_USER_NOT_INVITED',
+          detail: 'Only a staff user who has not set a password yet can get a new invite.'
+        }
+      }
+    });
+    renderWithQuery(<StaffUserDetail id='u1' viewer={superAdmin} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Resend invite' }));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('has not set a password'), {
+        description: 'Request id req_test'
+      })
+    );
+  });
+
+  it('offers Resend invite only for invited users and only with access.users.create', async () => {
+    fakeBackend({ 'GET /access/users/u1': { body: { data: staffUser({ status: 'invited' }) } } });
+    renderWithQuery(
+      <StaffUserDetail
+        id='u1'
+        viewer={{
+          id: 'x',
+          isSuperAdmin: false,
+          permissions: ['access.users.view', 'access.users.edit']
+        }}
+      />
+    );
+    expect(await screen.findByRole('heading', { name: 'Priya Sharma' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Resend invite' })).not.toBeInTheDocument();
+  });
+
+  it('has no Resend invite for an active user', async () => {
+    fakeBackend({ 'GET /access/users/u1': { body: { data: staffUser() } } });
+    renderWithQuery(<StaffUserDetail id='u1' viewer={superAdmin} />);
+    expect(await screen.findByRole('heading', { name: 'Priya Sharma' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Resend invite' })).not.toBeInTheDocument();
   });
 });
