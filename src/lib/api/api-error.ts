@@ -9,7 +9,8 @@ export interface ProblemDetails {
   detail?: string;
   code?: string;
   request_id?: string;
-  errors?: Record<string, string[]>;
+  /** Laravel sends a list of { field, message } (KAN-72); older shapes use a map. */
+  errors?: Record<string, string[]> | { field: string; message: string }[];
 }
 
 export class ApiError extends Error {
@@ -25,7 +26,7 @@ export class ApiError extends Error {
     this.status = status;
     this.code = problem.code ?? (status === 0 ? 'NETWORK_ERROR' : `HTTP_${status}`);
     this.requestId = problem.request_id ?? requestId;
-    this.fieldErrors = problem.errors ?? {};
+    this.fieldErrors = toFieldErrors(problem.errors);
   }
 
   /** Builds an ApiError from a failed response and the body openapi-fetch already parsed. */
@@ -42,6 +43,13 @@ export class ApiError extends Error {
   get isRetryable(): boolean {
     return this.status === 0 || this.status >= 500;
   }
+}
+
+function toFieldErrors(errors: ProblemDetails['errors']): Record<string, string[]> {
+  if (!Array.isArray(errors)) return errors ?? {};
+  const map: Record<string, string[]> = {};
+  for (const { field, message } of errors) (map[field] ??= []).push(message);
+  return map;
 }
 
 function isProblem(body: unknown): body is ProblemDetails {
