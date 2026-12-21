@@ -4,6 +4,9 @@ import { handleApiError, resetErrorHandlerState, type ErrorHandlerDeps } from '.
 
 function makeDeps(path = '/dashboard/orders?page=2') {
   return {
+    // Refresh fails by default: the 401 tests below are about a session that is really gone.
+    refresh: vi.fn<ErrorHandlerDeps['refresh']>().mockResolvedValue(false),
+    retry: vi.fn<ErrorHandlerDeps['retry']>(),
     logout: vi.fn<ErrorHandlerDeps['logout']>().mockResolvedValue(undefined),
     redirect: vi.fn<ErrorHandlerDeps['redirect']>(),
     notify: vi.fn<ErrorHandlerDeps['notify']>(),
@@ -25,6 +28,35 @@ describe('handleApiError', () => {
       deps.redirect.mock.invocationCallOrder[0]
     );
     expect(deps.notify).not.toHaveBeenCalled();
+  });
+
+  it('401: a working refresh renews the session silently and runs the queries again', async () => {
+    const deps = makeDeps();
+    deps.refresh.mockResolvedValue(true);
+    await Promise.all([1, 2, 3].map(() => handleApiError(new ApiError(401), deps)));
+    expect(deps.refresh).toHaveBeenCalledOnce();
+    expect(deps.retry).toHaveBeenCalledOnce();
+    expect(deps.logout).not.toHaveBeenCalled();
+    expect(deps.redirect).not.toHaveBeenCalled();
+    expect(deps.notify).not.toHaveBeenCalled();
+  });
+
+  it('401 on a write after a refresh asks the user to try again (never repeats it)', async () => {
+    const deps = makeDeps();
+    deps.refresh.mockResolvedValue(true);
+    await handleApiError(new ApiError(401), deps, 'mutation');
+    expect(deps.notify).toHaveBeenCalledWith('Your session was renewed. Please try again.');
+    expect(deps.logout).not.toHaveBeenCalled();
+  });
+
+  it('401 again right after a refresh is real: logs out instead of looping', async () => {
+    const deps = makeDeps();
+    deps.refresh.mockResolvedValue(true);
+    await handleApiError(new ApiError(401), deps);
+    await handleApiError(new ApiError(401), deps);
+    expect(deps.refresh).toHaveBeenCalledOnce();
+    expect(deps.logout).toHaveBeenCalledOnce();
+    expect(deps.redirect).toHaveBeenCalledOnce();
   });
 
   it('401 from many queries at once logs out only one time', async () => {
