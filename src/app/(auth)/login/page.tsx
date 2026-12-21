@@ -1,12 +1,9 @@
 import type { Metadata } from 'next';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@kiranamart/ui-web';
+import { AuthHeading } from '@/features/auth/components/auth-heading';
 import { LoginForm } from '@/features/auth/components/login-form';
 import { safeNextPath } from '@/lib/auth/config';
 
-export const metadata: Metadata = {
-  title: 'Sign in | KiranaMart Admin',
-  robots: { index: false, follow: false }
-};
+export const metadata: Metadata = { title: 'Sign in | KiranaMart Admin' };
 
 export default async function LoginPage({
   searchParams
@@ -16,16 +13,15 @@ export default async function LoginPage({
   const { next } = await searchParams;
 
   return (
-    <main className='bg-muted flex min-h-dvh items-center justify-center p-4'>
-      <Card className='w-full max-w-sm'>
-        <CardHeader>
-          <CardTitle>KiranaMart Admin</CardTitle>
-          <CardDescription>Sign in with your company email or mobile number.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <LoginForm next={safeNextPath(next)} />
-        </CardContent>
-      </Card>
-    </main>
+    <div className='flex flex-col gap-6'>
+      <AuthHeading
+        title='Sign in to admin'
+        subtitle='Use the email or mobile number your manager registered.'
+      />
+      <LoginForm next={safeNextPath(next)} />
+      <p className='text-muted-foreground text-center text-sm'>
+        Trouble signing in? Contact your city head.
+      </p>
+    </div>
   );
 }

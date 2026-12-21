@@ -26,7 +26,7 @@ describe('RateLimiter', () => {
     const res = tooManyRequests(42);
     expect(res.status).toBe(429);
     expect(res.headers.get('Retry-After')).toBe('42');
-    expect(await res.json()).toMatchObject({ retryAfter: 42 });
+    expect(await res.json()).toMatchObject({ code: 'RATE_LIMITED', retry_after: 42 });
   });
 
   it('reads the first X-Forwarded-For hop as the client IP', () => {

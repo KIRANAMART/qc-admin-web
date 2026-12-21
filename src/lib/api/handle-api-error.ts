@@ -1,6 +1,6 @@
 // Global error handling for every TanStack Query query and mutation (KAN-58),
 // wired in src/lib/query-client.ts. Screens don't need their own 401/403 code.
-//   401 -> end the session once, then /login?next=<current page>
+//   401 -> end the session once, then /session-expired?next=<current page> (IAM-W1.3)
 //   403 -> toast "no access"
 //   any other ApiError -> toast with the backend's message and the request id
 import { toast } from '@kiranamart/ui-web';
@@ -48,7 +48,7 @@ export async function handleApiError(
     if (loggingOut) return;
     loggingOut = true;
     await deps.logout().catch(() => undefined);
-    deps.redirect(`/login?next=${encodeURIComponent(deps.currentPath())}`);
+    deps.redirect(`/session-expired?next=${encodeURIComponent(deps.currentPath())}`);
     return;
   }
 

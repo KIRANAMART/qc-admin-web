@@ -30,6 +30,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Icons } from '@/components/icons';
 import { useSession } from '@/features/auth/hooks/use-session';
+import { useLogout } from '@/features/auth/api/use-logout';
 
 // Nav styling lives here so ui/sidebar.tsx stays identical to upstream.
 // Active = soft pill + medium weight + primary-coloured icon. Hover is the same pill at 30%,
@@ -242,7 +243,8 @@ function NavMainItem({ item, activeUrl }: { item: NavItem; activeUrl?: string })
 
 function NavUser() {
   const router = useRouter();
-  const { user, logout } = useSession();
+  const { user } = useSession();
+  const { logout } = useLogout();
   const { isMobile, state } = useSidebar();
   const railMenu = state === 'collapsed' && !isMobile;
 
@@ -293,7 +295,7 @@ function NavUser() {
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => void logout()}>
               <Icons.logout />
-              Log out
+              Sign out
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -7,7 +7,10 @@ export async function POST(req: NextRequest) {
   if (!isSameOriginJson(req)) {
     return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
-  await getAuthAdapter().logout(req.cookies.get(ACCESS_COOKIE)?.value);
+  // IAM-W1.3: even if the backend can't be reached, the cookies are cleared on this device.
+  await getAuthAdapter()
+    .logout(req.cookies.get(ACCESS_COOKIE)?.value)
+    .catch((error: unknown) => console.error('logout: backend call failed', error));
   const res = NextResponse.json({ ok: true });
   clearSessionCookies(res);
   return res;

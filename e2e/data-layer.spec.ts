@@ -39,7 +39,7 @@ test('overview backend card shows data loaded through the typed client (AC 1)', 
   await expect(card.getByText(/Last checked/)).toBeVisible();
 });
 
-test('a 401 from the backend logs the user out and redirects to login (AC 2)', async ({
+test('a 401 from the backend logs the user out and shows Session expired (AC 2, IAM-W1.3)', async ({
   page,
   context
 }) => {
@@ -56,7 +56,8 @@ test('a 401 from the backend logs the user out and redirects to login (AC 2)', a
   );
   await page.reload();
 
-  await expect(page).toHaveURL(/\/login\?next=%2Fdashboard%2Foverview$/);
+  await expect(page).toHaveURL(/\/session-expired\?next=%2Fdashboard%2Foverview$/);
+  await expect(page.getByRole('heading', { name: 'Your session has ended' })).toBeVisible();
   const names = (await context.cookies()).map((c) => c.name);
   expect(names).not.toContain('qc_admin_at');
   expect(names).not.toContain('qc_admin_rt');
