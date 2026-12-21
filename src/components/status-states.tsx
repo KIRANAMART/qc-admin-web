@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ForbiddenDetails, type ForbiddenInfo } from '@/components/forbidden-details';
 import { GoBackButton } from '@/components/go-back-button';
 import { Icons } from '@/components/icons';
 import { StatusPage } from '@/components/status-page';
@@ -83,19 +84,29 @@ export function ErrorState({
   );
 }
 
-export function ForbiddenState({ className }: { className?: string }) {
+export function ForbiddenState({
+  className,
+  details
+}: {
+  className?: string;
+  /** IAM-W3.3: needed permission, your roles + scope and the request id. */
+  details?: ForbiddenInfo;
+}) {
   return (
     <StatusPage
       className={className}
       code='403'
-      title='Access restricted'
-      description='You don’t have permission to view this page. Ask a workspace admin to grant you access.'
+      title='You don’t have access to this page'
+      description='Your roles don’t include this page. Ask your admin to give you a role that does.'
       actions={
         <>
           <GoBackButton />
-          {dashboardLink}
+          <Link href='/dashboard/overview' className={cn(buttonVariants())}>
+            Go to overview
+          </Link>
         </>
       }
+      footer={details && <ForbiddenDetails info={details} />}
     />
   );
 }
