@@ -19,6 +19,7 @@ import { displayPhone, formatDateTime, initials, lastLoginLabel, scopeLabel } fr
 import { staffUserAbilities } from '../lib/permissions';
 import type { StaffUser, Viewer } from '../types';
 import { LoadError } from './load-error';
+import { ResendInviteButton } from './resend-invite-button';
 import { StaffUserStatusBadge } from './staff-user-status-badge';
 import { StaffUserStatusDialog } from './staff-user-status-dialog';
 import { StaffAccessSheet } from './staff-access-sheet';
@@ -68,6 +69,7 @@ function Detail({ user, viewer }: { user: StaffUser; viewer: Viewer }) {
           <span className='text-muted-foreground text-sm'>{user.email}</span>
         </div>
         <div className='flex flex-wrap gap-2'>
+          {abilities.canCreate && user.status === 'invited' && <ResendInviteButton user={user} />}
           {canAccess && (
             <Button variant='outline' onClick={() => setAccessOpen(true)}>
               Roles and access

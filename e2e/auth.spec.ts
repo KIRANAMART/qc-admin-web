@@ -106,6 +106,23 @@ test.describe('admin auth smoke', () => {
     await expect(page.getByRole('heading', { name: 'Password changed' })).toBeVisible();
   });
 
+  test('set password from an invite (KAN-171): expired invite and success', async ({ page }) => {
+    await page.goto('/set-password?token=expired');
+    await page.getByLabel('New password').fill('Kirana-Secret-1');
+    await page.getByLabel('Confirm password').fill('Kirana-Secret-1');
+    await page.getByRole('button', { name: 'Set password' }).click();
+    await expect(page.getByRole('heading', { name: 'This invite has expired' })).toBeVisible();
+
+    await page.goto('/set-password?token=mock-token');
+    await expect(page.getByRole('heading', { name: 'Set your password' })).toBeVisible();
+    await page.getByLabel('New password').fill('Kirana-Secret-1');
+    await page.getByLabel('Confirm password').fill('Kirana-Secret-1');
+    await page.getByRole('button', { name: 'Set password' }).click();
+    await expect(page.getByRole('heading', { name: 'Password set' })).toBeVisible();
+    await page.getByRole('link', { name: 'Go to sign in' }).click();
+    await expect(page).toHaveURL(/\/login$/);
+  });
+
   test('session expired page sends the user back to the page they were on', async ({ page }) => {
     await page.goto('/session-expired?next=%2Fdashboard%2Forders');
     await expect(page.getByRole('heading', { name: 'Your session has ended' })).toBeVisible();

@@ -20,7 +20,7 @@ export const devEnv = {
   resetEmail: () => required('E2E_RESET_EMAIL')
 };
 
-/** Default: the queued reset email is sent by the backend worker, MAIL_MAILER=log prints it. */
+/** Default: queued emails (reset, invite) are sent by the backend worker, MAIL_MAILER=log prints them. */
 const DEFAULT_MAIL_LOG_CMD =
   'kubectl -n kiranamart-dev logs deploy/qc-backend-worker --since=5m --tail=2000';
 
@@ -32,33 +32,66 @@ export function decodeQuotedPrintable(text: string): string {
   return text.replace(/=\r?\n/g, '').replace(/=3D/gi, '=');
 }
 
-/** The newest staff reset link in a piece of mail log, or null. */
-export function lastResetLink(log: string): string | null {
+/** Pages the backend emails link to: reset = forgot password (KAN-170), set = invite (KAN-171). */
+export type MailLinkPage = 'reset-password' | 'set-password';
+
+/** The newest staff link to `page` in a piece of mail log, or null. */
+export function lastMailLink(log: string, page: MailLinkPage): string | null {
   const links = decodeQuotedPrintable(log).match(
-    /https?:\/\/[^\s"'<>]+\/reset-password\?token=[A-Za-z0-9]+/g
+    new RegExp(`https?://[^\\s"'<>]+/${page}\\?token=[A-Za-z0-9]+`, 'g')
   );
   return links?.at(-1) ?? null;
 }
 
-/**
- * Waits for a reset link that wasn't in the log before (`seen`). E2E_RESET_LINK skips the log
- * (paste it from the inbox once Brevo sends real emails); E2E_MAIL_LOG_CMD replaces the command.
- */
-export async function waitForResetLink(seen: string | null, timeoutMs = 60_000): Promise<string> {
-  if (process.env.E2E_RESET_LINK) return process.env.E2E_RESET_LINK;
+/** The newest staff reset link in a piece of mail log, or null. */
+export function lastResetLink(log: string): string | null {
+  return lastMailLink(log, 'reset-password');
+}
+
+// Reset emails go to a real inbox, so the link can be pasted. Invites go to a new made-up
+// address on every run, so they are always read from the mail log.
+const LINK_OVERRIDE: Record<MailLinkPage, string | undefined> = {
+  'reset-password': 'E2E_RESET_LINK',
+  'set-password': undefined
+};
+const overrideFor = (page: MailLinkPage) => {
+  const name = LINK_OVERRIDE[page];
+  return name ? process.env[name] : undefined;
+};
+
+function readMailLog(): string {
   const cmd = process.env.E2E_MAIL_LOG_CMD ?? DEFAULT_MAIL_LOG_CMD;
+  return execSync(cmd, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+}
+
+/**
+ * Waits for a link to `page` that wasn't in the log before (`seen`). E2E_RESET_LINK skips the log
+ * for reset links (paste it from the inbox); E2E_MAIL_LOG_CMD replaces the command.
+ */
+export async function waitForMailLink(
+  page: MailLinkPage,
+  seen: string | null,
+  timeoutMs = 60_000
+): Promise<string> {
+  const override = overrideFor(page);
+  if (override) return override;
   const until = Date.now() + timeoutMs;
   while (Date.now() < until) {
-    const link = lastResetLink(execSync(cmd, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }));
+    const link = lastMailLink(readMailLog(), page);
     if (link && link !== seen) return link;
     await new Promise((resolve) => setTimeout(resolve, 3000));
   }
-  throw new Error(`No new reset link in the mail log after ${timeoutMs / 1000} s (${cmd}).`);
+  throw new Error(
+    `No new ${page} link in the mail log after ${timeoutMs / 1000} s (${process.env.E2E_MAIL_LOG_CMD ?? DEFAULT_MAIL_LOG_CMD}).`
+  );
 }
 
-/** The newest link already in the log, so the test can tell the new one apart. */
-export function currentResetLink(): string | null {
-  if (process.env.E2E_RESET_LINK) return null;
-  const cmd = process.env.E2E_MAIL_LOG_CMD ?? DEFAULT_MAIL_LOG_CMD;
-  return lastResetLink(execSync(cmd, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }));
+/** The newest link to `page` already in the log, so the test can tell the new one apart. */
+export function currentMailLink(page: MailLinkPage): string | null {
+  if (overrideFor(page)) return null;
+  return lastMailLink(readMailLog(), page);
 }
+
+export const waitForResetLink = (seen: string | null, timeoutMs?: number) =>
+  waitForMailLink('reset-password', seen, timeoutMs);
+export const currentResetLink = () => currentMailLink('reset-password');
