@@ -43,6 +43,7 @@ export const MOCK_ROLE_PERMISSIONS: Record<AdminRole, readonly string[]> = {
     'access.scope.delete',
     'access.security',
     'access.audit',
+    'access.audit.view',
     ACCOUNT
   ],
   city_head: [
