@@ -37,7 +37,7 @@ test('a forbidden URL opened directly returns the 403 page (AC 3)', async ({ pag
   await login(page, STORE_MANAGER);
   const res = await page.goto('/dashboard/finance/transactions');
   expect(res?.status()).toBe(403);
-  await expect(page.getByText('Access restricted')).toBeVisible();
+  await expect(page.getByText('You don’t have access to this page')).toBeVisible();
 });
 
 test('allowed placeholder pages render, unknown and R2 pages are 404', async ({ page }) => {

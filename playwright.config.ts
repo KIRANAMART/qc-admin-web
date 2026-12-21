@@ -36,6 +36,8 @@ export default defineConfig({
       APP_ENV: 'test',
       // Fixed here so a local .env.local with FEATURE_R2=true can't change what the RBAC tests expect.
       FEATURE_R2: 'false',
+      // Every spec signs in from the same IP; the per-account limit (5/min) is still tested in rbac.spec.ts.
+      LOGIN_RATE_LIMIT_PER_IP: '200',
       AUTH_SESSION_SECRET: 'e2e-test-secret-e2e-test-secret-000000',
       MOCK_ADMIN_EMAIL: E2E_ADMIN.email,
       MOCK_ADMIN_PHONE: E2E_ADMIN.phone,
