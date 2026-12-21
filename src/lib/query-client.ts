@@ -28,7 +28,12 @@ function onError(error: unknown) {
 export function makeQueryClient() {
   return new QueryClient({
     queryCache: new QueryCache({ onError }),
-    mutationCache: new MutationCache({ onError }),
+    mutationCache: new MutationCache({
+      // Login/reset screens show their errors inline (meta.handlesOwnErrors, KAN-164).
+      onError: (error, _variables, _context, mutation) => {
+        if (!mutation.meta?.handlesOwnErrors) onError(error);
+      }
+    }),
     defaultOptions: {
       queries: {
         staleTime: 60 * 1000,

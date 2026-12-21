@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect } from 'react';
+import { useEffect } from 'react';
 import type { SessionUser } from '@/lib/auth/types';
 
 const SESSION_KEY = ['auth', 'session'] as const;
@@ -26,7 +26,8 @@ async function fetchSession(): Promise<SessionUser | null> {
 
 /**
  * The signed-in admin, kept fresh: re-checks on focus and refreshes the token
- * every 10 minutes. When the session is gone, sends the user to /login.
+ * every 10 minutes. When the session is gone, sends the user to /session-expired (IAM-W1.3).
+ * Sign out lives in ../api/use-logout.ts.
  */
 export function useSession() {
   const router = useRouter();
@@ -36,7 +37,9 @@ export function useSession() {
     queryKey: SESSION_KEY,
     queryFn: async () => {
       const user = await fetchSession();
-      if (!user) router.replace(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+      if (!user) {
+        router.replace(`/session-expired?next=${encodeURIComponent(window.location.pathname)}`);
+      }
       return user;
     },
     refetchOnWindowFocus: true,
@@ -53,12 +56,5 @@ export function useSession() {
     return () => window.clearInterval(id);
   }, [queryClient]);
 
-  const logout = useCallback(async () => {
-    await jsonPost('/api/auth/logout');
-    queryClient.removeQueries({ queryKey: SESSION_KEY });
-    router.replace('/login');
-    router.refresh();
-  }, [queryClient, router]);
-
-  return { user: query.data ?? null, isLoading: query.isLoading, logout };
+  return { user: query.data ?? null, isLoading: query.isLoading };
 }

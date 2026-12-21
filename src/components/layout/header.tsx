@@ -5,6 +5,7 @@ import { ThemeModeToggle } from '../themes/theme-mode-toggle';
 import CtaGithub from './cta-github';
 import { SidebarToggle } from './sidebar-toggle';
 import { NotificationCenter } from '@/features/notifications/components/notification-center';
+import { UserMenu } from '@/features/auth/components/user-menu';
 
 export default function Header() {
   return (
@@ -23,6 +24,7 @@ export default function Header() {
         <CtaGithub />
         <ThemeModeToggle />
         <NotificationCenter />
+        <UserMenu />
       </div>
     </header>
   );

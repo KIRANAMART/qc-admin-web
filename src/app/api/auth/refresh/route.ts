@@ -1,5 +1,5 @@
 import { getAuthAdapter } from '@/lib/auth/adapters';
-import { REFRESH_COOKIE, safeNextPath } from '@/lib/auth/config';
+import { REFRESH_COOKIE, REMEMBER_COOKIE, safeNextPath } from '@/lib/auth/config';
 import { clearSessionCookies, isSameOriginJson, setSessionCookies } from '@/lib/auth/session';
 import { redirectTo } from '@/lib/http/redirect';
 import { NextRequest, NextResponse } from 'next/server';
@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
   const res = result
     ? NextResponse.json({ user: result.user })
     : NextResponse.json({ message: 'Unauthenticated' }, { status: 401 });
-  if (result) setSessionCookies(res, result.tokens);
+  if (result) setSessionCookies(res, result.tokens, remembered(req));
   else clearSessionCookies(res);
   return res;
 }
@@ -32,8 +32,13 @@ export async function GET(req: NextRequest) {
     return res;
   }
   const res = redirectTo(next);
-  setSessionCookies(res, result.tokens);
+  setSessionCookies(res, result.tokens, remembered(req));
   return res;
+}
+
+/** Keeps "Remember me" across refreshes (the flag cookie is scoped to /api/auth). */
+function remembered(req: NextRequest): boolean {
+  return req.cookies.get(REMEMBER_COOKIE)?.value === '1';
 }
 
 async function rotate(req: NextRequest) {
