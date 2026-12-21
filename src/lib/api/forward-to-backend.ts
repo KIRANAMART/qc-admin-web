@@ -2,6 +2,7 @@
 // ADMIN_API_URL/admin/v1/<path> with the access token from the httpOnly cookie.
 // Only the /admin/v1 group is reachable, and only safe headers go in either direction.
 import { ACCESS_COOKIE } from '@/lib/auth/config';
+import { forwardedHeadersFrom } from '@/lib/auth/forwarded-headers';
 import { adminApiBaseUrl } from './backend';
 
 type Env = Record<string, string | undefined>;
@@ -48,6 +49,10 @@ export async function forwardToBackend(
   for (const name of REQUEST_HEADERS) {
     const value = req.headers.get(name);
     if (value) headers.set(name, value);
+  }
+  // Browser IP + device for the backend's audit log and limits (KAN-173), as the auth calls do.
+  for (const [name, value] of Object.entries(forwardedHeadersFrom(req.headers))) {
+    headers.set(name, value);
   }
   headers.set('Authorization', `Bearer ${token}`);
   const requestId = options.requestId ?? req.headers.get('x-request-id');

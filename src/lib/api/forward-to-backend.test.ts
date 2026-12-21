@@ -47,6 +47,23 @@ describe('forwardToBackend', () => {
     expect(await res.json()).toEqual({ status: 'ok' });
   });
 
+  it('passes the browser IP and device on for the audit log (KAN-173)', async () => {
+    const fetch = vi.fn().mockResolvedValue(Response.json({}));
+    await forwardToBackend(
+      withSession({
+        headers: {
+          'x-forwarded-for': '203.0.113.7, 10.42.0.9',
+          'user-agent': 'Mozilla/5.0 (Windows NT 10.0) Chrome/131.0'
+        }
+      }),
+      ['admin', 'v1', 'access', 'roles'],
+      { env, fetch }
+    );
+    const headers = fetch.mock.calls[0][1].headers as Headers;
+    expect(headers.get('x-forwarded-for')).toBe('203.0.113.7');
+    expect(headers.get('user-agent')).toBe('Mozilla/5.0 (Windows NT 10.0) Chrome/131.0');
+  });
+
   it('sends the body for writes', async () => {
     const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 201 }));
     await forwardToBackend(

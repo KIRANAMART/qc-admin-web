@@ -16,7 +16,8 @@ const VERBS: Record<string, { label: string; tone: ActionTone }> = {
   login_failed: { label: 'Sign-in failed', tone: 'warning' },
   logout: { label: 'Signed out', tone: 'neutral' },
   password_reset: { label: 'Password reset', tone: 'updated' },
-  exported: { label: 'Exported', tone: 'neutral' }
+  exported: { label: 'Exported', tone: 'neutral' },
+  archived: { label: 'Archived', tone: 'neutral' }
 };
 
 const humanize = (code: string) => {
@@ -72,7 +73,8 @@ const SUBJECTS: Record<string, string> = {
   staff_user: 'Staff user',
   role: 'Role',
   staff_session: 'Session',
-  audit_log: 'Audit log'
+  audit_log: 'Audit log',
+  audit_archive: 'Audit archive'
 };
 
 export const subjectLabel = (type: string) => SUBJECTS[type] ?? humanize(type);
