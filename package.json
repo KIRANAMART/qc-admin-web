@@ -16,7 +16,8 @@
     "prepare": "husky",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:dev": "playwright test -c playwright.dev.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -10,7 +10,7 @@ import {
   environmentManager
 } from '@tanstack/react-query';
 import { ApiError } from '@/lib/api/api-error';
-import { handleApiError } from '@/lib/api/handle-api-error';
+import { handleApiError, setRetryQueries } from '@/lib/api/handle-api-error';
 
 export const MAX_QUERY_RETRIES = 2;
 
@@ -20,18 +20,18 @@ export function shouldRetryQuery(failureCount: number, error: unknown): boolean 
   return error instanceof ApiError ? error.isRetryable : false;
 }
 
-function onError(error: unknown) {
+function onError(error: unknown, source: 'query' | 'mutation' = 'query') {
   // Toasts and redirects only make sense in the browser.
-  if (!environmentManager.isServer()) void handleApiError(error);
+  if (!environmentManager.isServer()) void handleApiError(error, undefined, source);
 }
 
 export function makeQueryClient() {
   return new QueryClient({
-    queryCache: new QueryCache({ onError }),
+    queryCache: new QueryCache({ onError: (error) => onError(error) }),
     mutationCache: new MutationCache({
       // Login/reset screens show their errors inline (meta.handlesOwnErrors, KAN-164).
       onError: (error, _variables, _context, mutation) => {
-        if (!mutation.meta?.handlesOwnErrors) onError(error);
+        if (!mutation.meta?.handlesOwnErrors) onError(error, 'mutation');
       }
     }),
     defaultOptions: {
@@ -63,7 +63,12 @@ export function getQueryClient() {
   } else {
     // Browser: reuse one client so React suspending during the initial render
     // doesn't throw the cache away
-    if (!browserQueryClient) browserQueryClient = makeQueryClient();
+    if (!browserQueryClient) {
+      const client = makeQueryClient();
+      browserQueryClient = client;
+      // After a silent token refresh (KAN-170) the queries that got 401 run again.
+      setRetryQueries(() => void client.invalidateQueries());
+    }
     return browserQueryClient;
   }
 }
