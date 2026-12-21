@@ -2,9 +2,10 @@
 // can never read the tokens (and nothing goes to localStorage).
 
 import { cookies } from 'next/headers';
-import type { NextRequest, NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
+import type { AuthError } from './errors';
 import { getAuthAdapter } from './adapters';
-import { ACCESS_COOKIE, REFRESH_COOKIE, REFRESH_COOKIE_PATH } from './config';
+import { ACCESS_COOKIE, REFRESH_COOKIE, REFRESH_COOKIE_PATH, REMEMBER_COOKIE } from './config';
 import type { AuthTokens, SessionUser } from './types';
 
 const baseCookie = {
@@ -14,8 +15,14 @@ const baseCookie = {
   sameSite: 'lax' as const
 };
 
-export function setSessionCookies(res: NextResponse, tokens: AuthTokens): void {
+/**
+ * Without "Remember me" the refresh cookie has no Max-Age, so it ends when the browser
+ * closes (IAM-W1); the backend also ends it after 8 hours idle. With it, the cookie lives
+ * as long as the refresh token.
+ */
+export function setSessionCookies(res: NextResponse, tokens: AuthTokens, remember: boolean): void {
   const now = Math.floor(Date.now() / 1000);
+  const refreshMaxAge = tokens.refreshExpiresAt - now;
   res.cookies.set(ACCESS_COOKIE, tokens.accessToken, {
     ...baseCookie,
     path: '/',
@@ -24,13 +31,30 @@ export function setSessionCookies(res: NextResponse, tokens: AuthTokens): void {
   res.cookies.set(REFRESH_COOKIE, tokens.refreshToken, {
     ...baseCookie,
     path: REFRESH_COOKIE_PATH,
-    maxAge: tokens.refreshExpiresAt - now
+    ...(remember ? { maxAge: refreshMaxAge } : {})
   });
+  if (remember) {
+    res.cookies.set(REMEMBER_COOKIE, '1', {
+      ...baseCookie,
+      path: REFRESH_COOKIE_PATH,
+      maxAge: refreshMaxAge
+    });
+  } else {
+    res.cookies.set(REMEMBER_COOKIE, '', { ...baseCookie, path: REFRESH_COOKIE_PATH, maxAge: 0 });
+  }
 }
 
 export function clearSessionCookies(res: NextResponse): void {
   res.cookies.set(ACCESS_COOKIE, '', { ...baseCookie, path: '/', maxAge: 0 });
   res.cookies.set(REFRESH_COOKIE, '', { ...baseCookie, path: REFRESH_COOKIE_PATH, maxAge: 0 });
+  res.cookies.set(REMEMBER_COOKIE, '', { ...baseCookie, path: REFRESH_COOKIE_PATH, maxAge: 0 });
+}
+
+/** Turns an AuthError into our JSON error answer (with Retry-After when there is one). */
+export function authErrorResponse(error: AuthError): NextResponse {
+  const headers: Record<string, string> = {};
+  if (error.retryAfter !== undefined) headers['Retry-After'] = String(error.retryAfter);
+  return NextResponse.json(error.toBody(), { status: error.status, headers });
 }
 
 /** The signed-in user for server components and route handlers, or null. */
