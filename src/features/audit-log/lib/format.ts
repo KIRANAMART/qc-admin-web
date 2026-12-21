@@ -1,0 +1,189 @@
+import type { AuditEntry, FieldChange } from '../types';
+
+/** Badge look per kind of action (IAM-W4.1: green created, blue updated, red removed...). */
+export type ActionTone = 'created' | 'updated' | 'removed' | 'warning' | 'neutral';
+
+// Last part of the action code -> label shown in the badge. Other modules add theirs here.
+const VERBS: Record<string, { label: string; tone: ActionTone }> = {
+  created: { label: 'Created', tone: 'created' },
+  updated: { label: 'Updated', tone: 'updated' },
+  deleted: { label: 'Deleted', tone: 'removed' },
+  deactivated: { label: 'Deactivated', tone: 'removed' },
+  reactivated: { label: 'Reactivated', tone: 'created' },
+  access_changed: { label: 'Role changed', tone: 'updated' },
+  login: { label: 'Signed in', tone: 'neutral' },
+  login_failed: { label: 'Sign-in failed', tone: 'warning' },
+  logout: { label: 'Signed out', tone: 'neutral' },
+  password_reset: { label: 'Password reset', tone: 'updated' },
+  exported: { label: 'Exported', tone: 'neutral' }
+};
+
+const humanize = (code: string) => {
+  const text = code.replace(/[_.-]+/g, ' ').trim();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+export function actionLabel(action: string): { label: string; tone: ActionTone } {
+  const verb = action.split('.').pop() ?? action;
+  return VERBS[verb] ?? { label: humanize(verb), tone: 'neutral' };
+}
+
+/** Backend module keys (qc-backend app/Modules) -> names staff know. */
+export const MODULE_LABELS: Record<string, string> = {
+  identity: 'IAM',
+  catalog: 'Catalog',
+  inventory: 'Inventory',
+  stores: 'Stores',
+  pricing: 'Pricing',
+  cart: 'Cart and checkout',
+  orders: 'Orders',
+  payments: 'Payments',
+  delivery: 'Delivery',
+  partners: 'Partners',
+  notifications: 'Notifications',
+  support: 'Support',
+  reporting: 'Reports'
+};
+
+export const moduleLabel = (key: string) => MODULE_LABELS[key] ?? humanize(key);
+
+/** Action filter choices: exact codes, or a prefix ending in .* (backend IAM-B4). */
+export const ACTION_FILTERS: { value: string; label: string }[] = [
+  { value: 'auth.*', label: 'All sign-in events' },
+  { value: 'auth.login', label: 'Signed in' },
+  { value: 'auth.login_failed', label: 'Sign-in failed' },
+  { value: 'auth.logout', label: 'Signed out' },
+  { value: 'auth.password_reset', label: 'Password reset' },
+  { value: 'staff_user.*', label: 'All staff user changes' },
+  { value: 'staff_user.created', label: 'Staff user created' },
+  { value: 'staff_user.updated', label: 'Staff user updated' },
+  { value: 'staff_user.access_changed', label: 'Staff user role changed' },
+  { value: 'staff_user.deactivated', label: 'Staff user deactivated' },
+  { value: 'staff_user.reactivated', label: 'Staff user reactivated' },
+  { value: 'role.*', label: 'All role changes' },
+  { value: 'role.created', label: 'Role created' },
+  { value: 'role.updated', label: 'Role updated' },
+  { value: 'role.deleted', label: 'Role deleted' }
+];
+
+const SUBJECTS: Record<string, string> = {
+  staff_user: 'Staff user',
+  role: 'Role',
+  staff_session: 'Session',
+  audit_log: 'Audit log'
+};
+
+export const subjectLabel = (type: string) => SUBJECTS[type] ?? humanize(type);
+
+/** 01JF8Z...K2QX -> 01JF8Z…K2QX: long ids stay recognisable without filling the column. */
+export function shortId(id: string): string {
+  return id.length > 14 ? `${id.slice(0, 6)}…${id.slice(-4)}` : id;
+}
+
+export const recordLabel = (entry: Pick<AuditEntry, 'subject_type' | 'subject_id'>) =>
+  `${subjectLabel(entry.subject_type)} · ${shortId(entry.subject_id)}`;
+
+/**
+ * Who did it. No actor = a job, webhook or the scheduler ("System"), except a failed
+ * sign-in, where the person is not known (IAM-W4.1).
+ */
+export function actorLabel(entry: Pick<AuditEntry, 'actor' | 'action'>): {
+  name: string;
+  sub: string;
+} {
+  if (entry.actor) return { name: entry.actor.name, sub: entry.actor.email };
+  if (entry.action === 'auth.login_failed') return { name: 'Unknown', sub: 'Not signed in' };
+  return { name: 'System', sub: 'Jobs, webhooks, scheduler' };
+}
+
+const IST = 'Asia/Kolkata';
+const short = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: IST
+});
+const full = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+  timeZone: IST
+});
+
+/** "21 Dec, 09:12" in IST (list). */
+export const formatWhen = (iso: string) => short.format(new Date(iso));
+/** "21 Dec 2026, 09:12:31 IST" (hover title and drawer). */
+export const formatWhenFull = (iso: string) => `${full.format(new Date(iso))} IST`;
+
+export const REDACTED = '[redacted]';
+
+/** One before/after value as text. Secrets are never stored, only "changed" (IAM-W4.2). */
+export function formatValue(value: unknown): string {
+  if (value === null || value === undefined || value === '') return '-';
+  if (value === REDACTED) return 'Changed (hidden)';
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (Array.isArray(value)) return value.length === 0 ? 'None' : value.map(formatValue).join(', ');
+  if (typeof value === 'object') return JSON.stringify(value);
+  return String(value);
+}
+
+export const fieldLabel = humanize;
+
+export type ChangeKind = 'created' | 'removed' | 'updated' | 'none';
+
+/** Created = only "after" values, deleted = only "before" values (IAM-W4.2 Changes table). */
+export function changeKind(changes: Record<string, FieldChange>): ChangeKind {
+  const list = Object.values(changes);
+  if (list.length === 0) return 'none';
+  if (list.every((c) => c.from === null || c.from === undefined)) return 'created';
+  if (list.every((c) => c.to === null || c.to === undefined)) return 'removed';
+  return 'updated';
+}
+
+/** The backend sends `changes` as an object of {from, to}; anything else is shown as "to". */
+export function toChanges(raw: AuditEntry['changes']): Record<string, FieldChange> {
+  const out: Record<string, FieldChange> = {};
+  for (const [field, value] of Object.entries(raw ?? {})) {
+    out[field] =
+      value && typeof value === 'object' && 'from' in value && 'to' in value
+        ? (value as FieldChange)
+        : { from: null, to: value };
+  }
+  return out;
+}
+
+const BROWSERS: [RegExp, string][] = [
+  [/Edg\/(\d+)/, 'Edge'],
+  [/Firefox\/(\d+)/, 'Firefox'],
+  [/Chrome\/(\d+)/, 'Chrome'],
+  [/Version\/(\d+).*Safari/, 'Safari']
+];
+const SYSTEMS: [RegExp, string][] = [
+  [/Windows/, 'Windows'],
+  [/Android/, 'Android'],
+  [/iPhone|iPad/, 'iOS'],
+  [/Mac OS X/, 'macOS'],
+  [/Linux/, 'Linux']
+];
+
+/** "Chrome 131 on Windows" from a user agent string; the raw text stays in the title. */
+export function describeUserAgent(ua: string | null): string {
+  if (!ua) return '-';
+  let browser: string | null = null;
+  for (const [re, name] of BROWSERS) {
+    const m = re.exec(ua);
+    if (m) {
+      browser = `${name} ${m[1]}`;
+      break;
+    }
+  }
+  const os = SYSTEMS.find(([re]) => re.test(ua))?.[1] ?? null;
+  if (browser && os) return `${browser} on ${os}`;
+  return browser ?? os ?? ua.slice(0, 40);
+}

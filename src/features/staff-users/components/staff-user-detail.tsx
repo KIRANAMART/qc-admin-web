@@ -131,7 +131,7 @@ function Detail({ user, viewer }: { user: StaffUser; viewer: Viewer }) {
               : 'No activity yet. Actions appear here after the first sign-in.'}
           </p>
           <Link
-            href={`${AUDIT_PATH}?user=${encodeURIComponent(user.id)}`}
+            href={`${AUDIT_PATH}?actor=${encodeURIComponent(user.id)}`}
             className='text-primary text-sm font-medium hover:underline'
           >
             View all in audit log
