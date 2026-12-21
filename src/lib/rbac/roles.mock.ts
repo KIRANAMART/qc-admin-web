@@ -25,6 +25,11 @@ export const MOCK_ROLE_PERMISSIONS: Record<AdminRole, readonly string[]> = {
     'reports.*',
     'settings.*',
     'access.users',
+    // IAM-B3 action codes: may manage staff users (delete = deactivate / reactivate)
+    'access.users.view',
+    'access.users.create',
+    'access.users.edit',
+    'access.users.delete',
     'access.scope',
     'access.security',
     'access.audit',
