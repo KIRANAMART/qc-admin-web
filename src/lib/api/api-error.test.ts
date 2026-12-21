@@ -20,6 +20,22 @@ describe('ApiError', () => {
     });
   });
 
+  it('turns the Laravel list of { field, message } into a map (KAN-165)', () => {
+    const res = new Response(null, { status: 422 });
+    const error = ApiError.fromResponse(res, {
+      code: 'VALIDATION_FAILED',
+      errors: [
+        { field: 'email', message: 'The email has already been taken.' },
+        { field: 'email', message: 'Second message.' },
+        { field: 'phone', message: 'Bad phone.' }
+      ]
+    });
+    expect(error.fieldErrors).toEqual({
+      email: ['The email has already been taken.', 'Second message.'],
+      phone: ['Bad phone.']
+    });
+  });
+
   it('falls back to the X-Request-Id header and a friendly message', () => {
     const res = new Response(null, { status: 503, headers: { 'x-request-id': 'req_header' } });
     const error = ApiError.fromResponse(res, undefined);
