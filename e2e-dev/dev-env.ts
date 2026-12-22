@@ -16,6 +16,8 @@ export const devEnv = {
     identifier: required('E2E_STAFF_IDENTIFIER'),
     password: required('E2E_STAFF_PASSWORD')
   }),
+  /** KAN-268: dev shows Google Maps; `fake` is only for a local run with MAP_PROVIDER=fake. */
+  mapProvider: () => (process.env.E2E_MAP_PROVIDER === 'fake' ? 'fake' : 'google'),
   /** A second staff user whose password the reset test changes on every run. */
   resetEmail: () => required('E2E_RESET_EMAIL'),
   /**

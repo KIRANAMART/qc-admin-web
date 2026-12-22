@@ -19,6 +19,12 @@ const city = (id: string, name: string, code: string) => ({
 const cityList = {
   body: { data: [city('c-blr', 'Bengaluru', 'BLR'), city('c-myq', 'Mysuru', 'MYQ')], meta: {} }
 };
+const storeList = (...stores: [id: string, name: string, code: string][]) => ({
+  body: {
+    data: stores.map(([id, name, code]) => ({ id, name, code })),
+    meta: { total: stores.length }
+  }
+});
 const inBengaluru = staffUser({ scope: { level: 'city', city_ids: ['c-blr'], store_ids: [] } });
 
 describe('Roles and access panel (IAM-W3.3)', () => {
@@ -48,6 +54,10 @@ describe('Roles and access panel (IAM-W3.3)', () => {
       'GET /access/users/u1': { body: { data: inBengaluru } },
       'GET /access/roles': { body: { data: roles } },
       'GET /stores/cities': cityList,
+      'GET /stores': storeList(
+        ['s-hsr', 'HSR Layout', 'BLR-02'],
+        ['s-ind', 'Indiranagar', 'BLR-01']
+      ),
       'PUT /access/users/u1/access': ({ body }) => ({
         body: {
           data: staffUser({
@@ -74,13 +84,46 @@ describe('Roles and access panel (IAM-W3.3)', () => {
     await userEvent.click(screen.getByRole('radio', { name: /Specific stores/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Save access' }));
     expect(await screen.findByText('Pick at least one store.')).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText('Store IDs'), 's-hsr');
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'HSR Layout' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save access' }));
 
     await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith('Access saved for Priya Sharma'));
     expect(sent.find((r) => r.method === 'PUT')?.body).toEqual({
       role_ids: ['r-store'],
       scope: { level: 'stores', city_ids: ['c-blr'], store_ids: ['s-hsr'] }
+    });
+  });
+
+  it('another city starts with no store picked; two cities must be narrowed first', async () => {
+    const user = staffUser({
+      roles: [{ id: 'r-store', code: 'store_manager', name: 'Store manager' }],
+      scope: { level: 'stores', city_ids: ['c-blr'], store_ids: ['s-hsr', 's-gone'] }
+    });
+    const sent = fakeBackend({
+      'GET /access/users/u1': { body: { data: user } },
+      'GET /access/roles': { body: { data: roles } },
+      'GET /stores/cities': cityList,
+      'GET /stores': ({ search }) =>
+        search.get('city_id') === 'c-blr'
+          ? storeList(['s-hsr', 'HSR Layout', 'BLR-02'])
+          : storeList(['s-myq', 'Gokulam', 'MYQ-01']),
+      'PUT /access/users/u1/access': { body: { data: user } }
+    });
+    renderWithQuery(<StaffUserDetail id='u1' viewer={superAdmin} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Roles and access' }));
+    expect(await screen.findByRole('checkbox', { name: 'HSR Layout' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 's-gone' })).toBeChecked();
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Mysuru' }));
+    expect(screen.getByText('Pick one city first.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Bengaluru' }));
+    expect(await screen.findByRole('checkbox', { name: 'Gokulam' })).not.toBeChecked();
+    expect(screen.queryByRole('checkbox', { name: 's-gone' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Gokulam' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save access' }));
+    await waitFor(() => expect(sent.some((r) => r.method === 'PUT')).toBe(true));
+    expect(sent.find((r) => r.method === 'PUT')?.body).toMatchObject({
+      scope: { level: 'stores', city_ids: ['c-myq'], store_ids: ['s-myq'] }
     });
   });
 

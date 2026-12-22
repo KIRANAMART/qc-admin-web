@@ -5,8 +5,10 @@ import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { revalidateLogic } from '@tanstack/react-form';
 import { Button, toast } from '@kiranamart/ui-web';
 import type { City } from '@/features/cities/types';
+import { AddressSearch } from '@/features/maps/components/address-search';
+import { useCanSearchAddress } from '@/features/maps/components/map-adapter-provider';
 import { metresBetween, parsePoint } from '@/features/maps/lib/coordinates';
-import type { MapPoint } from '@/features/maps/types';
+import type { FoundPlace, MapPoint } from '@/features/maps/types';
 import { ApiError } from '@/lib/api/api-error';
 import { handleApiError } from '@/lib/api/handle-api-error';
 import { useAppForm } from '@/lib/form';
@@ -107,6 +109,7 @@ function StoreFields({
   save: (input: StoreInput) => Promise<Store>;
 }) {
   const router = useRouter();
+  const canSearchAddress = useCanSearchAddress();
   const formRef = useRef<HTMLFormElement>(null);
   const [notice, setNotice] = useState<StoreNotice | null>(null);
   /** Values waiting for "Move store" in the dialog, and how far the pin moved. */
@@ -205,6 +208,13 @@ function StoreFields({
   function movePin(point: MapPoint) {
     form.setFieldValue('latitude', String(point.latitude));
     form.setFieldValue('longitude', String(point.longitude));
+  }
+
+  /** A found address moves the pin and fills area and pincode; both can still be changed. */
+  function fillFrom(place: FoundPlace) {
+    movePin(place.point);
+    if (place.area) form.setFieldValue('area', place.area);
+    if (place.pincode) form.setFieldValue('pincode', place.pincode);
   }
 
   const backHref = store ? storeHref(store.id) : STORES_PATH;
@@ -394,6 +404,11 @@ function StoreFields({
               >
                 {({ error, cityId, ...typed }) => (
                   <StorePinField
+                    search={
+                      canSearchAddress && (
+                        <AddressSearch near={centreOf(cityId)} onPick={fillFrom} />
+                      )
+                    }
                     pin={parsePoint(typed)}
                     savedPin={savedPin}
                     centre={centreOf(cityId)}

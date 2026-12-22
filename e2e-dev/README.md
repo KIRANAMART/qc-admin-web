@@ -1,4 +1,4 @@
-# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267)
+# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268)
 
 `pnpm test:e2e:dev` runs `e2e-dev/*.spec.ts` with Playwright against the **real dev stack**:
 browser -> https://admin.<domain> (AUTH_MODE=laravel) -> Kong -> qc-backend `/admin/v1/auth`.
@@ -38,6 +38,14 @@ can't add one (403) or open another one ("City not found"). Uses `E2E_STAFF_*` a
 (Coming soon, at sea west of Lakshadweep; cities are never deleted). Only this file:
 `pnpm test:e2e:dev cities`. Wait a minute between runs: the backend allows 120 calls per minute per
 staff user, and over that the admin web ends in a redirect loop.
+
+`stores.spec.ts` (KAN-268): the super admin searches an address on Google Maps, places the pin, creates the
+store, is stopped when adding it again, moves the pin, opens and closes the store and reads the change history.
+Then they pick the store for a store manager in Roles and access. Uses only `E2E_STAFF_*`, no mail log. Needs both
+Google keys on dev (qc-gitops `docs/google-maps.md`). Every run leaves one closed store `Test Store <letters>` at
+sea in `Test City Stores` (Coming soon); the city and the staff user `Store Scope` are made once. The service area
+and timings are set through the API, their screens come with KAN-265. Only this file: `pnpm test:e2e:dev stores`.
+Local run with the drawn map: start the app with `MAP_PROVIDER=fake` and set `E2E_MAP_PROVIDER=fake`.
 
 ## Accounts (once, in the dev api pod)
 Two staff users. Passwords: 10+ chars, upper, lower, number. The first one needs a role that can

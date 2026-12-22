@@ -10,7 +10,7 @@ describe('assign roles and scope (IAM-W3.3)', () => {
   });
 
   it('validates like the backend', () => {
-    const base = { roleIds: ['r-city'], level: 'city' as const, cityIds: [], stores: '' };
+    const base = { roleIds: ['r-city'], level: 'city' as const, cityIds: [], storeIds: [] };
     expect(validateAccess({ ...base, roleIds: [] }, roles).roles).toBe('Pick at least one role.');
     expect(validateAccess(base, roles).cities).toBe('Pick at least one city.');
     expect(validateAccess({ ...base, level: 'stores', cityIds: ['blr', 'hyd'] }, roles)).toEqual({
@@ -26,7 +26,7 @@ describe('assign roles and scope (IAM-W3.3)', () => {
       roleIds: ['r-store'],
       level: 'stores' as const,
       cityIds: ['blr'],
-      stores: 'a, b a'
+      storeIds: ['a', 'b']
     };
     expect(toScope(draft)).toEqual({ level: 'stores', city_ids: ['blr'], store_ids: ['a', 'b'] });
     expect(accessSummary(draft, roles)).toMatch(/^Can do what Store manager allows, in 2 stores\./);

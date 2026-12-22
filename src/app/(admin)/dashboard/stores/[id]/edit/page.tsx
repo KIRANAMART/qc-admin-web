@@ -1,6 +1,6 @@
 import { forbidden } from 'next/navigation';
 import { MapAdapterProvider } from '@/features/maps/components/map-adapter-provider';
-import { mapProviderName } from '@/features/maps/lib/provider';
+import { mapConfig } from '@/features/maps/lib/provider';
 import { StoreEdit } from '@/features/stores/components/store-edit';
 import { STORE_PERMISSIONS, storeAbilities } from '@/features/stores/lib/permissions';
 import { rememberNeededPermission, requireAccess } from '@/lib/rbac/guard';
@@ -17,7 +17,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   }
   const { id } = await params;
   return (
-    <MapAdapterProvider provider={mapProviderName()}>
+    <MapAdapterProvider config={mapConfig()}>
       <StoreEdit id={id} canListCities={canListCities} />
     </MapAdapterProvider>
   );

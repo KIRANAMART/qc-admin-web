@@ -23,6 +23,7 @@ export function StorePinField({
   centre,
   error,
   onMove,
+  search,
   typedFields
 }: {
   pin: MapPoint | null;
@@ -33,6 +34,8 @@ export function StorePinField({
   /** Message for the pin, shown under the map. The typed fields show their own. */
   error: string | undefined;
   onMove: (point: MapPoint) => void;
+  /** The address search, when there is one. Works with the map and with typed numbers. */
+  search?: ReactNode;
   /** The latitude and longitude inputs. */
   typedFields: ReactNode;
 }) {
@@ -52,6 +55,7 @@ export function StorePinField({
         tabIndex={-1}
         data-pin-invalid={message ? '' : undefined}
       >
+        {search}
         <adapter.PinMap
           label='Map pin. Click or drag to place it, or use the arrow keys.'
           pin={pin}
@@ -90,6 +94,7 @@ export function StorePinField({
           </p>
         </AuthBanner>
       )}
+      {search}
       {typedFields}
       <p className='text-muted-foreground text-sm'>
         Use the point of the rider pickup door.{movedText}

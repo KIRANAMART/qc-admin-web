@@ -4,7 +4,6 @@ import { useId, useState } from 'react';
 import {
   Button,
   Checkbox,
-  Input,
   Label,
   Sheet,
   SheetContent,
@@ -35,6 +34,7 @@ import {
 import type { StaffUser } from '../types';
 import { LoadError } from './load-error';
 import { ScopeCityPicker } from './scope-city-picker';
+import { ScopeStorePicker } from './scope-store-picker';
 
 /**
  * IAM-W3.3 "Roles and access" side panel on the staff user detail (M11.4, needs
@@ -43,12 +43,15 @@ import { ScopeCityPicker } from './scope-city-picker';
 export function StaffAccessSheet({
   user,
   canListCities,
+  canListStores,
   open,
   onOpenChange
 }: {
   user: StaffUser;
   /** Holds stores.cities.view, so the cities to pick from can be loaded. */
   canListCities: boolean;
+  /** Holds stores.list.view, the same for stores. */
+  canListStores: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -56,7 +59,12 @@ export function StaffAccessSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side='right' className='w-full gap-0 sm:max-w-lg'>
         {open && (
-          <AccessForm user={user} canListCities={canListCities} close={() => onOpenChange(false)} />
+          <AccessForm
+            user={user}
+            canListCities={canListCities}
+            canListStores={canListStores}
+            close={() => onOpenChange(false)}
+          />
         )}
       </SheetContent>
     </Sheet>
@@ -66,10 +74,12 @@ export function StaffAccessSheet({
 function AccessForm({
   user,
   canListCities,
+  canListStores,
   close
 }: {
   user: StaffUser;
   canListCities: boolean;
+  canListStores: boolean;
   close: () => void;
 }) {
   const roles = useRoleOptions();
@@ -81,7 +91,7 @@ function AccessForm({
   const [draft, setDraft] = useState<AccessDraft>(initial);
   const [errors, setErrors] = useState<AccessErrors>({});
   const [problem, setProblem] = useState<{ message: string; requestId?: string } | null>(null);
-  const ids = { stores: useId(), scope: useId() };
+  const scopeId = useId();
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
 
   const allRoles = roles.data ?? [];
@@ -194,11 +204,11 @@ function AccessForm({
         </fieldset>
 
         <div className='flex flex-col gap-2'>
-          <span id={ids.scope} className='text-sm font-semibold'>
+          <span id={scopeId} className='text-sm font-semibold'>
             Access scope *
           </span>
           <RadioGroup
-            aria-labelledby={ids.scope}
+            aria-labelledby={scopeId}
             value={draft.level}
             onValueChange={(value) => update({ level: value as AccessDraft['level'] })}
           >
@@ -225,30 +235,22 @@ function AccessForm({
             <ScopeCityPicker
               label={draft.level === 'stores' ? 'City of the stores *' : 'Cities *'}
               selected={draft.cityIds}
-              onChange={(cityIds) => update({ cityIds })}
+              // Stores belong to a city, so another city starts with none picked.
+              onChange={(cityIds) => update({ cityIds, storeIds: [] })}
               canList={canListCities}
               error={errors.cities}
             />
           )}
           {draft.level === 'stores' && (
-            <div className='flex flex-col gap-1'>
-              <Label htmlFor={ids.stores}>Store IDs</Label>
-              <Input
-                id={ids.stores}
-                value={draft.stores}
-                aria-describedby={`${ids.stores}-hint`}
-                aria-invalid={errors.stores ? true : undefined}
-                onChange={(e) => update({ stores: e.target.value })}
-              />
-              <p id={`${ids.stores}-hint`} className='text-muted-foreground text-xs'>
-                Separate with commas. The ID is the last part of the store page&apos;s address.
-              </p>
-              {errors.stores && (
-                <p role='alert' className='text-destructive text-xs font-semibold'>
-                  {errors.stores}
-                </p>
-              )}
-            </div>
+            <ScopeStorePicker
+              // Another city: forget which saved stores to keep in the list.
+              key={draft.cityIds.join()}
+              cityIds={draft.cityIds}
+              selected={draft.storeIds}
+              onChange={(storeIds) => update({ storeIds })}
+              canList={canListStores}
+              error={errors.stores}
+            />
           )}
         </div>
 

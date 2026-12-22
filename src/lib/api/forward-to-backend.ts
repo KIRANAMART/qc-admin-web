@@ -4,6 +4,7 @@
 import { ACCESS_COOKIE } from '@/lib/auth/config';
 import { forwardedHeadersFrom } from '@/lib/auth/forwarded-headers';
 import { adminApiBaseUrl } from './backend';
+import { problemResponse } from './problem-response';
 
 type Env = Record<string, string | undefined>;
 
@@ -32,14 +33,14 @@ export async function forwardToBackend(
 ): Promise<Response> {
   const token = readCookie(req.headers.get('cookie'), ACCESS_COOKIE);
   if (!token)
-    return problem(401, 'UNAUTHENTICATED', 'Your session has ended. Please sign in again.');
+    return problemResponse(401, 'UNAUTHENTICATED', 'Your session has ended. Please sign in again.');
 
   // The client's baseUrl is /api/backend/admin/v1, so the path must start with admin/v1.
   // Each segment must be a plain name: no "." or ".." that could climb out of /admin/v1.
   const [group, version, ...rest] = segments;
   const safe = rest.every((s) => SAFE_SEGMENT.test(s) && s !== '.' && s !== '..');
   if (group !== 'admin' || version !== 'v1' || rest.length === 0 || !safe) {
-    return problem(404, 'NOT_FOUND', 'Not found.');
+    return problemResponse(404, 'NOT_FOUND', 'Not found.');
   }
 
   const url = new URL(`${adminApiBaseUrl(options.env)}/${rest.join('/')}`);
@@ -68,12 +69,9 @@ export async function forwardToBackend(
       redirect: 'manual'
     });
   } catch {
-    return problem(
-      502,
-      'BACKEND_UNAVAILABLE',
-      'The backend is not reachable right now.',
+    return problemResponse(502, 'BACKEND_UNAVAILABLE', 'The backend is not reachable right now.', {
       requestId
-    );
+    });
   }
 
   const out = new Headers({ 'Cache-Control': 'no-store' });
@@ -90,19 +88,4 @@ function readCookie(header: string | null, name: string): string | undefined {
     if (key === name && value.length) return decodeURIComponent(value.join('='));
   }
   return undefined;
-}
-
-function problem(
-  status: number,
-  code: string,
-  detail: string,
-  requestId?: string | null
-): Response {
-  return Response.json(
-    { status, code, detail, ...(requestId ? { request_id: requestId } : {}) },
-    {
-      status,
-      headers: { 'Content-Type': 'application/problem+json', 'Cache-Control': 'no-store' }
-    }
-  );
 }

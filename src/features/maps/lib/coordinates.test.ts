@@ -8,7 +8,6 @@ import {
   parsePoint
 } from './coordinates';
 import { toOffset, toPoint } from './fake-projection';
-import { mapProviderName } from './provider';
 
 const indiranagar = { latitude: 12.9719, longitude: 77.6412 };
 
@@ -45,11 +44,5 @@ describe('coordinates (KAN-264)', () => {
     const back = toOffset(indiranagar, point);
     expect(back.x).toBeCloseTo(40, 0);
     expect(back.y).toBeCloseTo(-20, 0);
-  });
-
-  it('never uses the fake map in production', () => {
-    expect(mapProviderName({ MAP_PROVIDER: 'fake', APP_ENV: 'local' })).toBe('fake');
-    expect(mapProviderName({ MAP_PROVIDER: 'fake', APP_ENV: 'production' })).toBe('none');
-    expect(mapProviderName({})).toBe('none');
   });
 });

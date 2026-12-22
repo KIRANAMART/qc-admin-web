@@ -8,8 +8,8 @@ export interface AccessDraft {
   level: Level;
   /** Ids of the picked cities (KAN-267). */
   cityIds: string[];
-  /** Comma or space separated store ids until the store picker comes with KAN-268. */
-  stores: string;
+  /** Ids of the picked stores (KAN-268); only used with level `stores`. */
+  storeIds: string[];
 }
 
 export type AccessErrors = Partial<Record<'roles' | 'cities' | 'stores', string>>;
@@ -20,21 +20,12 @@ export const SCOPE_CHOICES: { level: Level; label: string; hint: string }[] = [
   { level: 'stores', label: 'Specific stores', hint: 'Only the stores picked below, in one city.' }
 ];
 
-export const parseIds = (text: string) => [
-  ...new Set(
-    text
-      .split(/[\s,]+/)
-      .map((id) => id.trim())
-      .filter(Boolean)
-  )
-];
-
 export function draftFrom(roleIds: string[], scope: StaffScope): AccessDraft {
   return {
     roleIds,
     level: scope.level,
     cityIds: [...scope.city_ids],
-    stores: scope.store_ids.join(', ')
+    storeIds: [...scope.store_ids]
   };
 }
 
@@ -59,7 +50,7 @@ export function validateAccess(draft: AccessDraft, roles: readonly StaffRole[]):
     errors.cities = 'Pick at least one city.';
   if (draft.level === 'stores') {
     if (draft.cityIds.length > 1) errors.cities = 'Stores must belong to one city.';
-    if (parseIds(draft.stores).length === 0) errors.stores = 'Pick at least one store.';
+    if (draft.storeIds.length === 0) errors.stores = 'Pick at least one store.';
   }
   return errors;
 }
@@ -68,7 +59,7 @@ export function toScope(draft: AccessDraft): StaffScope {
   return {
     level: draft.level,
     city_ids: draft.level === 'platform' ? [] : draft.cityIds,
-    store_ids: draft.level === 'stores' ? parseIds(draft.stores) : []
+    store_ids: draft.level === 'stores' ? draft.storeIds : []
   };
 }
 
@@ -81,6 +72,6 @@ export function accessSummary(draft: AccessDraft, roles: readonly StaffRole[]): 
       ? 'in every city'
       : draft.level === 'city'
         ? `in ${draft.cityIds.length || 'the picked'} ${draft.cityIds.length === 1 ? 'city' : 'cities'}`
-        : `in ${parseIds(draft.stores).length || 'the picked'} ${parseIds(draft.stores).length === 1 ? 'store' : 'stores'}`;
+        : `in ${draft.storeIds.length || 'the picked'} ${draft.storeIds.length === 1 ? 'store' : 'stores'}`;
   return `Can do what ${names.join(' + ')} ${names.length === 1 ? 'allows' : 'allow'}, ${where}. Changes apply within 1 minute, without signing them out, and are written to the audit log.`;
 }

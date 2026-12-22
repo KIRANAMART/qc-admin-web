@@ -1,7 +1,7 @@
 import { forbidden } from 'next/navigation';
 import { cityAbilities } from '@/features/cities/lib/permissions';
 import { MapAdapterProvider } from '@/features/maps/components/map-adapter-provider';
-import { mapProviderName } from '@/features/maps/lib/provider';
+import { mapConfig } from '@/features/maps/lib/provider';
 import { StoreCreate } from '@/features/stores/components/store-create';
 import { STORE_PERMISSIONS, storeAbilities } from '@/features/stores/lib/permissions';
 import { rememberNeededPermission, requireAccess } from '@/lib/rbac/guard';
@@ -17,7 +17,7 @@ export default async function Page() {
     forbidden();
   }
   return (
-    <MapAdapterProvider provider={mapProviderName()}>
+    <MapAdapterProvider config={mapConfig()}>
       <StoreCreate allCities={allCities} canAddCity={cityAbilities(user).canCreate} />
     </MapAdapterProvider>
   );

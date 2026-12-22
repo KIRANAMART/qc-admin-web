@@ -127,12 +127,16 @@ test('admin filters the list and adds a store with a map pin (STR-W2.1, W2.2)', 
   // The only city is filled in already.
   await expect(page.getByRole('combobox', { name: /City/ })).toHaveText('Bengaluru');
   await page.getByLabel(/Building and street/).fill('No. 14, ITPL Main Road');
-  await page.getByLabel(/^Area/).fill('Whitefield');
-  await page.getByLabel(/Pincode/).fill('560066');
   await page.getByLabel(/Contact person/).fill('Asha Menon');
   await page.getByLabel(/^Phone/).fill('9800000007');
   await page.getByRole('button', { name: 'Create store' }).click();
   await expect(page.getByText('Place the pin on the map')).toBeVisible();
+  // A found address moves the pin and fills area and pincode (KAN-268).
+  await page.getByLabel('Search address or place').fill('ITPL Main Road');
+  await page.getByLabel('Search address or place').press('Enter');
+  await page.getByRole('button', { name: /ITPL Main Road, Whitefield/ }).click();
+  await expect(page.getByLabel(/^Area/)).toHaveValue('Whitefield');
+  await expect(page.getByLabel(/Pincode/)).toHaveValue('560066');
   await page.getByRole('button', { name: /^Map pin/ }).click();
   await expect(page.getByText('Place the pin on the map')).toHaveCount(0);
   await page.getByRole('button', { name: 'Create store' }).click();
@@ -146,9 +150,9 @@ test('admin filters the list and adds a store with a map pin (STR-W2.1, W2.2)', 
     city_id: 'blr',
     contact_phone: '+919800000007'
   });
-  // Clicked in the middle of a map that opens at the city centre.
-  expect(created.latitude).toBeCloseTo(12.9716, 3);
-  expect(created.longitude).toBeCloseTo(77.5946, 3);
+  // Clicked in the middle of a map that moved to the found address.
+  expect(created.latitude).toBeCloseTo(12.9698, 3);
+  expect(created.longitude).toBeCloseTo(77.75, 3);
 });
 
 test('a store manager closes and opens a store but can not add or edit one (STR-W2.3)', async ({

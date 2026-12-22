@@ -146,6 +146,7 @@ function Detail({ user, viewer }: { user: StaffUser; viewer: Viewer }) {
         <StaffAccessSheet
           user={user}
           canListCities={can(viewer.permissions, 'stores.cities.view')}
+          canListStores={can(viewer.permissions, 'stores.list.view')}
           open={accessOpen}
           onOpenChange={setAccessOpen}
         />

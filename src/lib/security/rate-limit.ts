@@ -67,6 +67,9 @@ export const loginIdentifierLimiter = new RateLimiter(
   60_000
 );
 
+/** Address searches per staff user per minute: every one is a paid Google call (KAN-268). */
+export const addressSearchLimiter = new RateLimiter(20, 60_000);
+
 /** Client IP as seen through the proxy chain (first X-Forwarded-For hop). */
 export function clientIp(headers: Headers): string {
   const forwarded = headers.get('x-forwarded-for')?.split(',')[0]?.trim();

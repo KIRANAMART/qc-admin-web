@@ -3,17 +3,12 @@
 import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
+import { moveByKey } from '../lib/arrow-keys';
 import { toOffset, toPoint, type Offset } from '../lib/fake-projection';
 import type { MapPoint, PinMapProps } from '../types';
 
 /** Farther from the middle than this (pixels) and the map moves to the pin. */
 const VIEW = { x: 150, y: 90 };
-const ARROWS: Record<string, Offset> = {
-  ArrowUp: { x: 0, y: -2 },
-  ArrowDown: { x: 0, y: 2 },
-  ArrowLeft: { x: -2, y: 0 },
-  ArrowRight: { x: 2, y: 0 }
-};
 
 function inView(origin: MapPoint, point: MapPoint) {
   const { x, y } = toOffset(origin, point);
@@ -80,10 +75,10 @@ export function FakePinMap({
     );
   };
   const onKeyDown = (event: KeyboardEvent) => {
-    const step = ARROWS[event.key];
-    if (!step || !home) return;
+    const next = home && moveByKey(home, event.key);
+    if (!next) return;
     event.preventDefault();
-    onMove(toPoint(home, step));
+    onMove(next);
   };
 
   return (

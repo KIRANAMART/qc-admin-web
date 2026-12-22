@@ -22,9 +22,20 @@ export interface PinMapProps {
 }
 
 /**
- * One map provider. Screens only know this shape, so another provider (Google Maps in KAN-268)
- * is one new file plus one line in map-adapter-provider.tsx.
+ * One map provider (drawn test map, Google Maps). Screens only know this shape, so another provider
+ * is one new component plus one line in map-adapter-provider.tsx.
  */
 export interface MapAdapter {
   PinMap: ComponentType<PinMapProps>;
+}
+
+/** One hit of the address search. */
+export interface FoundPlace {
+  id: string;
+  /** One line, e.g. "ITPL Main Rd, Whitefield, Bengaluru, Karnataka 560066, India". */
+  address: string;
+  point: MapPoint;
+  /** Locality for the Area field, when the hit has one. */
+  area: string | null;
+  pincode: string | null;
 }

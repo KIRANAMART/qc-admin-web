@@ -35,7 +35,7 @@ const click = (name: string) => userEvent.click(screen.getByRole('button', { nam
 const type = (label: RegExp, text: string) => userEvent.type(screen.getByLabelText(label), text);
 const map = () => screen.getByRole('button', { name: /^Map pin/ });
 const withFakeMap = (ui: ReactElement) => (
-  <MapAdapterProvider provider='fake'>{ui}</MapAdapterProvider>
+  <MapAdapterProvider config={{ provider: 'fake', addressSearch: true }}>{ui}</MapAdapterProvider>
 );
 const problem = (status: number, code: string, detail: string) => ({
   status,
@@ -153,6 +153,46 @@ describe('StoreForm create (STR-W2.2)', () => {
     broken = false;
     await click('try again');
     expect(screen.getByRole('button', { name: 'map works' })).toBeInTheDocument();
+  });
+
+  it('a found address moves the pin and fills area and pincode', async () => {
+    const place = {
+      id: 'p1',
+      address: 'ITPL Main Rd, Whitefield, Bengaluru',
+      point: { latitude: 12.9698, longitude: 77.75 },
+      area: 'Whitefield',
+      pincode: '560066'
+    };
+    let answer = Response.json({ data: [place] });
+    const asked = vi.fn(async (_url: string) => answer);
+    vi.stubGlobal('fetch', asked);
+    renderWithQuery(withFakeMap(<StoreForm cities={both} cityLocked={false} />));
+    await pickCity('Bengaluru');
+    await type(/Search address/, 'it');
+    await click('Search');
+    expect(screen.getByText('Enter at least 3 letters')).toBeInTheDocument();
+    // Enter searches and does not save the store.
+    await type(/Search address/, 'pl{Enter}');
+    await userEvent.click(await screen.findByRole('button', { name: place.address }));
+    expect(asked).toHaveBeenCalledExactlyOnceWith(
+      '/api/maps/address-search?q=itpl&lat=12.9716&lng=77.5946'
+    );
+    expect(screen.getByText(/12\.9698, 77\.75/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Area/)).toHaveValue('Whitefield');
+    expect(screen.getByLabelText(/Pincode/)).toHaveValue('560066');
+    expect(screen.queryByRole('list', { name: 'Addresses found' })).not.toBeInTheDocument();
+
+    answer = Response.json({ data: [] });
+    await click('Search');
+    expect(await screen.findByText(/No address found/)).toBeInTheDocument();
+    answer = Response.json(
+      { code: 'ADDRESS_SEARCH_UNAVAILABLE', detail: 'Place the pin by hand.' },
+      { status: 502 }
+    );
+    await click('Search');
+    expect(await screen.findByText('Place the pin by hand.')).toBeInTheDocument();
+    // The pin stays where it was.
+    expect(screen.getByText(/12\.9698, 77\.75/)).toBeInTheDocument();
   });
 
   it('franchise needs a partner; going back to company hides it', async () => {
