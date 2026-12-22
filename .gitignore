@@ -60,3 +60,6 @@ next-env.d.ts
 
 # Claude Code personal settings (KAN-24)
 .claude/settings.local.json
+
+# pdf.js worker and fonts, copied from node_modules by scripts/copy-pdf-files.mjs (KAN-318)
+/public/pdfjs/

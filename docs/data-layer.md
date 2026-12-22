@@ -17,7 +17,7 @@ server component / route handler
 - **No local 401/403 code.** `handleApiError` (wired in `src/lib/query-client.ts`) handles it for every query and mutation:
   - 401: one logout (`POST /api/auth/logout`), then a redirect to `/login?next=<current page>`
   - 403: toast "You don't have access to this." with the request id
-  - anything else: toast with the backend message and the request id. Repeated messages update one toast.
+  - anything else: toast with the backend message and the request id. Repeated messages update one toast. A query with `meta: { handlesOwnErrors: true }` shows its own message instead (401 still ends the session).
 - **Retries:** queries retry network errors and 5xx at most 2 times, and never retry 4xx. Mutations never retry, because a write must not run twice. Default `staleTime` is 60 s.
 - **Forms:** show `error.fieldErrors` (from 400 VALIDATION_FAILED) next to the fields.
 - **Proxy limits:** only `/admin/v1/*` is reachable, and `.`/`..` segments are refused. Only safe headers are passed in either direction: no cookies go to the backend, and no `Set-Cookie` comes back. If the backend is down, the proxy returns 502 `BACKEND_UNAVAILABLE`.

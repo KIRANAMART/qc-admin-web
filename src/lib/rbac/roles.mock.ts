@@ -56,6 +56,9 @@ export const MOCK_ROLE_PERMISSIONS: Record<AdminRole, readonly string[]> = {
     'partners.vendors',
     'partners.vendor-locations',
     'partners.vendor-listings',
+    // KAN-314 system role: sees applications (masked), can't open files or decide.
+    'partners.onboarding',
+    'partners.onboarding.view',
     'support.*',
     'reports.*',
     // IAM-B3 system role "city_head": city staff and their access, roles read only.

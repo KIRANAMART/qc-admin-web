@@ -1,6 +1,7 @@
 import { editCityHref } from '@/features/cities/lib/paths';
 import { ROLES_PATH } from '@/features/roles/lib/paths';
 import { storeHref } from '@/features/stores/lib/paths';
+import { applicationHref } from '@/features/vendor-applications/lib/paths';
 import { AUDIT_PATH, USERS_PATH } from '@/features/staff-users/lib/paths';
 
 export { AUDIT_PATH };
@@ -17,6 +18,8 @@ export function recordHref(subjectType: string, subjectId: string): string | nul
       return editCityHref(subjectId);
     case 'store':
       return storeHref(subjectId);
+    case 'vendor_application':
+      return applicationHref(subjectId);
     default:
       return null;
   }

@@ -27,7 +27,14 @@ function onError(error: unknown, source: 'query' | 'mutation' = 'query') {
 
 export function makeQueryClient() {
   return new QueryClient({
-    queryCache: new QueryCache({ onError: (error) => onError(error) }),
+    queryCache: new QueryCache({
+      // A query that shows its own error (the document viewer, KAN-318) gets no toast on top;
+      // an ended session is still handled here.
+      onError: (error, query) => {
+        const ended = error instanceof ApiError && error.status === 401;
+        if (ended || !query.meta?.handlesOwnErrors) onError(error);
+      }
+    }),
     mutationCache: new MutationCache({
       // Login/reset screens show their errors inline (meta.handlesOwnErrors, KAN-164).
       onError: (error, _variables, _context, mutation) => {

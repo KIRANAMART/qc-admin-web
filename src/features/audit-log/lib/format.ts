@@ -23,6 +23,15 @@ const VERBS: Record<string, { label: string; tone: ActionTone }> = {
   closure_added: { label: 'Closure added', tone: 'created' },
   closure_updated: { label: 'Closure updated', tone: 'updated' },
   closure_removed: { label: 'Closure removed', tone: 'removed' },
+  // Vendor applications (KAN-318)
+  viewed: { label: 'Viewed', tone: 'neutral' },
+  document_opened: { label: 'File opened', tone: 'neutral' },
+  bank_account_shown: { label: 'Bank account shown', tone: 'neutral' },
+  submitted: { label: 'Submitted', tone: 'created' },
+  document_marked: { label: 'File marked', tone: 'updated' },
+  changes_requested: { label: 'Changes requested', tone: 'warning' },
+  approved: { label: 'Approved', tone: 'created' },
+  rejected: { label: 'Rejected', tone: 'removed' },
   exported: { label: 'Exported', tone: 'neutral' },
   archived: { label: 'Archived', tone: 'neutral' }
 };
@@ -81,7 +90,13 @@ export const ACTION_FILTERS: { value: string; label: string }[] = [
   { value: 'store.created', label: 'Store created' },
   { value: 'store.updated', label: 'Store updated' },
   { value: 'store.opened', label: 'Store opened' },
-  { value: 'store.closed', label: 'Store closed' }
+  { value: 'store.closed', label: 'Store closed' },
+  { value: 'vendor_application.*', label: 'All vendor application events' },
+  { value: 'vendor_application.approved', label: 'Vendor application approved' },
+  { value: 'vendor_application.rejected', label: 'Vendor application rejected' },
+  { value: 'vendor_application.changes_requested', label: 'Vendor asked for changes' },
+  { value: 'vendor_application.document_opened', label: 'Vendor file opened' },
+  { value: 'vendor_application.bank_account_shown', label: 'Vendor bank account shown' }
 ];
 
 const SUBJECTS: Record<string, string> = {
@@ -91,7 +106,8 @@ const SUBJECTS: Record<string, string> = {
   audit_log: 'Audit log',
   audit_archive: 'Audit archive',
   city: 'City',
-  store: 'Store'
+  store: 'Store',
+  vendor_application: 'Vendor application'
 };
 
 export const subjectLabel = (type: string) => SUBJECTS[type] ?? humanize(type);

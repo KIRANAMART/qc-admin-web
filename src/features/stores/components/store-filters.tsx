@@ -10,7 +10,7 @@ import {
   SheetHeader,
   SheetTitle
 } from '@kiranamart/ui-web';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { FilterSelect } from '@/components/filter-select';
 import { useSearchText } from '@/hooks/use-search-text';
 import { STATUS_LABELS, STORE_STATUSES, STORE_TYPES, TYPE_LABELS } from '../lib/format';
 import type { StoreStatus, StoreType } from '../types';
@@ -122,36 +122,4 @@ function cityOptions(cities: { id: string; name: string }[], selected: string | 
     options.push({ value: selected, label: 'Selected city' });
   }
   return options;
-}
-
-function FilterSelect<Value extends string>({
-  label,
-  value,
-  options,
-  onChange,
-  className
-}: {
-  label: string;
-  value: Value | null;
-  options: { value: Value; label: string }[];
-  onChange: (value: Value | null) => void;
-  className?: string;
-}) {
-  return (
-    <NativeSelect
-      aria-label={label}
-      className={className}
-      value={value ?? ''}
-      onChange={(e) =>
-        onChange(options.find((option) => option.value === e.target.value)?.value ?? null)
-      }
-    >
-      <NativeSelectOption value=''>{label}: All</NativeSelectOption>
-      {options.map((option) => (
-        <NativeSelectOption key={option.value} value={option.value}>
-          {label}: {option.label}
-        </NativeSelectOption>
-      ))}
-    </NativeSelect>
-  );
 }
