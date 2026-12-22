@@ -13,12 +13,14 @@ export function SortHead<By extends string>({
   by,
   label,
   sort,
-  onSort
+  onSort,
+  className
 }: {
   by: By;
   label: string;
   sort: SortState<By>;
   onSort: (by: By) => void;
+  className?: string;
 }) {
   const active = sort.by === by;
   const Icon = !active
@@ -28,6 +30,7 @@ export function SortHead<By extends string>({
       : Icons.chevronDown;
   return (
     <TableHead
+      className={className}
       aria-sort={active ? (sort.direction === 'asc' ? 'ascending' : 'descending') : undefined}
     >
       <Button variant='ghost' size='sm' className='-mx-2' onClick={() => onSort(by)}>

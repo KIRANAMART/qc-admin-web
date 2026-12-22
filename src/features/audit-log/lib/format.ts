@@ -32,6 +32,12 @@ const VERBS: Record<string, { label: string; tone: ActionTone }> = {
   changes_requested: { label: 'Changes requested', tone: 'warning' },
   approved: { label: 'Approved', tone: 'created' },
   rejected: { label: 'Rejected', tone: 'removed' },
+  // Vendors and their locations (KAN-319)
+  suspended: { label: 'Suspended', tone: 'removed' },
+  owner_invite_resent: { label: 'Owner invite resent', tone: 'neutral' },
+  removed: { label: 'Removed', tone: 'removed' },
+  switched_on: { label: 'Switched on', tone: 'created' },
+  switched_off: { label: 'Switched off', tone: 'removed' },
   exported: { label: 'Exported', tone: 'neutral' },
   archived: { label: 'Archived', tone: 'neutral' }
 };
@@ -96,7 +102,14 @@ export const ACTION_FILTERS: { value: string; label: string }[] = [
   { value: 'vendor_application.rejected', label: 'Vendor application rejected' },
   { value: 'vendor_application.changes_requested', label: 'Vendor asked for changes' },
   { value: 'vendor_application.document_opened', label: 'Vendor file opened' },
-  { value: 'vendor_application.bank_account_shown', label: 'Vendor bank account shown' }
+  { value: 'vendor_application.bank_account_shown', label: 'Application bank account shown' },
+  { value: 'vendor.*', label: 'All vendor events' },
+  { value: 'vendor.updated', label: 'Vendor updated' },
+  { value: 'vendor.suspended', label: 'Vendor suspended' },
+  { value: 'vendor.reactivated', label: 'Vendor reactivated' },
+  { value: 'vendor.viewed', label: 'Vendor viewed' },
+  { value: 'vendor.bank_account_shown', label: 'Vendor bank account shown' },
+  { value: 'vendor_location.*', label: 'All vendor location changes' }
 ];
 
 const SUBJECTS: Record<string, string> = {
@@ -107,7 +120,9 @@ const SUBJECTS: Record<string, string> = {
   audit_archive: 'Audit archive',
   city: 'City',
   store: 'Store',
-  vendor_application: 'Vendor application'
+  vendor_application: 'Vendor application',
+  vendor: 'Vendor',
+  vendor_location: 'Vendor location'
 };
 
 export const subjectLabel = (type: string) => SUBJECTS[type] ?? humanize(type);

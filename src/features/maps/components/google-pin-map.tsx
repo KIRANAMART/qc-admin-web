@@ -1,26 +1,14 @@
 'use client';
 
-import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { cn } from '@/lib/utils';
+import { useGoogleMap } from '../hooks/use-google-map';
 import { moveByKey } from '../lib/arrow-keys';
-import { loadGoogleMaps, onGoogleMapsRefused } from '../lib/google-loader';
-import type {
-  AdvancedMarker,
-  GoogleMap,
-  GoogleMapsLibraries,
-  LatLngLiteral
-} from '../lib/google-maps-types';
 import type { MapConfig } from '../lib/provider';
 import type { MapPoint, PinMapProps } from '../types';
+import { GoogleMarker } from './google-marker';
 
-const INDIA: LatLngLiteral = { lat: 22.5, lng: 79 };
-const ZOOM = { country: 4, city: 12, pin: 17 };
-
-// 6 decimals is 10 cm, as the backend saves it.
-const toPoint = ({ lat, lng }: LatLngLiteral): MapPoint => ({
-  latitude: Number(lat.toFixed(6)),
-  longitude: Number(lng.toFixed(6))
-});
+const ZOOM = { city: 12, pin: 17 };
 
 /** Google Maps with one pin (MAP_PROVIDER=google, KAN-268). Click or drag to place it. */
 export function GooglePinMap({
@@ -34,10 +22,6 @@ export function GooglePinMap({
   describedBy,
   onFail
 }: PinMapProps & { config: NonNullable<MapConfig['google']> }) {
-  const boxRef = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState<{ map: GoogleMap; libraries: GoogleMapsLibraries } | null>(
-    null
-  );
   /** The last place the user put the pin on this map: no need to move the map there. */
   const placedHere = useRef<MapPoint | null>(null);
   const editable = onMove !== undefined;
@@ -48,37 +32,8 @@ export function GooglePinMap({
     onMove?.(point);
   };
   // Without a city the map shows all of India, where a click means nothing.
-  const click = useEffectEvent((point: MapPoint) => hasPlace && place(point));
-  const fail = useEffectEvent(() => onFail());
-
-  useEffect(() => {
-    let shown = true;
-    const stopListening = onGoogleMapsRefused(() => fail());
-    loadGoogleMaps(config.browserKey).then(
-      (libraries) => {
-        if (!shown || !boxRef.current) return;
-        const map = new libraries.Map(boxRef.current, {
-          mapId: config.mapId,
-          center: INDIA,
-          zoom: ZOOM.country,
-          // One finger scrolls the page, two fingers move the map.
-          gestureHandling: 'cooperative',
-          clickableIcons: false,
-          fullscreenControl: false,
-          streetViewControl: false,
-          // Satellite view helps to find the pickup door.
-          mapTypeControl: true
-        });
-        map.addListener('click', ({ latLng }) => latLng && click(toPoint(latLng.toJSON())));
-        setReady({ map, libraries });
-      },
-      () => shown && fail()
-    );
-    return () => {
-      shown = false;
-      stopListening();
-    };
-  }, [config.browserKey, config.mapId]);
+  const click = (point: MapPoint) => hasPlace && place(point);
+  const [boxRef, ready] = useGoogleMap(config, { onFail, onClick: click, mapTypes: true });
 
   // Show the pin, or the city while there is no pin.
   const [lat, lng] = [(pin ?? centre)?.latitude, (pin ?? centre)?.longitude];
@@ -116,9 +71,9 @@ export function GooglePinMap({
       )}
     >
       <div ref={boxRef} className='size-full' />
-      {ready && previousPin && <Marker {...ready} point={previousPin} title='Old pin' chip />}
+      {ready && previousPin && <GoogleMarker {...ready} point={previousPin} title='Old pin' chip />}
       {ready && pin && (
-        <Marker {...ready} point={pin} title='Pin' onDrop={editable ? place : undefined} />
+        <GoogleMarker {...ready} point={pin} title='Pin' onDrop={editable ? place : undefined} />
       )}
       {!ready && (
         <span
@@ -135,57 +90,4 @@ export function GooglePinMap({
       )}
     </div>
   );
-}
-
-/** One marker on the map, in step with a point. With `onDrop` it can be dragged. */
-function Marker({
-  map,
-  libraries,
-  point,
-  title,
-  chip = false,
-  onDrop
-}: {
-  map: GoogleMap;
-  libraries: GoogleMapsLibraries;
-  point: MapPoint;
-  title: string;
-  /** Draw the title as a small chip instead of Google's pin, so two pins are not mixed up. */
-  chip?: boolean;
-  onDrop?: (point: MapPoint) => void;
-}) {
-  const markerRef = useRef<AdvancedMarker | null>(null);
-  const gmpDraggable = onDrop !== undefined;
-  const { latitude: lat, longitude: lng } = point;
-  const drop = useEffectEvent((dropped: MapPoint) => onDrop?.(dropped));
-  const start = useEffectEvent(() => ({ lat, lng }));
-
-  useEffect(() => {
-    const created = new libraries.AdvancedMarkerElement({
-      map,
-      position: start(),
-      title,
-      gmpDraggable
-    });
-    created.addEventListener('gmp-dragend', () => {
-      if (created.position) drop(toPoint(created.position));
-    });
-    if (chip) {
-      const label = document.createElement('span');
-      label.className =
-        'bg-background text-foreground border-muted-foreground rounded-full border-2 px-2 text-xs';
-      label.textContent = title;
-      created.append(label);
-    }
-    markerRef.current = created;
-    return () => {
-      created.map = null;
-    };
-  }, [map, libraries, title, gmpDraggable, chip]);
-
-  useEffect(() => {
-    if (markerRef.current) markerRef.current.position = { lat, lng };
-  }, [lat, lng]);
-
-  return null;
 }

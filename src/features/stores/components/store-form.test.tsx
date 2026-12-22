@@ -140,7 +140,8 @@ describe('StoreForm create (STR-W2.2)', () => {
         <button type='button' onClick={onFail}>
           {broken ? 'break map' : 'map works'}
         </button>
-      )
+      ),
+      AreaMap: () => null
     };
     renderWithQuery(
       <MapAdapterProvider adapter={adapter}>

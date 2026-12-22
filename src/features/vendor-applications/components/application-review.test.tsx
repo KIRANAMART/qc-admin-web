@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBackend, renderWithQuery } from '@/features/staff-users/test-utils';
@@ -86,7 +86,11 @@ describe('ApplicationReview (VND-W1.2)', () => {
       }
     );
   });
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    // Unmount first: a late render would still need the ResizeObserver above.
+    cleanup();
+    vi.unstubAllGlobals();
+  });
 
   it('opens the first unchecked file beside the details; Approve waits for all files', async () => {
     const { sent } = await open(application());
@@ -161,7 +165,7 @@ describe('ApplicationReview (VND-W1.2)', () => {
     expect(await screen.findByText(/^Approved by Meera Shah/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open vendor VND-00042' })).toHaveAttribute(
       'href',
-      '/dashboard/partners/vendors?q=VND-00042'
+      '/dashboard/partners/vendors/v1'
     );
     expect(sent.at(-1)?.body).toEqual({ submit_count: 1 });
     expect(toastFn.success).toHaveBeenCalledWith('Gupta Fresh Mart is now a vendor');

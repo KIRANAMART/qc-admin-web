@@ -21,12 +21,34 @@ export interface PinMapProps {
   onFail: () => void;
 }
 
+/** A circle around a place: where it delivers. */
+export interface MapArea {
+  id: string;
+  /** Shown next to the point, e.g. "JP Nagar, 2.5 km". */
+  label: string;
+  point: MapPoint;
+  radiusKm: number;
+  /** False is drawn grey: nobody can order there now. */
+  active: boolean;
+}
+
+export interface AreaMapProps {
+  /** Name of the map for screen readers. */
+  label: string;
+  /** At least one. The map shows all of them. */
+  areas: MapArea[];
+  /** The map could not load; the screen then has only its list. */
+  onFail: () => void;
+}
+
 /**
  * One map provider (drawn test map, Google Maps). Screens only know this shape, so another provider
- * is one new component plus one line in map-adapter-provider.tsx.
+ * is two new components plus one line in map-adapter-provider.tsx.
  */
 export interface MapAdapter {
   PinMap: ComponentType<PinMapProps>;
+  /** Read only: delivery areas (KAN-319). */
+  AreaMap: ComponentType<AreaMapProps>;
 }
 
 /** One hit of the address search. */

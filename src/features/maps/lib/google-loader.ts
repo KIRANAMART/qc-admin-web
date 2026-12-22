@@ -41,11 +41,11 @@ async function load(browserKey: string): Promise<GoogleMapsLibraries> {
   if (!window.google?.maps?.importLibrary) await addScript(browserKey);
   const maps = window.google?.maps;
   if (!maps) throw new Error('Google Maps did not load');
-  const [{ Map }, { AdvancedMarkerElement }] = await Promise.all([
+  const [{ Map, Circle }, { AdvancedMarkerElement }] = await Promise.all([
     maps.importLibrary('maps'),
     maps.importLibrary('marker')
   ]);
-  return { Map, AdvancedMarkerElement };
+  return { Map, Circle, AdvancedMarkerElement };
 }
 
 function addScript(browserKey: string): Promise<void> {

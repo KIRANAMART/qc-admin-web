@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { AuthBanner } from '@/features/auth/components/auth-banner';
 import { formatDateTime } from '@/features/staff-users/lib/format';
 import { isResubmitted, rejectText, requestedText } from '../lib/application';
-import { vendorHref } from '../lib/paths';
+import { vendorHref } from '@/features/vendors/lib/paths';
 import type { VendorApplication } from '../types';
 import { ResubmittedBanner } from './resubmitted-banner';
 
@@ -34,7 +34,7 @@ export function ReviewBanner({ application }: { application: VendorApplication }
           <>
             {' '}
             <Link
-              href={vendorHref(application.vendor)}
+              href={vendorHref(application.vendor.id)}
               className='text-primary font-medium hover:underline'
             >
               Open vendor {application.vendor.number}

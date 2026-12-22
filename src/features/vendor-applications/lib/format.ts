@@ -9,7 +9,7 @@ export function addressLine({
   area,
   city,
   pincode
-}: VendorApplication['business']) {
+}: Pick<VendorApplication['business'], 'building_street' | 'area' | 'city' | 'pincode'>) {
   const place = [city.name, pincode].filter(Boolean).join(' ');
   return [building_street, area, place].filter(Boolean).join(', ') || '-';
 }

@@ -53,8 +53,13 @@ export const MOCK_ROLE_PERMISSIONS: Record<AdminRole, readonly string[]> = {
     'inventory.*',
     'stores.*',
     'pricing.*',
+    // KAN-315 system role: edits and suspends the vendors of its own city, private data masked.
     'partners.vendors',
+    'partners.vendors.view',
+    'partners.vendors.edit',
+    'partners.vendors.approve',
     'partners.vendor-locations',
+    'partners.vendor-locations.view',
     'partners.vendor-listings',
     // KAN-314 system role: sees applications (masked), can't open files or decide.
     'partners.onboarding',

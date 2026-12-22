@@ -11,6 +11,7 @@ import {
   recordLabel,
   toChanges
 } from './format';
+import { recordHref } from './paths';
 
 describe('audit log formatting (IAM-W4)', () => {
   it('labels actions with a tone by their last part', () => {
@@ -24,6 +25,15 @@ describe('audit log formatting (IAM-W4)', () => {
       label: 'Refund issued',
       tone: 'neutral'
     });
+  });
+
+  it('names vendor events and links to the vendor (KAN-319)', () => {
+    expect(actionLabel('vendor.suspended')).toEqual({ label: 'Suspended', tone: 'removed' });
+    expect(actionLabel('vendor_location.switched_on').label).toBe('Switched on');
+    expect(recordLabel({ subject_type: 'vendor_location', subject_id: 'l1' })).toBe(
+      'Vendor location · l1'
+    );
+    expect(recordHref('vendor', 'v1')).toBe('/dashboard/partners/vendors/v1');
   });
 
   it('shows System for jobs and Unknown for failed sign-ins', () => {
