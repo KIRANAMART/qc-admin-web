@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { cityKeys } from '@/features/cities/api/keys';
 import { browserApi } from '@/lib/api/browser-client';
 import { unwrap } from '@/lib/api/unwrap';
 import type { StaffScope } from '../types';
@@ -33,7 +34,9 @@ export function useUpdateStaffAccess(userId: string) {
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: staffUserKeys.all }),
         // users_count per role changes
-        queryClient.invalidateQueries({ queryKey: ['roles'] })
+        queryClient.invalidateQueries({ queryKey: ['roles'] }),
+        // the City head column of the cities list
+        queryClient.invalidateQueries({ queryKey: cityKeys.lists })
       ]);
     }
   });

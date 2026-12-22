@@ -23,6 +23,7 @@ import { ResendInviteButton } from './resend-invite-button';
 import { StaffUserStatusBadge } from './staff-user-status-badge';
 import { StaffUserStatusDialog } from './staff-user-status-dialog';
 import { StaffAccessSheet } from './staff-access-sheet';
+import { can } from '@/lib/rbac/can';
 import { canAssignAccess } from '@/features/roles/lib/permissions';
 
 import { AUDIT_PATH, USERS_PATH } from '../lib/paths';
@@ -141,7 +142,14 @@ function Detail({ user, viewer }: { user: StaffUser; viewer: Viewer }) {
         </Section>
       </div>
 
-      {canAccess && <StaffAccessSheet user={user} open={accessOpen} onOpenChange={setAccessOpen} />}
+      {canAccess && (
+        <StaffAccessSheet
+          user={user}
+          canListCities={can(viewer.permissions, 'stores.cities.view')}
+          open={accessOpen}
+          onOpenChange={setAccessOpen}
+        />
+      )}
       {abilities.canDeactivate && !isSelf && (
         <StaffUserStatusDialog user={user} open={dialogOpen} onOpenChange={setDialogOpen} />
       )}

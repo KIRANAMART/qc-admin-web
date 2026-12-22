@@ -10,6 +10,17 @@ vi.mock('@kiranamart/ui-web', async (original) => ({
   toast: { success: toastSuccess, error: vi.fn() }
 }));
 
+const city = (id: string, name: string, code: string) => ({
+  id,
+  name,
+  code,
+  state: 'Karnataka'
+});
+const cityList = {
+  body: { data: [city('c-blr', 'Bengaluru', 'BLR'), city('c-myq', 'Mysuru', 'MYQ')], meta: {} }
+};
+const inBengaluru = staffUser({ scope: { level: 'city', city_ids: ['c-blr'], store_ids: [] } });
+
 describe('Roles and access panel (IAM-W3.3)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
@@ -34,8 +45,9 @@ describe('Roles and access panel (IAM-W3.3)', () => {
 
   it('limits scope by the picked roles, validates and saves roles + scope', async () => {
     const sent = fakeBackend({
-      'GET /access/users/u1': { body: { data: staffUser() } },
+      'GET /access/users/u1': { body: { data: inBengaluru } },
       'GET /access/roles': { body: { data: roles } },
+      'GET /stores/cities': cityList,
       'PUT /access/users/u1/access': ({ body }) => ({
         body: {
           data: staffUser({
@@ -48,7 +60,7 @@ describe('Roles and access panel (IAM-W3.3)', () => {
     renderWithQuery(<StaffUserDetail id='u1' viewer={superAdmin} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Roles and access' }));
     expect(await screen.findByText('Roles and access: Priya Sharma')).toBeInTheDocument();
-    expect(screen.getByLabelText('City codes')).toHaveValue('blr');
+    expect(await screen.findByRole('checkbox', { name: 'Bengaluru' })).toBeChecked();
 
     // Swap City head for Store manager: City scope is now too wide.
     await userEvent.click(await screen.findByRole('checkbox', { name: 'City head' }));
@@ -62,13 +74,71 @@ describe('Roles and access panel (IAM-W3.3)', () => {
     await userEvent.click(screen.getByRole('radio', { name: /Specific stores/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Save access' }));
     expect(await screen.findByText('Pick at least one store.')).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText('Store codes'), 'blr-hsr-01');
+    await userEvent.type(screen.getByLabelText('Store IDs'), 's-hsr');
     await userEvent.click(screen.getByRole('button', { name: 'Save access' }));
 
     await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith('Access saved for Priya Sharma'));
     expect(sent.find((r) => r.method === 'PUT')?.body).toEqual({
       role_ids: ['r-store'],
-      scope: { level: 'stores', city_ids: ['blr'], store_ids: ['blr-hsr-01'] }
+      scope: { level: 'stores', city_ids: ['c-blr'], store_ids: ['s-hsr'] }
     });
+  });
+
+  it('picks cities from the real list, keeps an unknown saved one and sends ids', async () => {
+    const user = staffUser({ scope: { level: 'city', city_ids: ['old-id'], store_ids: [] } });
+    const sent = fakeBackend({
+      'GET /access/users/u1': { body: { data: user } },
+      'GET /access/roles': { body: { data: roles } },
+      'GET /stores/cities': cityList,
+      'PUT /access/users/u1/access': { body: { data: user } }
+    });
+    renderWithQuery(<StaffUserDetail id='u1' viewer={superAdmin} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Roles and access' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Mysuru' }));
+    expect(screen.getByRole('checkbox', { name: 'old-id' })).toBeChecked();
+    await userEvent.click(screen.getByRole('button', { name: 'Save access' }));
+
+    await waitFor(() => expect(sent.some((r) => r.method === 'PUT')).toBe(true));
+    expect(sent.find((r) => r.method === 'PUT')?.body).toEqual({
+      role_ids: ['r-city'],
+      scope: { level: 'city', city_ids: ['old-id', 'c-myq'], store_ids: [] }
+    });
+  });
+
+  it('shows the 400 field error of the backend next to the cities', async () => {
+    fakeBackend({
+      'GET /access/users/u1': { body: { data: inBengaluru } },
+      'GET /access/roles': { body: { data: roles } },
+      'GET /stores/cities': cityList,
+      'PUT /access/users/u1/access': {
+        status: 400,
+        body: {
+          status: 400,
+          code: 'VALIDATION_FAILED',
+          errors: [{ field: 'scope.city_ids', message: 'Pick at least one city.' }]
+        }
+      }
+    });
+    renderWithQuery(<StaffUserDetail id='u1' viewer={superAdmin} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Roles and access' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Mysuru' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save access' }));
+    expect(await screen.findByText('Pick at least one city.')).toBeInTheDocument();
+  });
+
+  it('does not ask for cities without the permission to see them', async () => {
+    const sent = fakeBackend({
+      'GET /access/users/u1': { body: { data: inBengaluru } },
+      'GET /access/roles': { body: { data: roles } }
+    });
+    renderWithQuery(
+      <StaffUserDetail
+        id='u1'
+        viewer={{ ...superAdmin, permissions: ['access.users.view', 'access.scope.edit'] }}
+      />
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Roles and access' }));
+    expect(await screen.findByText(/You need access to Cities/)).toBeInTheDocument();
+    expect(sent.some((r) => r.path === '/stores/cities')).toBe(false);
   });
 });

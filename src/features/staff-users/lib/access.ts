@@ -6,8 +6,9 @@ type Level = StaffScope['level'];
 export interface AccessDraft {
   roleIds: string[];
   level: Level;
-  /** Comma or space separated codes until the Stores module brings city / store pickers. */
-  cities: string;
+  /** Ids of the picked cities (KAN-267). */
+  cityIds: string[];
+  /** Comma or space separated store ids until the store picker comes with KAN-268. */
   stores: string;
 }
 
@@ -32,7 +33,7 @@ export function draftFrom(roleIds: string[], scope: StaffScope): AccessDraft {
   return {
     roleIds,
     level: scope.level,
-    cities: scope.city_ids.join(', '),
+    cityIds: [...scope.city_ids],
     stores: scope.store_ids.join(', ')
   };
 }
@@ -54,10 +55,10 @@ export function validateAccess(draft: AccessDraft, roles: readonly StaffRole[]):
   if (draft.roleIds.length === 0) errors.roles = 'Pick at least one role.';
   const blocked = levelBlockedReason(draft.level, maxLevel(roles, draft.roleIds));
   if (blocked) errors.roles = blocked;
-  const cities = parseIds(draft.cities);
-  if (draft.level !== 'platform' && cities.length === 0) errors.cities = 'Pick at least one city.';
+  if (draft.level !== 'platform' && draft.cityIds.length === 0)
+    errors.cities = 'Pick at least one city.';
   if (draft.level === 'stores') {
-    if (cities.length > 1) errors.cities = 'Stores must belong to one city.';
+    if (draft.cityIds.length > 1) errors.cities = 'Stores must belong to one city.';
     if (parseIds(draft.stores).length === 0) errors.stores = 'Pick at least one store.';
   }
   return errors;
@@ -66,7 +67,7 @@ export function validateAccess(draft: AccessDraft, roles: readonly StaffRole[]):
 export function toScope(draft: AccessDraft): StaffScope {
   return {
     level: draft.level,
-    city_ids: draft.level === 'platform' ? [] : parseIds(draft.cities),
+    city_ids: draft.level === 'platform' ? [] : draft.cityIds,
     store_ids: draft.level === 'stores' ? parseIds(draft.stores) : []
   };
 }
@@ -79,7 +80,7 @@ export function accessSummary(draft: AccessDraft, roles: readonly StaffRole[]): 
     draft.level === 'platform'
       ? 'in every city'
       : draft.level === 'city'
-        ? `in ${parseIds(draft.cities).length || 'the picked'} ${parseIds(draft.cities).length === 1 ? 'city' : 'cities'}`
+        ? `in ${draft.cityIds.length || 'the picked'} ${draft.cityIds.length === 1 ? 'city' : 'cities'}`
         : `in ${parseIds(draft.stores).length || 'the picked'} ${parseIds(draft.stores).length === 1 ? 'store' : 'stores'}`;
   return `Can do what ${names.join(' + ')} ${names.length === 1 ? 'allows' : 'allow'}, ${where}. Changes apply within 1 minute, without signing them out, and are written to the audit log.`;
 }

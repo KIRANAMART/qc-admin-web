@@ -10,22 +10,22 @@ describe('assign roles and scope (IAM-W3.3)', () => {
   });
 
   it('validates like the backend', () => {
-    const base = { roleIds: ['r-city'], level: 'city' as const, cities: '', stores: '' };
+    const base = { roleIds: ['r-city'], level: 'city' as const, cityIds: [], stores: '' };
     expect(validateAccess({ ...base, roleIds: [] }, roles).roles).toBe('Pick at least one role.');
     expect(validateAccess(base, roles).cities).toBe('Pick at least one city.');
-    expect(validateAccess({ ...base, level: 'stores', cities: 'blr, hyd' }, roles)).toEqual({
+    expect(validateAccess({ ...base, level: 'stores', cityIds: ['blr', 'hyd'] }, roles)).toEqual({
       cities: 'Stores must belong to one city.',
       stores: 'Pick at least one store.'
     });
     expect(validateAccess({ ...base, level: 'platform' }, roles).roles).toMatch(/at most City/);
-    expect(validateAccess({ ...base, cities: 'blr' }, roles)).toEqual({});
+    expect(validateAccess({ ...base, cityIds: ['blr'] }, roles)).toEqual({});
   });
 
   it('builds the scope body and a plain summary', () => {
     const draft = {
       roleIds: ['r-store'],
       level: 'stores' as const,
-      cities: 'blr',
+      cityIds: ['blr'],
       stores: 'a, b a'
     };
     expect(toScope(draft)).toEqual({ level: 'stores', city_ids: ['blr'], store_ids: ['a', 'b'] });

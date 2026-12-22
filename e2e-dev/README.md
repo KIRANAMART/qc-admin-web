@@ -1,4 +1,4 @@
-# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173)
+# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267)
 
 `pnpm test:e2e:dev` runs `e2e-dev/*.spec.ts` with Playwright against the **real dev stack**:
 browser -> https://admin.<domain> (AUTH_MODE=laravel) -> Kong -> qc-backend `/admin/v1/auth`.
@@ -29,6 +29,15 @@ shows the permission change and `?action=auth.login_failed` the failed sign-in. 
 entry of the last 7 days through the API and fails if the typed passwords, this browser's session
 cookies (access + refresh token) or anything shaped like a token, password hash or JWT is in it.
 Uses only `E2E_STAFF_*` (super admin), no mail log. Only this file: `pnpm test:e2e:dev audit-log`.
+
+`cities.spec.ts` (KAN-267): the super admin adds a city in the real form, is stopped when adding it
+again, edits it, is stopped when a second tab saved first, and reads the change history. Then they pick
+the city for the test city head in Roles and access; the city head sees only that city, can edit it, and
+can't add one (403) or open another one ("City not found"). Uses `E2E_STAFF_*` and
+`E2E_ROLES_PASSWORD` (the KAN-172 city head), no mail log. Every run leaves one `Test City <code>`
+(Coming soon, at sea west of Lakshadweep; cities are never deleted). Only this file:
+`pnpm test:e2e:dev cities`. Wait a minute between runs: the backend allows 120 calls per minute per
+staff user, and over that the admin web ends in a redirect loop.
 
 ## Accounts (once, in the dev api pod)
 Two staff users. Passwords: 10+ chars, upper, lower, number. The first one needs a role that can

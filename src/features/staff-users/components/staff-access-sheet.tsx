@@ -34,6 +34,7 @@ import {
 } from '../lib/access';
 import type { StaffUser } from '../types';
 import { LoadError } from './load-error';
+import { ScopeCityPicker } from './scope-city-picker';
 
 /**
  * IAM-W3.3 "Roles and access" side panel on the staff user detail (M11.4, needs
@@ -41,23 +42,36 @@ import { LoadError } from './load-error';
  */
 export function StaffAccessSheet({
   user,
+  canListCities,
   open,
   onOpenChange
 }: {
   user: StaffUser;
+  /** Holds stores.cities.view, so the cities to pick from can be loaded. */
+  canListCities: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side='right' className='w-full gap-0 sm:max-w-lg'>
-        {open && <AccessForm user={user} close={() => onOpenChange(false)} />}
+        {open && (
+          <AccessForm user={user} canListCities={canListCities} close={() => onOpenChange(false)} />
+        )}
       </SheetContent>
     </Sheet>
   );
 }
 
-function AccessForm({ user, close }: { user: StaffUser; close: () => void }) {
+function AccessForm({
+  user,
+  canListCities,
+  close
+}: {
+  user: StaffUser;
+  canListCities: boolean;
+  close: () => void;
+}) {
   const roles = useRoleOptions();
   const save = useUpdateStaffAccess(user.id);
   const initial = draftFrom(
@@ -67,7 +81,7 @@ function AccessForm({ user, close }: { user: StaffUser; close: () => void }) {
   const [draft, setDraft] = useState<AccessDraft>(initial);
   const [errors, setErrors] = useState<AccessErrors>({});
   const [problem, setProblem] = useState<{ message: string; requestId?: string } | null>(null);
-  const ids = { cities: useId(), stores: useId(), scope: useId() };
+  const ids = { stores: useId(), scope: useId() };
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
 
   const allRoles = roles.data ?? [];
@@ -96,7 +110,8 @@ function AccessForm({ user, close }: { user: StaffUser; close: () => void }) {
     try {
       await save.mutateAsync({ roleIds: draft.roleIds, scope: toScope(draft) });
     } catch (error) {
-      if (error instanceof ApiError && error.status === 422) {
+      // The backend answers 400 VALIDATION_FAILED with the fields.
+      if (error instanceof ApiError && Object.keys(error.fieldErrors).length > 0) {
         const fieldErrors = error.fieldErrors;
         const pick = (prefix: string) =>
           Object.entries(fieldErrors).find(([key]) => key.startsWith(prefix))?.[1]?.[0];
@@ -207,45 +222,33 @@ function AccessForm({ user, close }: { user: StaffUser; close: () => void }) {
             })}
           </RadioGroup>
           {draft.level !== 'platform' && (
-            <div className='flex flex-col gap-1'>
-              <Label htmlFor={ids.cities}>
-                {draft.level === 'stores' ? 'City code' : 'City codes'}
-              </Label>
-              <Input
-                id={ids.cities}
-                value={draft.cities}
-                placeholder={draft.level === 'stores' ? 'e.g. blr' : 'e.g. blr, hyd'}
-                aria-invalid={errors.cities ? true : undefined}
-                onChange={(e) => update({ cities: e.target.value })}
-              />
-              {errors.cities && (
-                <p role='alert' className='text-destructive text-xs font-semibold'>
-                  {errors.cities}
-                </p>
-              )}
-            </div>
+            <ScopeCityPicker
+              label={draft.level === 'stores' ? 'City of the stores *' : 'Cities *'}
+              selected={draft.cityIds}
+              onChange={(cityIds) => update({ cityIds })}
+              canList={canListCities}
+              error={errors.cities}
+            />
           )}
           {draft.level === 'stores' && (
             <div className='flex flex-col gap-1'>
-              <Label htmlFor={ids.stores}>Store codes</Label>
+              <Label htmlFor={ids.stores}>Store IDs</Label>
               <Input
                 id={ids.stores}
                 value={draft.stores}
-                placeholder='e.g. blr-hsr-01, blr-btm-02'
+                aria-describedby={`${ids.stores}-hint`}
                 aria-invalid={errors.stores ? true : undefined}
                 onChange={(e) => update({ stores: e.target.value })}
               />
+              <p id={`${ids.stores}-hint`} className='text-muted-foreground text-xs'>
+                Separate with commas. The ID is the last part of the store page&apos;s address.
+              </p>
               {errors.stores && (
                 <p role='alert' className='text-destructive text-xs font-semibold'>
                   {errors.stores}
                 </p>
               )}
             </div>
-          )}
-          {draft.level !== 'platform' && (
-            <p className='text-muted-foreground text-xs'>
-              Type codes separated by commas. City and store pickers come with the Stores module.
-            </p>
           )}
         </div>
 
