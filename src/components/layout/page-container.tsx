@@ -61,7 +61,12 @@ export default function PageContainer({
             description={pageDescription ?? ''}
             infoContent={infoContent}
           />
-          {pageHeaderAction && <div className='flex flex-wrap gap-2'>{pageHeaderAction}</div>}
+          {pageHeaderAction && (
+            // An action marked data-mobile-full gets its own full-width row on phones.
+            <div className='flex flex-wrap gap-2 max-md:has-data-mobile-full:w-full'>
+              {pageHeaderAction}
+            </div>
+          )}
         </div>
       )}
       {content}

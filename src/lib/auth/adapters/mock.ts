@@ -27,9 +27,9 @@ const roleTitle = (role: AdminRole) =>
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 
-const MOCK_SCOPES: Partial<Record<AdminRole, string>> = {
-  city_head: '1 city',
-  store_manager: '1 store'
+const MOCK_SCOPES: Partial<Record<AdminRole, Pick<SessionUser, 'scopeLabel' | 'scopeLevel'>>> = {
+  city_head: { scopeLabel: '1 city', scopeLevel: 'city' },
+  store_manager: { scopeLabel: '1 store', scopeLevel: 'stores' }
 };
 
 function mockUser(role: AdminRole): SessionUser {
@@ -42,7 +42,7 @@ function mockUser(role: AdminRole): SessionUser {
         : `${role}@${ROLE_EMAIL_DOMAIN}`,
     role,
     permissions: [...MOCK_ROLE_PERMISSIONS[role]],
-    scopeLabel: MOCK_SCOPES[role] ?? 'All cities'
+    ...(MOCK_SCOPES[role] ?? { scopeLabel: 'All cities', scopeLevel: 'platform' })
   };
 }
 

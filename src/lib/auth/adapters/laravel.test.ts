@@ -70,6 +70,7 @@ describe('laravel auth adapter (KAN-164 -> qc-backend IAM-B1)', () => {
       role: 'city_head',
       roleLabel: 'City head, Support',
       scopeLabel: '1 city',
+      scopeLevel: 'city',
       permissions: profile.permissions
     });
   });

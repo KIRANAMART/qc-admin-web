@@ -50,7 +50,8 @@ export function toSessionUser(profile: StaffProfile): SessionUser {
     role: primaryRole(profile.roles),
     roleLabel: profile.roles.length > 0 ? profile.roles.map(roleTitle).join(', ') : 'No role yet',
     permissions: profile.permissions,
-    scopeLabel: scopeLabel(profile.scope)
+    scopeLabel: scopeLabel(profile.scope),
+    scopeLevel: profile.scope.level
   };
 }
 

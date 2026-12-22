@@ -36,6 +36,8 @@ export interface SessionUser {
   roleLabel?: string;
   /** Where the user may work, for the header menu: "All cities", "1 city", "3 stores". */
   scopeLabel?: string;
+  /** Widest place the user may work: every city, picked cities, or picked stores. */
+  scopeLevel?: 'platform' | 'city' | 'stores';
 }
 
 export interface AuthTokens {

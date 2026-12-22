@@ -1,3 +1,4 @@
+import { editCityHref } from '@/features/cities/lib/paths';
 import { ROLES_PATH } from '@/features/roles/lib/paths';
 import { AUDIT_PATH, USERS_PATH } from '@/features/staff-users/lib/paths';
 
@@ -11,6 +12,8 @@ export function recordHref(subjectType: string, subjectId: string): string | nul
       return `${USERS_PATH}/${id}`;
     case 'role':
       return `${ROLES_PATH}/${id}`;
+    case 'city':
+      return editCityHref(subjectId);
     default:
       return null;
   }

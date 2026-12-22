@@ -66,7 +66,10 @@ export const ACTION_FILTERS: { value: string; label: string }[] = [
   { value: 'role.*', label: 'All role changes' },
   { value: 'role.created', label: 'Role created' },
   { value: 'role.updated', label: 'Role updated' },
-  { value: 'role.deleted', label: 'Role deleted' }
+  { value: 'role.deleted', label: 'Role deleted' },
+  { value: 'city.*', label: 'All city changes' },
+  { value: 'city.created', label: 'City created' },
+  { value: 'city.updated', label: 'City updated' }
 ];
 
 const SUBJECTS: Record<string, string> = {
@@ -74,7 +77,8 @@ const SUBJECTS: Record<string, string> = {
   role: 'Role',
   staff_session: 'Session',
   audit_log: 'Audit log',
-  audit_archive: 'Audit archive'
+  audit_archive: 'Audit archive',
+  city: 'City'
 };
 
 export const subjectLabel = (type: string) => SUBJECTS[type] ?? humanize(type);
