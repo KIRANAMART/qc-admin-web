@@ -2,21 +2,13 @@ import { format, isValid, parseISO } from 'date-fns';
 import { z } from 'zod';
 import type { components } from '@kiranamart/api-admin';
 import { todayInIst } from '@/features/audit-log/lib/url-state';
+import { latitude, longitude } from '@/features/maps/lib/coordinates';
 import { isIndianState } from '../lib/states';
 import { CITY_STATUSES } from '../lib/format';
 import type { City } from '../types';
 
 /** Calendar day without time zone: 2027-01-15. */
 export const toDay = (date: Date) => format(date, 'yyyy-MM-dd');
-
-const coordinate = (min: number, max: number) =>
-  z
-    .string()
-    .trim()
-    .refine((text) => {
-      const value = Number(text);
-      return /^\d+(\.\d+)?$/.test(text) && value >= min && value <= max;
-    }, 'Enter a point inside India');
 
 /**
  * STR-W1.2 create / edit city, one schema for both (same rules as the backend's CityRequest).
@@ -44,8 +36,8 @@ export const citySchema = (savedLaunch: string | null = null) =>
         const day = toDay(date);
         return day === savedLaunch || day >= todayInIst();
       }, 'Pick today or a later date'),
-    latitude: coordinate(6, 38),
-    longitude: coordinate(68, 98)
+    latitude,
+    longitude
   });
 
 export interface CityInput {

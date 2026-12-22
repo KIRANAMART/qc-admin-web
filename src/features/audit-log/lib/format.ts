@@ -16,6 +16,13 @@ const VERBS: Record<string, { label: string; tone: ActionTone }> = {
   login_failed: { label: 'Sign-in failed', tone: 'warning' },
   logout: { label: 'Signed out', tone: 'neutral' },
   password_reset: { label: 'Password reset', tone: 'updated' },
+  opened: { label: 'Opened', tone: 'created' },
+  closed: { label: 'Closed', tone: 'removed' },
+  service_area_saved: { label: 'Service area saved', tone: 'updated' },
+  hours_saved: { label: 'Hours saved', tone: 'updated' },
+  closure_added: { label: 'Closure added', tone: 'created' },
+  closure_updated: { label: 'Closure updated', tone: 'updated' },
+  closure_removed: { label: 'Closure removed', tone: 'removed' },
   exported: { label: 'Exported', tone: 'neutral' },
   archived: { label: 'Archived', tone: 'neutral' }
 };
@@ -69,7 +76,12 @@ export const ACTION_FILTERS: { value: string; label: string }[] = [
   { value: 'role.deleted', label: 'Role deleted' },
   { value: 'city.*', label: 'All city changes' },
   { value: 'city.created', label: 'City created' },
-  { value: 'city.updated', label: 'City updated' }
+  { value: 'city.updated', label: 'City updated' },
+  { value: 'store.*', label: 'All store changes' },
+  { value: 'store.created', label: 'Store created' },
+  { value: 'store.updated', label: 'Store updated' },
+  { value: 'store.opened', label: 'Store opened' },
+  { value: 'store.closed', label: 'Store closed' }
 ];
 
 const SUBJECTS: Record<string, string> = {
@@ -78,7 +90,8 @@ const SUBJECTS: Record<string, string> = {
   staff_session: 'Session',
   audit_log: 'Audit log',
   audit_archive: 'Audit archive',
-  city: 'City'
+  city: 'City',
+  store: 'Store'
 };
 
 export const subjectLabel = (type: string) => SUBJECTS[type] ?? humanize(type);

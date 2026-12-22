@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import {
-  Button,
   Skeleton,
   Table,
   TableBody,
@@ -11,7 +10,7 @@ import {
   TableHeader,
   TableRow
 } from '@kiranamart/ui-web';
-import { Icons } from '@/components/icons';
+import { SortHead, type SortState } from '@/components/sort-head';
 import { formatWhen, formatWhenFull } from '@/features/audit-log/lib/format';
 import { cityHeadLabel } from '../lib/format';
 import { cityStoresHref, editCityHref } from '../lib/paths';
@@ -21,11 +20,6 @@ import { CityRowMenu } from './city-row-menu';
 import { CityStatusBadge } from './city-status-badge';
 
 const SKELETON_ROWS = 5;
-
-export interface SortState {
-  by: CitySort;
-  direction: 'asc' | 'desc';
-}
 
 /** STR-W1.1 rows from 768 px up: city + state, code, status, stores, city head, updated, menu. */
 export function CitiesTable({
@@ -37,7 +31,7 @@ export function CitiesTable({
 }: {
   cities: City[];
   loading: boolean;
-  sort: SortState;
+  sort: SortState<CitySort>;
   onSort: (by: CitySort) => void;
   abilities: CityAbilities;
 }) {
@@ -115,34 +109,5 @@ function CityRow({ city, abilities }: { city: City; abilities: CityAbilities }) 
         <CityRowMenu city={city} abilities={abilities} />
       </TableCell>
     </TableRow>
-  );
-}
-
-function SortHead({
-  by,
-  label,
-  sort,
-  onSort
-}: {
-  by: CitySort;
-  label: string;
-  sort: SortState;
-  onSort: (by: CitySort) => void;
-}) {
-  const active = sort.by === by;
-  const Icon = !active
-    ? Icons.chevronsUpDown
-    : sort.direction === 'asc'
-      ? Icons.chevronUp
-      : Icons.chevronDown;
-  return (
-    <TableHead
-      aria-sort={active ? (sort.direction === 'asc' ? 'ascending' : 'descending') : undefined}
-    >
-      <Button variant='ghost' size='sm' className='-mx-2' onClick={() => onSort(by)}>
-        {label}
-        <Icon className='size-4' aria-hidden='true' />
-      </Button>
-    </TableHead>
   );
 }

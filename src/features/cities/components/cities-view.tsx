@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useQueryStates } from 'nuqs';
-import { useCallback, useEffect, type ReactNode } from 'react';
+import { useCallback, useEffect } from 'react';
 import { Button, buttonVariants, DataTablePagination } from '@kiranamart/ui-web';
+import { EmptyPanel } from '@/components/empty-panel';
 import PageContainer from '@/components/layout/page-container';
 import { LoadError } from '@/features/staff-users/components/load-error';
 import { cn } from '@/lib/utils';
@@ -59,11 +60,11 @@ export function CitiesView({ abilities }: { abilities: CityAbilities }) {
     }
     if (loaded && total === 0) {
       return (
-        <Empty title='No cities match' text='Try another name or clear the filters.'>
+        <EmptyPanel title='No cities match' text='Try another name or clear the filters.'>
           <Button variant='outline' onClick={clearFilters}>
             Clear filters
           </Button>
-        </Empty>
+        </EmptyPanel>
       );
     }
     const showPager = total > url.size || url.size !== DEFAULT_PAGE_SIZE;
@@ -115,14 +116,14 @@ export function CitiesView({ abilities }: { abilities: CityAbilities }) {
     >
       {noCitiesAtAll ? (
         abilities.canCreate ? (
-          <Empty
+          <EmptyPanel
             title='No cities yet'
             text='Add your first city. It starts as Coming soon and goes live once it has a store ready to take orders.'
           >
             <AddCityLink label='Add your first city' />
-          </Empty>
+          </EmptyPanel>
         ) : (
-          <Empty
+          <EmptyPanel
             title='No cities to show'
             text='You see the cities in your access. Ask an admin if one is missing.'
           />
@@ -152,15 +153,5 @@ function AddCityLink({ label }: { label: string }) {
     >
       {label}
     </Link>
-  );
-}
-
-function Empty({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
-  return (
-    <div className='flex flex-col items-center gap-3 rounded-lg border border-dashed p-10 text-center'>
-      <h2 className='text-lg font-semibold'>{title}</h2>
-      <p className='text-muted-foreground max-w-md text-sm'>{text}</p>
-      {children}
-    </div>
   );
 }

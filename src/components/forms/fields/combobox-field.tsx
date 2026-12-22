@@ -24,12 +24,14 @@ export function ComboboxField({
   options,
   placeholder = 'Select an option',
   searchPlaceholder = 'Search...',
-  emptyMessage = 'No results found.'
+  emptyMessage = 'No results found.',
+  disabled
 }: BaseFieldProps & {
   options: { value: string; label: string; disabled?: boolean }[];
   placeholder?: string;
   searchPlaceholder?: string;
   emptyMessage?: string;
+  disabled?: boolean;
 }) {
   const field = useFieldContext<string>();
   const isInvalid = useFieldInvalid();
@@ -56,6 +58,7 @@ export function ComboboxField({
               id={field.name}
               variant='outline'
               role='combobox'
+              disabled={disabled}
               aria-controls={listboxId}
               aria-expanded={open}
               aria-invalid={isInvalid}

@@ -36,6 +36,8 @@ export default defineConfig({
       APP_ENV: 'test',
       // Fixed here so a local .env.local with FEATURE_R2=true can't change what the RBAC tests expect.
       FEATURE_R2: 'false',
+      // The drawn map, so the store form is tested with a pin and without a Google key (KAN-264).
+      MAP_PROVIDER: 'fake',
       // Every spec signs in from the same IP; the per-account limit (5/min) is still tested in rbac.spec.ts.
       LOGIN_RATE_LIMIT_PER_IP: '200',
       AUTH_SESSION_SECRET: 'e2e-test-secret-e2e-test-secret-000000',

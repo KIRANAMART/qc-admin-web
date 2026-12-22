@@ -87,7 +87,12 @@ export const MOCK_ROLE_PERMISSIONS: Record<AdminRole, readonly string[]> = {
     'orders.missing-items',
     'orders.returns',
     'inventory.*',
+    // KAN-260/261 system role: sees its own stores, sets timings, opens and closes them.
+    'stores.list',
+    'stores.list.view',
     'stores.timings',
+    'stores.timings.view',
+    'stores.timings.edit',
     'stores.staff',
     'reports.orders',
     'reports.inventory',

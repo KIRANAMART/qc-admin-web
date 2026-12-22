@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Button,
   Input,
@@ -11,6 +11,7 @@ import {
   SheetTitle
 } from '@kiranamart/ui-web';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { useSearchText } from '@/hooks/use-search-text';
 import { CITY_STATUSES, STATUS_LABELS } from '../lib/format';
 import type { CityStatus } from '../types';
 
@@ -25,20 +26,7 @@ interface Props {
 /** Search (300 ms after typing stops) and status. On phones the status is in a bottom sheet. */
 export function CityFilters({ search, status, onSearch, onStatus, onClear }: Props) {
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [text, setText] = useState(search);
-
-  // Keep the box in step with the URL (Clear filters, back button): adjust during render.
-  const [committed, setCommitted] = useState(search);
-  if (committed !== search) {
-    setCommitted(search);
-    setText(search);
-  }
-
-  useEffect(() => {
-    if (text === search) return;
-    const timer = setTimeout(() => onSearch(text), 300);
-    return () => clearTimeout(timer);
-  }, [text, search, onSearch]);
+  const [text, setText] = useSearchText(search, onSearch);
 
   const clear = () => {
     setText('');
