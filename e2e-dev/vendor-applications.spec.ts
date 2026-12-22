@@ -5,61 +5,12 @@
 // Data: every run leaves one approved vendor "Test Vendor <letters>" with its owner login (vendors are never
 // deleted) in "Test City Vendors" (Coming soon, at sea, made once). It has no location, so it sells nothing.
 import { expect, test, type Page } from '@playwright/test';
-import { smallPdf } from '../e2e/helpers/small-pdf';
+import { call, signIn } from './admin';
 import { devEnv, waitForMail, waitForSms } from './dev-env';
-import { newShop, VendorApplicant, type KycFile } from './vendor-applicant';
+import { CITY, pdf, sendApplication } from './test-vendor';
+import { newShop, VendorApplicant } from './vendor-applicant';
 
 const LIST = '/dashboard/partners/vendors/onboarding';
-const CITY = {
-  name: 'Test City Vendors',
-  code: 'ZZV',
-  state: 'Lakshadweep',
-  latitude: 10.2,
-  longitude: 71.6,
-  expected_launch_on: null
-};
-const PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-  'base64'
-);
-const pdf = (text: string): KycFile => ({
-  name: `${text.toLowerCase().replaceAll(' ', '-')}.pdf`,
-  type: 'application/pdf',
-  body: smallPdf([text, 'Page two'])
-});
-
-async function signIn(page: Page, identifier: string, password: string) {
-  await page.goto('/login');
-  await page.getByLabel('Email or mobile number').fill(identifier);
-  await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/dashboard\/overview$/);
-}
-
-/** Same-origin call through the admin BFF; answers status and body, also for a refused call. */
-const call = (page: Page, method: string, path: string, body?: unknown) =>
-  page.evaluate(
-    async ({ method, path, body }) => {
-      const res = await fetch(`/api/backend/admin/v1${path}`, {
-        method,
-        headers: body === undefined ? undefined : { 'content-type': 'application/json' },
-        body: body === undefined ? undefined : JSON.stringify(body)
-      });
-      return { status: res.status, body: await res.json() };
-    },
-    { method, path, body }
-  );
-
-async function ensureCity(page: Page): Promise<string> {
-  const found = await call(page, 'GET', `/stores/cities?per_page=100&search=${CITY.code}`);
-  const city = (found.body.data as { id: string; code: string }[]).find(
-    (one) => one.code === CITY.code
-  );
-  if (city) return city.id;
-  const made = await call(page, 'POST', '/stores/cities', CITY);
-  expect(made.status, JSON.stringify(made.body)).toBe(201);
-  return made.body.data.id;
-}
 
 /** How much of the drawn page is dark: 0 = an empty white page. */
 const darkPixels = (page: Page) =>
@@ -94,15 +45,7 @@ test.describe.serial('vendor applications on dev (KAN-322)', () => {
     const admin = devEnv.staff();
     await signIn(page, admin.identifier, admin.password);
     applicant = new VendorApplicant(await playwright.request.newContext(), shop);
-    await applicant.open();
-    await applicant.fillForm(await ensureCity(page));
-    await applicant.upload('gst_certificate', pdf('GST CERTIFICATE'));
-    await applicant.upload('pan_card', pdf('INCOME TAX DEPARTMENT'));
-    await applicant.upload('fssai_licence', pdf('FSSAI LICENCE'));
-    await applicant.upload('bank_proof', pdf('OLD STATEMENT'));
-    await applicant.upload('address_proof', { name: 'bill.png', type: 'image/png', body: PNG });
-    const sent = await applicant.submit();
-    expect(sent.status).toBe('submitted');
+    const sent = await sendApplication(page, applicant);
     id = sent.id;
     number = sent.number!;
   });

@@ -1,4 +1,4 @@
-# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268), vendor applications (KAN-322)
+# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268), vendor applications (KAN-322), vendors (KAN-323)
 
 `pnpm test:e2e:dev` runs `e2e-dev/*.spec.ts` with Playwright against the **real dev stack**:
 browser -> https://admin.<domain> (AUTH_MODE=laravel) -> Kong -> qc-backend `/admin/v1/auth`.
@@ -57,6 +57,16 @@ worker (`SMS_DRIVER=log`, `MAIL_MAILER=log`). The files must be in the bucket (`
 `docs/kyc-files.md`). Every run leaves one vendor `Test Vendor <letters>` without a location in `Test City Vendors`
 (Coming soon, made once). Only this file: `pnpm test:e2e:dev vendor-applications`. At most 15 runs an hour (SMS codes
 per IP).
+
+`vendors.spec.ts` (KAN-323): a made-up shop is approved, its owner sets a password, signs in, adds a location that takes
+orders and a packer. The super admin sees all of it in the vendor list and on the four tabs. Then they suspend the
+vendor: the open sessions of owner and packer end (401), signing in answers 403 `VENDOR_SUSPENDED`, and the owner gets
+the SMS and email with the reason, without the internal note. Reactivating from the list lets both sign in with their
+old passwords, and the location is open as before. Last it reads the audit log. Same needs and local setup as
+`vendor-applications` (kubectl logs, private bucket). The vendor signs in through the public vendor API, so the
+vendor portal is not needed. Every run leaves one active vendor `Test Vendor <letters>` with two logins and one
+location, switched off, in `Test City Vendors`. Only this file: `pnpm test:e2e:dev vendors`. At most 10 runs an hour
+(set-password calls per IP), and wait a minute between runs.
 
 ## Accounts (once, in the dev api pod)
 Two staff users. Passwords: 10+ chars, upper, lower, number. The first one needs a role that can
