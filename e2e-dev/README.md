@@ -1,4 +1,4 @@
-# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268)
+# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268), vendor applications (KAN-322)
 
 `pnpm test:e2e:dev` runs `e2e-dev/*.spec.ts` with Playwright against the **real dev stack**:
 browser -> https://admin.<domain> (AUTH_MODE=laravel) -> Kong -> qc-backend `/admin/v1/auth`.
@@ -47,6 +47,17 @@ sea in `Test City Stores` (Coming soon); the city and the staff user `Store Scop
 and timings are set through the API, their screens come with KAN-265. Only this file: `pnpm test:e2e:dev stores`.
 Local run with the drawn map: start the app with `MAP_PROVIDER=fake` and set `E2E_MAP_PROVIDER=fake`.
 
+`vendor-applications.spec.ts` (KAN-322): a made-up shop registers through the public vendor API (SMS code, form,
+five files straight to the private bucket). The super admin finds it in the list, opens the files (drawn from the
+bucket, no storage address in the browser), marks four OK and asks for a new bank proof. The vendor gets the email and
+sends a new file; the admin approves. The test checks that a second approve is refused (409), that there is one vendor,
+that the approval email and SMS have the same set-password link, and that the owner can set a password and sign in.
+Last it reads the audit log. Uses `E2E_STAFF_*` and, with kubectl, the SMS log of the API pod and the mail log of the
+worker (`SMS_DRIVER=log`, `MAIL_MAILER=log`). The files must be in the bucket (`VENDOR_DOCUMENTS_DISK=media`, qc-gitops
+`docs/kyc-files.md`). Every run leaves one vendor `Test Vendor <letters>` without a location in `Test City Vendors`
+(Coming soon, made once). Only this file: `pnpm test:e2e:dev vendor-applications`. At most 15 runs an hour (SMS codes
+per IP).
+
 ## Accounts (once, in the dev api pod)
 Two staff users. Passwords: 10+ chars, upper, lower, number. The first one needs a role that can
 open /dashboard/overview: `--role=super_admin` once IAM-B3 (KAN-160) is merged (before that, drop the flag).
@@ -76,6 +87,8 @@ pnpm test:e2e:dev            # report: playwright-report-dev/index.html
 |---|---|---|
 | `E2E_BASE_URL` | `https://admin.130-210-93-66.sslip.io` | admin web to test |
 | `E2E_MAIL_LOG_CMD` | `kubectl -n kiranamart-dev logs deploy/qc-backend-worker --since=5m --tail=2000` | prints the mail log (MAIL_MAILER=log) |
+| `E2E_SMS_LOG_CMD` | `kubectl -n kiranamart-dev logs deploy/qc-backend-api --since=5m --tail=5000` | prints the SMS log (SMS_DRIVER=log), KAN-322 |
+| `E2E_VENDOR_API_URL` | `https://api.130-210-93-66.sslip.io/vendor/v1` | where the test vendor registers, KAN-322 |
 | `E2E_RESET_LINK` | - | once Brevo sends real emails: paste the reset link from the inbox instead of reading the log |
 
 The invite test always reads the log (it invites a new made-up address each run), so with Brevo on
@@ -87,3 +100,8 @@ Limits to keep in mind: 5 login tries per account per minute and 3 reset emails 
 Locally against `php artisan serve` (QUEUE_CONNECTION=sync, MAIL_MAILER=log):
 `E2E_BASE_URL=http://localhost:3000 E2E_MAIL_LOG_CMD='cat ../qc-backend/storage/logs/laravel.log' pnpm test:e2e:dev`
 (admin web started with `AUTH_MODE=laravel ADMIN_API_URL=http://127.0.0.1:8001`).
+
+`vendor-applications` locally also needs an S3 server, for example `moto_server -p 5055` (Python package `moto[server]`)
+with a bucket `kiranamart-dev-media`; backend `.env`: `VENDOR_DOCUMENTS_DISK=media`, `MEDIA_BUCKET=kiranamart-dev-media`,
+`MEDIA_ENDPOINT=http://127.0.0.1:5055`, `MEDIA_ACCESS_KEY_ID=test`, `MEDIA_SECRET_ACCESS_KEY=test`; and
+`E2E_VENDOR_API_URL=http://127.0.0.1:8001/vendor/v1 E2E_SMS_LOG_CMD='cat ../qc-backend/storage/logs/laravel.log'`.

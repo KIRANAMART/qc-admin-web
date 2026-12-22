@@ -41,6 +41,14 @@ export const devEnv = {
   }
 };
 
+/** KAN-322: the public API, where the test vendor registers. The admin web can't do that. */
+export const VENDOR_API_URL =
+  process.env.E2E_VENDOR_API_URL ?? 'https://api.130-210-93-66.sslip.io/vendor/v1';
+
+/** SMS_DRIVER=log: the API pod writes every SMS to its log. */
+const DEFAULT_SMS_LOG_CMD =
+  'kubectl -n kiranamart-dev logs deploy/qc-backend-api --since=5m --tail=5000';
+
 /** Default: queued emails (reset, invite) are sent by the backend worker, MAIL_MAILER=log prints them. */
 const DEFAULT_MAIL_LOG_CMD =
   'kubectl -n kiranamart-dev logs deploy/qc-backend-worker --since=5m --tail=2000';
@@ -80,10 +88,54 @@ const overrideFor = (page: MailLinkPage) => {
   return name ? process.env[name] : undefined;
 };
 
-function readMailLog(): string {
-  const cmd = process.env.E2E_MAIL_LOG_CMD ?? DEFAULT_MAIL_LOG_CMD;
-  return execSync(cmd, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+const run = (cmd: string) => execSync(cmd, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+const readMailLog = () => run(process.env.E2E_MAIL_LOG_CMD ?? DEFAULT_MAIL_LOG_CMD);
+const readSmsLog = () => run(process.env.E2E_SMS_LOG_CMD ?? DEFAULT_SMS_LOG_CMD);
+
+/** All SMS to this number (E.164) in a piece of log, oldest first. */
+export function smsTo(log: string, phone: string): string[] {
+  return (
+    log
+      .split('\n')
+      .filter((line) => line.includes('SMS (log driver)') && line.includes(`"${phone}"`))
+      // The log context is JSON, which writes "/" as "\/".
+      .map((line) => line.replaceAll('\\/', '/'))
+  );
 }
+
+/** All emails to this address in a piece of mail log, oldest first, each with its headers after "To:". */
+export function mailsTo(log: string, address: string): string[] {
+  return (
+    decodeQuotedPrintable(log)
+      .split(/^(?=.*\bTo: )/m)
+      .filter((mail) => /^.*\bTo: (.*)/.exec(mail)?.[1]?.includes(address))
+      // Up to the next log line: that can be an SMS with the same link.
+      .map((mail) => mail.split(/^\[\d{4}-/m)[0]!)
+  );
+}
+
+async function waitFor(
+  what: string,
+  read: () => string[],
+  text: RegExp,
+  timeoutMs = 60_000
+): Promise<string> {
+  const until = Date.now() + timeoutMs;
+  while (Date.now() < until) {
+    const found = read().findLast((message) => message.search(text) >= 0);
+    if (found) return found;
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+  throw new Error(`No ${what} with ${text} in the log after ${timeoutMs / 1000} s.`);
+}
+
+/** The newest SMS to this number that has this text. E2E_SMS_LOG_CMD replaces the command. */
+export const waitForSms = (phone: string, text: RegExp) =>
+  waitFor(`SMS to ${phone}`, () => smsTo(readSmsLog(), phone), text);
+
+/** The newest email to this address that has this text. E2E_MAIL_LOG_CMD replaces the command. */
+export const waitForMail = (address: string, text: RegExp) =>
+  waitFor(`email to ${address}`, () => mailsTo(readMailLog(), address), text);
 
 /**
  * Waits for a link to `page` that wasn't in the log before (`seen`). E2E_RESET_LINK skips the log
