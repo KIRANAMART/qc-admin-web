@@ -2,8 +2,10 @@
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import type { MapConfig } from '../lib/provider';
-import type { MapAdapter, PinMapProps } from '../types';
+import type { AreaMapProps, MapAdapter, PinMapProps } from '../types';
+import { FakeAreaMap } from './fake-area-map';
 import { FakePinMap } from './fake-pin-map';
+import { GoogleAreaMap } from './google-area-map';
 import { GooglePinMap } from './google-pin-map';
 
 interface MapTools {
@@ -15,9 +17,12 @@ const NO_MAP: MapConfig = { provider: 'none', addressSearch: false };
 const MapContext = createContext<MapTools>({ adapter: null, addressSearch: false });
 
 function adapterFor({ provider, google }: MapConfig): MapAdapter | null {
-  if (provider === 'fake') return { PinMap: FakePinMap };
+  if (provider === 'fake') return { PinMap: FakePinMap, AreaMap: FakeAreaMap };
   if (provider === 'google' && google) {
-    return { PinMap: (props: PinMapProps) => <GooglePinMap {...props} config={google} /> };
+    return {
+      PinMap: (props: PinMapProps) => <GooglePinMap {...props} config={google} />,
+      AreaMap: (props: AreaMapProps) => <GoogleAreaMap {...props} config={google} />
+    };
   }
   return null;
 }
