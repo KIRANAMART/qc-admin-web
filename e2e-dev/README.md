@@ -1,4 +1,4 @@
-# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268), vendor applications (KAN-322), vendors (KAN-323)
+# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268), service areas and timings (KAN-269), vendor applications (KAN-322), vendors (KAN-323)
 
 `pnpm test:e2e:dev` runs `e2e-dev/*.spec.ts` with Playwright against the **real dev stack**:
 browser -> https://admin.<domain> (AUTH_MODE=laravel) -> Kong -> qc-backend `/admin/v1/auth`.
@@ -44,8 +44,19 @@ store, is stopped when adding it again, moves the pin, opens and closes the stor
 Then they pick the store for a store manager in Roles and access. Uses only `E2E_STAFF_*`, no mail log. Needs both
 Google keys on dev (qc-gitops `docs/google-maps.md`). Every run leaves one closed store `Test Store <letters>` at
 sea in `Test City Stores` (Coming soon); the city and the staff user `Store Scope` are made once. The service area
-and timings are set through the API, their screens come with KAN-265. Only this file: `pnpm test:e2e:dev stores`.
+and timings are set through the API here, `service-areas.spec.ts` tests their screens. Only this file: `pnpm test:e2e:dev stores`.
 Local run with the drawn map: start the app with `MAP_PROVIDER=fake` and set `E2E_MAP_PROVIDER=fake`.
+
+`service-areas.spec.ts` (KAN-269): the super admin draws a service area on the map, sees the same corners after a
+reload, trims an area that overlaps a neighbour, makes it smaller, closes a weekday, and adds and ends a closure for
+today. After every save the public serviceability check (customer API, no login) must give the new answer, for places
+inside and outside. The backend also refuses an overlap that the open page did not know of, and a save after somebody
+else's. Uses only `E2E_STAFF_*`, no mail log. Needs the Google browser key on dev (qc-gitops `docs/google-maps.md`).
+Leaves nothing new behind: `Test City Areas` (ZZW, at sea) and its two stores are made on the first run and used again.
+The city is live and the stores are open only during a run; if a run is killed half way, run it again or set the city
+to Coming soon by hand. Not two runs at once, and not in the last minutes before midnight in India. Only this file:
+`pnpm test:e2e:dev service-areas`. Wait a minute between runs. Local run: `MAP_PROVIDER=fake`, `E2E_MAP_PROVIDER=fake`
+and `E2E_CUSTOMER_API_URL=http://127.0.0.1:8001/customer/v1`.
 
 `vendor-applications.spec.ts` (KAN-322): a made-up shop registers through the public vendor API (SMS code, form,
 five files straight to the private bucket). The super admin finds it in the list, opens the files (drawn from the
@@ -99,6 +110,7 @@ pnpm test:e2e:dev            # report: playwright-report-dev/index.html
 | `E2E_MAIL_LOG_CMD` | `kubectl -n kiranamart-dev logs deploy/qc-backend-worker --since=5m --tail=2000` | prints the mail log (MAIL_MAILER=log) |
 | `E2E_SMS_LOG_CMD` | `kubectl -n kiranamart-dev logs deploy/qc-backend-api --since=5m --tail=5000` | prints the SMS log (SMS_DRIVER=log), KAN-322 |
 | `E2E_VENDOR_API_URL` | `https://api.130-210-93-66.sslip.io/vendor/v1` | where the test vendor registers, KAN-322 |
+| `E2E_CUSTOMER_API_URL` | `https://api.130-210-93-66.sslip.io/customer/v1` | the public serviceability check, KAN-269 |
 | `E2E_RESET_LINK` | - | once Brevo sends real emails: paste the reset link from the inbox instead of reading the log |
 
 The invite test always reads the log (it invites a new made-up address each run), so with Brevo on

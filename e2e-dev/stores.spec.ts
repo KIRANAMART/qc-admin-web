@@ -204,7 +204,7 @@ test.describe.serial('dark stores on dev (KAN-268)', () => {
   });
 
   test('with an area and timings the store opens and closes', async () => {
-    // The screens for these two come with KAN-265 / KAN-269. A triangle of about 60 m.
+    // The screens of these two are tested in service-areas.spec.ts (KAN-269). A triangle of about 60 m.
     const { latitude, longitude } = await api<Point>(page, 'GET', `/stores/${storeId}`);
     const corner = (north: number, east: number) => ({
       latitude: Number((latitude + north).toFixed(6)),
