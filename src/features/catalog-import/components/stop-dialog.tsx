@@ -1,6 +1,7 @@
 'use client';
 
 import { useStopImport } from '../api/use-stop-import';
+import { hasStarted } from '../lib/import-state';
 import type { ImportJob } from '../types';
 import { QuestionDialog } from './question-dialog';
 
@@ -15,7 +16,8 @@ export function StopDialog({
   onClose: () => void;
 }) {
   const stop = useStopImport(job);
-  const running = job.status === 'running';
+  // Not the status: that is "stopped" already while the dialog fades out.
+  const running = hasStarted(job);
   return (
     <QuestionDialog
       open={open}
