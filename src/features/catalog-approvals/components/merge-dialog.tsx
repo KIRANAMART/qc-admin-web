@@ -16,6 +16,7 @@ import {
 import { AuthBanner } from '@/features/auth/components/auth-banner';
 import { CatalogPicture } from '@/features/catalog-masters/shared/components/catalog-picture';
 import { countOf } from '@/features/catalog-masters/shared/lib/format';
+import { clearRefusal, refuseField } from '@/features/catalog-masters/shared/lib/refuse-field';
 import { brandName } from '@/features/products/lib/format';
 import type { Product } from '@/features/products/types';
 import { focusFirstError } from '@/features/vendor-applications/lib/focus-first-error';
@@ -92,16 +93,11 @@ function MergeForm({
       message: message ?? 'Pick another one'
     }));
     if (problems.length === 0 || problems.some(({ index }) => !request.sizes[index])) return false;
-    for (const { index, message } of problems) mark(index, message);
+    for (const { index, message } of problems) refuseField(form, sizeField(index), message);
     focusFirstError(formRef.current);
     return true;
   }
-  const mark = (index: number, message?: string) =>
-    form.setFieldMeta(`choices[${index}].packSize`, (meta) => ({
-      ...meta,
-      isTouched: true,
-      errorMap: { ...meta.errorMap, onSubmit: message ? { message } : undefined }
-    }));
+  const sizeField = (index: number) => `choices[${index}].packSize` as const;
 
   const lines = sentSizes(request);
   const photos = request.photos.length;
@@ -129,7 +125,7 @@ function MergeForm({
       onSubmit={(e) => {
         e.preventDefault();
         // The next answer of the backend decides again.
-        request.sizes.forEach((_, index) => mark(index));
+        request.sizes.forEach((_, index) => clearRefusal(form, sizeField(index)));
         void form.handleSubmit();
       }}
     >
@@ -161,7 +157,7 @@ function MergeForm({
           </div>
           {lines.map(({ id, title, barcode }, index) => (
             <div key={id} className='flex flex-col gap-1.5'>
-              <form.AppField name={`choices[${index}].packSize`}>
+              <form.AppField name={sizeField(index)}>
                 {(field) => (
                   <field.SelectField
                     label={title}

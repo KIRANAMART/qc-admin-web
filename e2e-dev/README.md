@@ -101,6 +101,21 @@ Deletes its product, brand and photos; a broken run is cleaned up by the next on
 Wait a minute between runs. Local run: the S3 server of `vendor-applications` below, backend `.env` with
 `CATALOG_MEDIA_DISK=media` and `QUEUE_CONNECTION=redis`, and `php artisan horizon`.
 
+`product-requests.spec.ts` (KAN-382): a made-up shop asks for three products through the vendor API, with photos. The super
+admin approves the first one in the real form with a new brand, adds the shop to that product for the second one (with a new
+size) and rejects the third with a reason. The product is active in the master catalog with the copied photos, the shop has
+listings to finish and gets an SMS each time, and a page opened before the decision is told that it is too late. Uses
+`E2E_STAFF_*` and the SMS log, and needs the starter categories (`catalog:seed-categories`), `CATALOG_MEDIA_DISK=media` and a
+worker on queue `media`. A product that was on sale can't be deleted, so every run leaves one hidden product with two photos,
+its hidden brand and one test vendor; the tax class "Request Test Tax" is made once and stays.
+
+`catalog-import.spec.ts` (KAN-382): a CSV file with good and bad rows. The page shows the problems before anything is saved,
+the good products are imported, the error file is corrected and sent as it is, and the first file again adds nothing twice.
+An export with one new price then changes only that product. Uses `E2E_STAFF_*` (the identifier must be the email address)
+and the mail log: the email must link to the import page (`CATALOG_FILES_URL` of the backend). Needs a worker on queue
+`files`. Deletes its products and brand. Wait a minute between runs, also between these two files: together they come near
+the limit of 120 calls a minute.
+
 ## Accounts (once, in the dev api pod)
 Two staff users. Passwords: 10+ chars, upper, lower, number. The first one needs a role that can
 open /dashboard/overview: `--role=super_admin` once IAM-B3 (KAN-160) is merged (before that, drop the flag).

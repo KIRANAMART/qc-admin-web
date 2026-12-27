@@ -7,29 +7,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import { call, signIn } from './admin';
 import { devEnv, waitForMail, waitForSms } from './dev-env';
-import { approveApplication, CITY, sendApplication } from './test-vendor';
+import { approveApplication, CITY, LOCATION, sendApplication } from './test-vendor';
 import { newShop, VendorApplicant } from './vendor-applicant';
 import { VendorLogin } from './vendor-login';
 
 const LIST = '/dashboard/partners/vendors';
 const NOTE = 'Customer sent photos of old milk';
-const LOCATION = {
-  name: 'Test Jetty Shop',
-  building_street: 'Test jetty 2',
-  area: 'Test Area',
-  pincode: '682555',
-  landmark: 'Next to the lighthouse',
-  latitude: CITY.latitude,
-  longitude: CITY.longitude,
-  contact_name: 'Test Contact',
-  contact_phone: '9700000554',
-  radius_km: 2.5,
-  delivery_minutes: 45,
-  // Open day and night: the test gives the same answer at any hour.
-  hours: Array.from({ length: 7 }, (_, day) => ({ weekday: day + 1, mode: 'all_day' })),
-  closures: []
-};
-
 test.describe.serial('vendors on dev (KAN-323)', () => {
   const shop = newShop();
   const packerPhone = newShop().phone;

@@ -114,6 +114,39 @@ describe('RequestReview (CAT-W3.2)', () => {
     expect(screen.queryByRole('button', { name: 'Reject' })).not.toBeInTheDocument();
   });
 
+  it('a size the backend refused keeps its message until another one is picked', async () => {
+    const message = 'Barcode 8901262010016 is already on Amul Gold Milk.';
+    const sent = backend(productRequest(), {
+      [`POST ${PATH}/r-milk/merge`]: {
+        status: 400,
+        body: {
+          status: 400,
+          code: 'VALIDATION_ERROR',
+          detail: 'Check the fields.',
+          errors: [{ field: 'sizes.1.barcode', message }]
+        }
+      }
+    });
+    show();
+    await screen.findByRole('table', { name: 'Compare' });
+    await click('Add to existing product');
+    const dialog = within(await screen.findByRole('dialog'));
+    const small = dialog.getAllByRole('combobox')[1]!;
+    await pick(small, 'Add as a new size');
+    const send = dialog.getByRole('button', { name: 'Add to this product' });
+    await userEvent.click(send);
+    expect(await dialog.findByText(message)).toBeInTheDocument();
+    // Leaving the field, as a click anywhere else does.
+    small.focus();
+    await userEvent.tab();
+    expect(dialog.getByText(message)).toBeInTheDocument();
+    // The same answer can be sent again.
+    await userEvent.click(send);
+    await waitFor(() => expect(sent.filter(({ method }) => method === 'POST')).toHaveLength(2));
+    await pick(small, /^Same as 500 ml/);
+    expect(dialog.queryByText(message)).not.toBeInTheDocument();
+  });
+
   it('rejects with a reason, and Other needs a message', async () => {
     const rejected = productRequest({
       status: 'rejected',

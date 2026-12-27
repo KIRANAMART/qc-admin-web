@@ -116,7 +116,7 @@ describe('ImportPage (CAT-W3.5 to W3.7)', () => {
     first.unmount();
     backend(importJob({ ...started, status: 'running', waiting_in_queue: true }));
     show();
-    expect(await screen.findByText('Waiting for another import')).toBeInTheDocument();
+    expect(await screen.findByText('Waiting for its turn')).toBeInTheDocument();
   });
 
   it('an old check has to be done again', async () => {

@@ -1,6 +1,10 @@
-import type { AnyFieldLikeMetaBase } from '@tanstack/react-form';
 import { useRef, useState, type RefObject } from 'react';
 import type { FormNotice } from '@/features/catalog-masters/shared/hooks/use-save-problems';
+import {
+  clearRefusal,
+  refuseField,
+  type FormMeta
+} from '@/features/catalog-masters/shared/lib/refuse-field';
 import { ApiError } from '@/lib/api/api-error';
 import { handleApiError } from '@/lib/api/handle-api-error';
 import type { Asked } from '../lib/asked-attributes';
@@ -10,13 +14,7 @@ import { formField } from '../lib/server-fields';
 import type { ProductFormApi } from './use-product-form';
 
 type FieldName = Parameters<ProductFormApi['setFieldMeta']>[0];
-/** The part of the form this needs. */
-interface ProblemsForm {
-  setFieldMeta(
-    field: FieldName,
-    update: (meta: AnyFieldLikeMetaBase) => AnyFieldLikeMetaBase
-  ): void;
-}
+type ProblemsForm = FormMeta<FieldName>;
 interface FieldProblem {
   field: string;
   message: string;
@@ -44,17 +42,10 @@ export function useProductProblems(
   /** Fields with a message of the backend. */
   const marked = useRef<FieldName[]>([]);
 
-  const mark = (form: ProblemsForm, field: FieldName, message: string | undefined) =>
-    form.setFieldMeta(field, (meta) => ({
-      ...meta,
-      isTouched: true,
-      errorMap: { ...meta?.errorMap, onSubmit: message ? { message } : undefined }
-    }));
-
   /** Call before every submit: the next answer decides again, so old messages must not block it. */
   function clear(form: ProblemsForm) {
     setNotice(null);
-    for (const field of marked.current) mark(form, field, undefined);
+    for (const field of marked.current) clearRefusal(form, field);
     marked.current = [];
   }
 
@@ -82,7 +73,7 @@ export function useProductProblems(
     for (const { field, message } of problems) {
       const name = formField(field, asked, rows) as FieldName | null;
       if (name) {
-        mark(form, name, message);
+        refuseField(form, name, message);
         marked.current.push(name);
       } else setNotice({ kind: 'problem', text: message, requestId });
     }

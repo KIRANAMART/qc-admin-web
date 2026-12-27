@@ -116,6 +116,31 @@ describe('ApprovePage (CAT-W3.3)', () => {
     );
   }, 15_000);
 
+  it('what the backend refused stays on the field until the value changes', async () => {
+    const message = 'This name is not allowed.';
+    backend(complete(), {
+      [APPROVE]: {
+        status: 400,
+        body: {
+          status: 400,
+          code: 'VALIDATION_ERROR',
+          detail: 'Check the fields.',
+          errors: [{ field: 'name', message }]
+        }
+      }
+    });
+    show();
+    const name = await screen.findByDisplayValue('Amul Toned Milk Pouch');
+    await pickTax();
+    await approve();
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    await userEvent.click(name);
+    await userEvent.tab();
+    expect(screen.getByText(message)).toBeInTheDocument();
+    await userEvent.type(name, ' 2');
+    expect(screen.queryByText(message)).not.toBeInTheDocument();
+  }, 15_000);
+
   it('stops when the request was withdrawn in the meantime', async () => {
     backend(complete(), {
       [APPROVE]: {

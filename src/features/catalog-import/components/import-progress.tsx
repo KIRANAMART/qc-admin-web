@@ -9,9 +9,10 @@ export function ImportProgress({ job }: { job: ImportJob }) {
   const { counts, status } = job;
   if (job.waiting_in_queue) {
     return (
-      <Box title='Waiting for another import'>
-        {status === 'running' ? 'This import' : 'The check of this file'} starts right after it. You
-        can leave this page.
+      <Box title='Waiting for its turn'>
+        Files are worked on one after another.{' '}
+        {status === 'running' ? 'The import' : 'The check of this file'} starts by itself. You can
+        leave this page.
       </Box>
     );
   }

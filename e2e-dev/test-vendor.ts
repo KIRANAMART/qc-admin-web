@@ -13,6 +13,23 @@ export const CITY = {
   longitude: 71.6,
   expected_launch_on: null
 };
+/** A shop of the test vendor, in the test city. It takes no orders until it is switched on. */
+export const LOCATION = {
+  name: 'Test Jetty Shop',
+  building_street: 'Test jetty 2',
+  area: 'Test Area',
+  pincode: '682555',
+  landmark: 'Next to the lighthouse',
+  latitude: CITY.latitude,
+  longitude: CITY.longitude,
+  contact_name: 'Test Contact',
+  contact_phone: '9700000554',
+  radius_km: 2.5,
+  delivery_minutes: 45,
+  // Open day and night: the test gives the same answer at any hour.
+  hours: Array.from({ length: 7 }, (_, day) => ({ weekday: day + 1, mode: 'all_day' })),
+  closures: []
+};
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
   'base64'
