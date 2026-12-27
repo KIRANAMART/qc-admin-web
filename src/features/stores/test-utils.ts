@@ -1,6 +1,18 @@
 import type { City } from '@/features/cities/types';
 import { city } from '@/features/cities/test-utils';
-import type { Store, StoreAbilities, StoreListItem, StoreTimings } from './types';
+import { circlePoints } from '@/features/maps/lib/area-geometry';
+import { fromPlane } from '@/features/maps/lib/local-plane';
+import type { MapPoint } from '@/features/maps/types';
+import type {
+  NeighbourArea,
+  SavedArea,
+  Store,
+  StoreAbilities,
+  StoreClosure,
+  StoreListItem,
+  StoreServiceArea,
+  StoreTimings
+} from './types';
 
 export const allAbilities: StoreAbilities = {
   canCreate: true,
@@ -9,8 +21,11 @@ export const allAbilities: StoreAbilities = {
   canViewHistory: true,
   canListCities: true,
   allCities: true,
+  canViewStore: true,
   canViewTimings: true,
-  canViewArea: true
+  canEditTimings: true,
+  canViewArea: true,
+  canEditArea: true
 };
 
 export const bengaluru: City = city({
@@ -144,3 +159,60 @@ export function timings(now: Partial<NonNullable<StoreTimings['now']>> = {}): St
     }
   };
 }
+
+export const storePin = { latitude: 12.9719, longitude: 77.6412 };
+
+/** A corner in kilometres east and north of the store. */
+const corner = (x: number, y: number) => fromPlane(storePin, [x * 1000, y * 1000]);
+
+export const savedRadius = (km = 3.2): SavedArea => ({
+  mode: 'radius',
+  radius_km: km,
+  points: circlePoints(storePin, km),
+  area_km2: 32.1,
+  store_moved: false,
+  updated_by: 'Ravi Kumar',
+  updated_at: '2026-11-02T10:00:00+00:00',
+  version: 4
+});
+
+/** A square of 4 x 4 km around the store. */
+export const savedShape = (): SavedArea => ({
+  ...savedRadius(),
+  mode: 'shape',
+  radius_km: null,
+  points: [corner(-2, -2), corner(2, -2), corner(2, 2), corner(-2, 2)],
+  area_km2: 16
+});
+
+export const neighbour = (points: MapPoint[]): NeighbourArea => ({
+  store_id: 's2',
+  code: 'BLR-02',
+  name: 'Koramangala',
+  status: 'open',
+  latitude: points[0]!.latitude,
+  longitude: points[0]!.longitude,
+  points
+});
+
+/** Koramangala lies 6 km to the east and reaches to 2.5 km from the store. */
+export const koramangala = () => neighbour(circlePoints(corner(6, 0), 3.5));
+
+export const serviceArea = (
+  area: SavedArea | null = savedRadius(),
+  neighbours: NeighbourArea[] = [],
+  status: StoreServiceArea['store']['status'] = 'open'
+): StoreServiceArea => ({
+  store: { id: 's1', code: 'BLR-01', name: 'Indiranagar', status, ...storePin },
+  area,
+  neighbours
+});
+
+export const closure = (overrides: Partial<StoreClosure> = {}): StoreClosure => ({
+  id: 'c1',
+  name: 'Republic Day',
+  starts_on: '2027-01-26',
+  ends_on: '2027-01-26',
+  version: 1,
+  ...overrides
+});

@@ -14,6 +14,11 @@ export const toMapPoint = ({ lat, lng }: LatLngLiteral): MapPoint => ({
   longitude: Number(lng.toFixed(6))
 });
 
+export const toLatLng = ({ latitude, longitude }: MapPoint): LatLngLiteral => ({
+  lat: latitude,
+  lng: longitude
+});
+
 export interface LatLngBoundsLiteral {
   north: number;
   south: number;
@@ -66,7 +71,25 @@ export interface GoogleCircleOptions {
   fillOpacity: number;
 }
 
+/** Our own HTML on the map; it moves with the map. The functions are ours, Google calls them. */
+export interface GoogleOverlay {
+  onAdd: () => void;
+  /** The map was zoomed or moved: put everything in its place again. */
+  draw: () => void;
+  onRemove: () => void;
+  setMap(map: GoogleMap | null): void;
+  getPanes(): { overlayMouseTarget: Element } | null;
+  getProjection(): {
+    fromLatLngToDivPixel(point: LatLngLiteral): { x: number; y: number } | null;
+  } | null;
+}
+
 export interface GoogleMapsLibraries {
+  OverlayView: {
+    new (): GoogleOverlay;
+    /** Clicks and drags on the element are not for the map under it. */
+    preventMapHitsAndGesturesFrom(element: Element): void;
+  };
   Circle: new (options: GoogleCircleOptions) => GoogleCircle;
   Map: new (element: HTMLElement, options: GoogleMapOptions) => GoogleMap;
   AdvancedMarkerElement: new (options: {
@@ -78,6 +101,6 @@ export interface GoogleMapsLibraries {
 }
 
 export interface GoogleMapsNamespace {
-  importLibrary(name: 'maps'): Promise<Pick<GoogleMapsLibraries, 'Map' | 'Circle'>>;
+  importLibrary(name: 'maps'): Promise<Pick<GoogleMapsLibraries, 'Map' | 'Circle' | 'OverlayView'>>;
   importLibrary(name: 'marker'): Promise<Pick<GoogleMapsLibraries, 'AdvancedMarkerElement'>>;
 }

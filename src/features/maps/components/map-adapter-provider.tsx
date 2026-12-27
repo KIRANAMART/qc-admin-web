@@ -2,9 +2,11 @@
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import type { MapConfig } from '../lib/provider';
-import type { AreaMapProps, MapAdapter, PinMapProps } from '../types';
+import type { AreaEditorMapProps, AreaMapProps, MapAdapter, PinMapProps } from '../types';
+import { FakeAreaEditorMap } from './fake-area-editor-map';
 import { FakeAreaMap } from './fake-area-map';
 import { FakePinMap } from './fake-pin-map';
+import { GoogleAreaEditorMap } from './google-area-editor-map';
 import { GoogleAreaMap } from './google-area-map';
 import { GooglePinMap } from './google-pin-map';
 
@@ -17,11 +19,15 @@ const NO_MAP: MapConfig = { provider: 'none', addressSearch: false };
 const MapContext = createContext<MapTools>({ adapter: null, addressSearch: false });
 
 function adapterFor({ provider, google }: MapConfig): MapAdapter | null {
-  if (provider === 'fake') return { PinMap: FakePinMap, AreaMap: FakeAreaMap };
+  if (provider === 'fake')
+    return { PinMap: FakePinMap, AreaMap: FakeAreaMap, AreaEditorMap: FakeAreaEditorMap };
   if (provider === 'google' && google) {
     return {
       PinMap: (props: PinMapProps) => <GooglePinMap {...props} config={google} />,
-      AreaMap: (props: AreaMapProps) => <GoogleAreaMap {...props} config={google} />
+      AreaMap: (props: AreaMapProps) => <GoogleAreaMap {...props} config={google} />,
+      AreaEditorMap: (props: AreaEditorMapProps) => (
+        <GoogleAreaEditorMap {...props} config={google} />
+      )
     };
   }
   return null;

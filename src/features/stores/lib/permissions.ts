@@ -22,7 +22,10 @@ export function storeAbilities(
     // Staff limited to single stores get an empty list of cities.
     canListCities: has('stores.cities.view') && user.scopeLevel !== 'stores',
     allCities: user.scopeLevel === 'platform',
+    canViewStore: has('stores.list.view'),
     canViewTimings: has('stores.timings.view'),
-    canViewArea: has('stores.area.view')
+    canEditTimings: has(STORE_PERMISSIONS.switch),
+    canViewArea: has('stores.area.view'),
+    canEditArea: has('stores.area.edit')
   };
 }

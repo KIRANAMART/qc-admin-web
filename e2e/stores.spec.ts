@@ -4,7 +4,7 @@ import { E2E_ADMIN } from '../playwright.config';
 // KAN-264 (STR-F2): stores list, create with a map pin, close and open, against a faked /admin/v1.
 const API = '**/api/backend/admin/v1';
 const ADMIN = 'admin@kiranamart.local';
-const CITY_HEAD = 'city_head@kiranamart.local';
+const OPS_EXECUTIVE = 'ops_executive@kiranamart.local';
 const STORE_MANAGER = 'store_manager@kiranamart.local';
 
 const bengaluru = {
@@ -190,8 +190,8 @@ test('a store manager closes and opens a store but can not add or edit one (STR-
 });
 
 test('the serviceability page is not taken for a store', async ({ page }) => {
-  // Not the admin: the suite would pass the limit of 5 sign-ins a minute per account.
-  await login(page, CITY_HEAD);
+  // An account no other spec uses: the limit is 5 sign-ins a minute per account.
+  await login(page, OPS_EXECUTIVE);
   await page.goto('/dashboard/stores/serviceability');
   await expect(page.getByRole('heading', { name: 'Serviceability Checker' })).toBeVisible();
 });
