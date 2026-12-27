@@ -19,6 +19,8 @@ export class ApiError extends Error {
   readonly requestId?: string;
   /** Field errors from 400 VALIDATION_FAILED, keyed by field name. */
   readonly fieldErrors: Record<string, string[]>;
+  /** The whole problem body: some codes add facts, e.g. `changed_by` or `products`. Check the type. */
+  readonly details: Readonly<Record<string, unknown>>;
 
   constructor(status: number, problem: ProblemDetails = {}, requestId?: string) {
     super(problem.detail ?? problem.title ?? defaultMessage(status));
@@ -27,6 +29,7 @@ export class ApiError extends Error {
     this.code = problem.code ?? (status === 0 ? 'NETWORK_ERROR' : `HTTP_${status}`);
     this.requestId = problem.request_id ?? requestId;
     this.fieldErrors = toFieldErrors(problem.errors);
+    this.details = { ...problem };
   }
 
   /** Builds an ApiError from a failed response and the body openapi-fetch already parsed. */

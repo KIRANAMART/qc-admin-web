@@ -1,3 +1,6 @@
+import { editBrandHref } from '@/features/catalog-masters/brands/lib/paths';
+import { editCategoryHref } from '@/features/catalog-masters/categories/lib/paths';
+import { taxClassHref } from '@/features/catalog-masters/tax-classes/lib/url-state';
 import { editCityHref } from '@/features/cities/lib/paths';
 import { ROLES_PATH } from '@/features/roles/lib/paths';
 import { storeHref } from '@/features/stores/lib/paths';
@@ -23,6 +26,13 @@ export function recordHref(subjectType: string, subjectId: string): string | nul
       return applicationHref(subjectId);
     case 'vendor':
       return vendorHref(subjectId);
+    case 'category':
+      // The order of the main categories has no record of its own.
+      return subjectId === 'main' ? null : editCategoryHref(subjectId);
+    case 'brand':
+      return editBrandHref(subjectId);
+    case 'tax_class':
+      return taxClassHref(subjectId);
     default:
       return null;
   }

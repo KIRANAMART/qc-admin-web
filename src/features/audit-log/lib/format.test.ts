@@ -73,4 +73,15 @@ describe('audit log formatting (IAM-W4)', () => {
     expect(describeUserAgent(auditEntry().user_agent)).toBe('Chrome 131 on Windows');
     expect(describeUserAgent(null)).toBe('-');
   });
+
+  it('names and links catalog masters (KAN-374)', () => {
+    expect(actionLabel('category.reordered').label).toBe('Order changed');
+    expect(recordLabel({ subject_type: 'tax_class', subject_id: 't1' })).toBe('Tax class · t1');
+    expect(recordHref('category', 'c1')).toBe('/dashboard/catalog/categories/c1/edit');
+    expect(recordHref('category', 'main')).toBeNull();
+    expect(recordHref('brand', 'b1')).toBe('/dashboard/catalog/brands/b1/edit');
+    expect(recordHref('tax_class', 't1')).toBe('/dashboard/catalog/tax?class=t1');
+    // The panel opens by code, the audit log only knows the id.
+    expect(recordHref('attribute', 'a1')).toBeNull();
+  });
 });

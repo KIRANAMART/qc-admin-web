@@ -23,6 +23,8 @@ const VERBS: Record<string, { label: string; tone: ActionTone }> = {
   closure_added: { label: 'Closure added', tone: 'created' },
   closure_updated: { label: 'Closure updated', tone: 'updated' },
   closure_removed: { label: 'Closure removed', tone: 'removed' },
+  // Catalog masters (KAN-374)
+  reordered: { label: 'Order changed', tone: 'updated' },
   // Vendor applications (KAN-318)
   viewed: { label: 'Viewed', tone: 'neutral' },
   document_opened: { label: 'File opened', tone: 'neutral' },
@@ -97,6 +99,14 @@ export const ACTION_FILTERS: { value: string; label: string }[] = [
   { value: 'store.updated', label: 'Store updated' },
   { value: 'store.opened', label: 'Store opened' },
   { value: 'store.closed', label: 'Store closed' },
+  { value: 'category.*', label: 'All category changes' },
+  { value: 'category.created', label: 'Category created' },
+  { value: 'category.updated', label: 'Category updated' },
+  { value: 'category.reordered', label: 'Category order changed' },
+  { value: 'category.deleted', label: 'Category deleted' },
+  { value: 'brand.*', label: 'All brand changes' },
+  { value: 'attribute.*', label: 'All attribute changes' },
+  { value: 'tax_class.*', label: 'All tax class changes' },
   { value: 'vendor_application.*', label: 'All vendor application events' },
   { value: 'vendor_application.approved', label: 'Vendor application approved' },
   { value: 'vendor_application.rejected', label: 'Vendor application rejected' },
@@ -122,7 +132,11 @@ const SUBJECTS: Record<string, string> = {
   store: 'Store',
   vendor_application: 'Vendor application',
   vendor: 'Vendor',
-  vendor_location: 'Vendor location'
+  vendor_location: 'Vendor location',
+  category: 'Category',
+  brand: 'Brand',
+  attribute: 'Attribute',
+  tax_class: 'Tax class'
 };
 
 export const subjectLabel = (type: string) => SUBJECTS[type] ?? humanize(type);
