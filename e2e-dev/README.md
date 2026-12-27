@@ -1,4 +1,4 @@
-# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268), service areas and timings (KAN-269), vendor applications (KAN-322), vendors (KAN-323)
+# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268), service areas and timings (KAN-269), vendor applications (KAN-322), vendors (KAN-323), catalog masters (KAN-380)
 
 `pnpm test:e2e:dev` runs `e2e-dev/*.spec.ts` with Playwright against the **real dev stack**:
 browser -> https://admin.<domain> (AUTH_MODE=laravel) -> Kong -> qc-backend `/admin/v1/auth`.
@@ -79,6 +79,18 @@ vendor portal is not needed. Every run leaves one active vendor `Test Vendor <le
 location, switched off, in `Test City Vendors`. Only this file: `pnpm test:e2e:dev vendors`. At most 10 runs an hour
 (set-password calls per IP), and wait a minute between runs.
 
+`catalog-masters.spec.ts` (KAN-380): the starter category tree is on the screen and in the customer API. The super admin
+adds a category with two sub-categories, is refused when a name is taken, drags them into another order, hides one, and
+is stopped when a colleague was faster (order and form). Customers must get every change at once. Then a brand, an
+attribute and a tax class: added, refused when it exists, changed. A draft product uses them, so the GST change asks
+first and nothing in use can be deleted. Last everything is deleted on the screens and the change history is read.
+Uses only `E2E_STAFF_*`, no mail log. The tree must be there first (once):
+`kubectl -n kiranamart-dev exec deploy/qc-backend-api -- php artisan catalog:seed-categories`.
+Leaves nothing behind (a broken run is cleaned up by the next one), but customers can see `Test Category <letters>`
+during a run. It waits once for a new minute, because of the 120 calls a minute. Pictures are not part of it: on dev they
+need the storage of KAN-381. Only this file: `pnpm test:e2e:dev catalog-masters`. Wait a minute between runs. Local run:
+`E2E_CUSTOMER_API_URL=http://127.0.0.1:8001/customer/v1`.
+
 ## Accounts (once, in the dev api pod)
 Two staff users. Passwords: 10+ chars, upper, lower, number. The first one needs a role that can
 open /dashboard/overview: `--role=super_admin` once IAM-B3 (KAN-160) is merged (before that, drop the flag).
@@ -110,7 +122,7 @@ pnpm test:e2e:dev            # report: playwright-report-dev/index.html
 | `E2E_MAIL_LOG_CMD` | `kubectl -n kiranamart-dev logs deploy/qc-backend-worker --since=5m --tail=2000` | prints the mail log (MAIL_MAILER=log) |
 | `E2E_SMS_LOG_CMD` | `kubectl -n kiranamart-dev logs deploy/qc-backend-api --since=5m --tail=5000` | prints the SMS log (SMS_DRIVER=log), KAN-322 |
 | `E2E_VENDOR_API_URL` | `https://api.130-210-93-66.sslip.io/vendor/v1` | where the test vendor registers, KAN-322 |
-| `E2E_CUSTOMER_API_URL` | `https://api.130-210-93-66.sslip.io/customer/v1` | the public serviceability check, KAN-269 |
+| `E2E_CUSTOMER_API_URL` | `https://api.130-210-93-66.sslip.io/customer/v1` | the public serviceability check (KAN-269) and category tree (KAN-380) |
 | `E2E_RESET_LINK` | - | once Brevo sends real emails: paste the reset link from the inbox instead of reading the log |
 
 The invite test always reads the log (it invites a new made-up address each run), so with Brevo on

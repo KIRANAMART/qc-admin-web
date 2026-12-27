@@ -18,7 +18,8 @@ export const call = (page: Page, method: string, path: string, body?: unknown) =
         headers: body === undefined ? undefined : { 'content-type': 'application/json' },
         body: body === undefined ? undefined : JSON.stringify(body)
       });
-      return { status: res.status, body: await res.json() };
+      // 204: a delete has no body.
+      return { status: res.status, body: res.status === 204 ? null : await res.json() };
     },
     { method, path, body }
   );
