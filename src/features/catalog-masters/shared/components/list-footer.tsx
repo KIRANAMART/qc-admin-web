@@ -7,15 +7,20 @@ export function ListFooter({
   total,
   page,
   size,
+  sizes = PAGE_SIZES,
+  defaultSize = DEFAULT_PAGE_SIZE,
   onChange
 }: {
   summary: string;
   total: number;
   page: number;
   size: number;
+  sizes?: number[];
+  /** With another size the pager stays, so it can be changed back. */
+  defaultSize?: number;
   onChange: (next: { page: number; size: number }) => void;
 }) {
-  if (total <= size && size === DEFAULT_PAGE_SIZE) {
+  if (total <= size && size === defaultSize) {
     return (
       <p className='text-muted-foreground text-sm' aria-live='polite'>
         {summary}
@@ -26,7 +31,7 @@ export function ListFooter({
     <DataTablePagination
       query={{ pageIndex: page - 1, pageSize: size, sort: null, search: '', filters: {} }}
       rowCount={total}
-      pageSizeOptions={PAGE_SIZES}
+      pageSizeOptions={sizes}
       onQueryChange={(next) => onChange({ page: next.pageIndex + 1, size: next.pageSize })}
     />
   );

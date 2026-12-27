@@ -6,7 +6,7 @@ import { leaveGuard } from './lib/leave-guard';
 import { catalogName } from './lib/name-rule';
 import { historyHref, productsHref } from './lib/paths';
 import { catalogAbilities } from './lib/permissions';
-import { uploadCatalogImage } from './server/upload-image';
+import { replaceCatalogImage, uploadCatalogImage } from './server/upload-image';
 
 describe('catalogAbilities', () => {
   it('changes need the action and the "All cities" scope', () => {
@@ -55,6 +55,13 @@ describe('imageFileProblem', () => {
   it('takes JPG, PNG and WebP up to 2 MB', () => {
     expect(imageFileProblem({ type: 'image/png', size: MAX_IMAGE_BYTES })).toBeNull();
     expect(imageFileProblem({ type: 'image/png', size: MAX_IMAGE_BYTES + 1 })).toMatch(/2 MB/);
+    // Product photos may be bigger.
+    expect(
+      imageFileProblem({ type: 'image/png', size: MAX_IMAGE_BYTES + 1 }, 'product')
+    ).toBeNull();
+    expect(imageFileProblem({ type: 'image/png', size: 11 * 1024 ** 2 }, 'product')).toMatch(
+      /10 MB/
+    );
     expect(imageFileProblem({ type: 'image/png', size: 0 })).toMatch(/empty/);
     expect(imageFileProblem({ type: 'application/pdf', size: 10 })).toMatch(/JPG, PNG or WebP/);
   });
@@ -85,6 +92,59 @@ describe('findTaken', () => {
     expect(await findTaken(['Enter 2 to 60 letters.'], pattern, search)).toBeUndefined();
     expect(search).not.toHaveBeenCalled();
     expect(await findTaken(['A is already in the list.'], pattern, search)).toBeUndefined();
+  });
+});
+
+describe('replaceCatalogImage', () => {
+  const request = (fields: Record<string, string | File>) =>
+    ({
+      url: 'http://localhost:3000/api/catalog/images/img1/replace',
+      headers: new Headers({ cookie: 'qc_admin_at=tok' }),
+      formData: async () => {
+        const body = new FormData();
+        for (const [name, value] of Object.entries(fields)) body.set(name, value);
+        return body;
+      }
+    }) as unknown as Request;
+  const file = new File(['pixels'], 'new.png', { type: 'image/png' });
+
+  it('sends the new file, then replaces with the version that was on the screen', async () => {
+    const calls: { url: string; body: unknown }[] = [];
+    const fetcher = async (url: URL | string, init?: RequestInit) => {
+      const { body } = init!;
+      calls.push({
+        url: String(url),
+        body: body instanceof ArrayBuffer ? JSON.parse(new TextDecoder().decode(body)) : body
+      });
+      if (String(url).endsWith('/uploads')) {
+        const data = { id: 'up1', url: 'https://storage.test/put', method: 'PUT', headers: {} };
+        return Response.json({ data }, { status: 201 });
+      }
+      return Response.json({ data: { id: 'img1' } });
+    };
+    vi.stubEnv('ADMIN_API_URL', 'http://api.test');
+    const answer = await replaceCatalogImage(
+      request({ file, version: '4', used_for: 'product' }),
+      'img1',
+      fetcher as typeof fetch
+    );
+    expect(answer.status).toBe(200);
+    expect(calls.at(-1)).toEqual({
+      url: 'http://api.test/admin/v1/catalog/media/img1/replace',
+      body: { upload_id: 'up1', version: 4 }
+    });
+    vi.unstubAllEnvs();
+  });
+
+  it('refuses a missing version and an id that climbs out of the path', async () => {
+    const fetcher = vi.fn(async () =>
+      Response.json({ data: { id: 'up1', url: 'https://s.test' } })
+    );
+    const noVersion = request({ file, used_for: 'product' });
+    expect((await replaceCatalogImage(noVersion, 'img1', fetcher)).status).toBe(400);
+    expect(fetcher).not.toHaveBeenCalled();
+    const good = request({ file, version: '1', used_for: 'product' });
+    expect((await replaceCatalogImage(good, '../brands', fetcher)).status).toBe(404);
   });
 });
 
@@ -134,7 +194,7 @@ describe('uploadCatalogImage', () => {
   it('refuses a wrong file or purpose before asking the backend', async () => {
     const fetcher = vi.fn();
     const pdf = new File(['%PDF'], 'x.pdf', { type: 'application/pdf' });
-    for (const req of [request(null), request(pdf), request(png, 'product')]) {
+    for (const req of [request(null), request(pdf), request(png, 'poster')]) {
       expect((await uploadCatalogImage(req, fetcher)).status).toBe(400);
     }
     expect(fetcher).not.toHaveBeenCalled();

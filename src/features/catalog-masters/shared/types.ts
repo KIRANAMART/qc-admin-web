@@ -5,8 +5,8 @@ export type CatalogStatus = components['schemas']['CatalogStatus'];
 export type CatalogImage = components['schemas']['ImageSummaryResource'];
 export type ImagePurpose = components['schemas']['ImagePurpose'];
 
-/** The four catalog masters; also the middle part of their permission codes. */
-export type CatalogMaster = 'categories' | 'brands' | 'attributes' | 'tax';
+/** The parts of the catalog; also the middle part of their permission codes. */
+export type CatalogMaster = 'categories' | 'brands' | 'attributes' | 'tax' | 'products' | 'media';
 
 /** What the signed-in admin may do with one kind of catalog master (worked out on the server page). */
 export interface CatalogAbilities {

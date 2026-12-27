@@ -24,6 +24,8 @@ export interface DeleteTarget {
   blocked: string | null;
   /** "View 38 products", when there are any and the admin may see them. */
   products: { label: string; href: string } | null;
+  /** Another way out when it can't be deleted, e.g. "Hide product". */
+  instead?: { label: string; onClick: () => void };
 }
 
 /**
@@ -129,6 +131,11 @@ function Body({
             <Link href={target.products.href} className={buttonVariants()}>
               {target.products.label}
             </Link>
+          )}
+          {target.instead && (
+            <Button type='button' onClick={target.instead.onClick}>
+              {target.instead.label}
+            </Button>
           )}
         </DialogFooter>
       </>

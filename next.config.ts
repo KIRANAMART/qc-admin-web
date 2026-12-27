@@ -18,7 +18,9 @@ const baseConfig: NextConfig = {
   agentRules: false,
   // forbidden() + forbidden.tsx give a real HTTP 403 for pages a role may not open (KAN-57)
   experimental: {
-    authInterrupts: true
+    authInterrupts: true,
+    // A product photo is up to 10 MB (KAN-375); proxy.ts cuts larger bodies off, and form data adds a little.
+    proxyClientMaxBodySize: '11mb'
   },
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production'

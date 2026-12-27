@@ -37,7 +37,7 @@ import { ToggleGroupField } from '@/components/forms/fields/toggle-group-field';
  * one-off custom fields, drop down to the raw `form.Field` render prop and
  * compose the `Field` primitives directly (see docs/forms.md).
  */
-export const { useAppForm, withForm } = createFormHook({
+export const { useAppForm, withForm, useTypedAppFormContext } = createFormHook({
   fieldContext,
   formContext,
   fieldComponents: {

@@ -25,17 +25,19 @@ export interface DragOrder {
 }
 
 /**
- * Changing the order of a short vertical list by its handles: with a mouse or finger, or with the
- * arrow keys while a handle has the focus. Escape stops a drag. Works on neighbours only, so an item
- * can never land in another list.
+ * Changing the order of a short list by its handles: with a mouse or finger, or with the arrow keys
+ * while a handle has the focus. Escape stops a drag. Works on neighbours only, so an item can never
+ * land in another list. `grid` = tiles in rows (KAN-375) instead of one below the other.
  */
 export function useDragOrder({
   ids,
+  grid = false,
   disabled = false,
   onMove,
   onDragging
 }: {
   ids: string[];
+  grid?: boolean;
   disabled?: boolean;
   onMove: (from: number, to: number) => void;
   /** Tells the screen around the list that a drag started or ended. */
@@ -53,10 +55,12 @@ export function useDragOrder({
     if (handle && document.activeElement === document.body) handle.focus();
   });
 
-  const gapAt = (y: number) =>
+  const gapAt = (x: number, y: number) =>
     ids.filter((id) => {
       const box = elements.current.get(id)?.getBoundingClientRect();
-      return box !== undefined && y > box.top + box.height / 2;
+      if (!box) return false;
+      if (!grid) return y > box.top + box.height / 2;
+      return y > box.bottom || (y >= box.top && x > box.left + box.width / 2);
     }).length;
 
   const stop = () => {
@@ -86,7 +90,8 @@ export function useDragOrder({
         onDragging?.(true);
       },
       onPointerMove: (e) => {
-        if (drag) setDrag({ ...drag, gap: gapAt(e.clientY), x: e.clientX, y: e.clientY });
+        if (drag)
+          setDrag({ ...drag, gap: gapAt(e.clientX, e.clientY), x: e.clientX, y: e.clientY });
       },
       onPointerUp: () => {
         if (!drag) return;
@@ -100,7 +105,7 @@ export function useDragOrder({
           e.stopPropagation();
           return stop();
         }
-        const step = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+        const step = STEPS[e.key] ?? 0;
         if (step === 0 || drag) return;
         e.preventDefault();
         const to = index + step;
@@ -111,6 +116,8 @@ export function useDragOrder({
     })
   };
 }
+
+const STEPS: Record<string, number> = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 };
 
 /** The list with one item moved to another place. */
 export function moved<T>(list: readonly T[], from: number, to: number): T[] {

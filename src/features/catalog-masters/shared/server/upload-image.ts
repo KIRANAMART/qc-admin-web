@@ -9,50 +9,61 @@ import type { ImagePurpose } from '../types';
 
 type UploadLink = components['schemas']['ImageUploadResource'];
 
-const TIMEOUT_MS = 20_000;
-/** Product photos may be larger and get their own way in (KAN-375). */
-const PURPOSES: readonly string[] = ['category', 'brand'] satisfies ImagePurpose[];
+/** A photo of 10 MB may take a while; the backend's link works for 5 minutes. */
+const TIMEOUT_MS = 60_000;
+const PURPOSES: readonly string[] = ['category', 'brand', 'product'] satisfies ImagePurpose[];
+const isPurpose = (value: unknown): value is ImagePurpose =>
+  typeof value === 'string' && PURPOSES.includes(value);
 
+/** POST /api/catalog/images: a new picture, or the one that is already there with the same file. */
 export async function uploadCatalogImage(
   req: Request,
   fetcher: typeof fetch = fetch
 ): Promise<Response> {
-  const requestId = req.headers.get('x-request-id');
-  const problem = (status: number, code: string, text: string) =>
-    problemResponse(status, code, text, { requestId });
-
   const form = await req.formData().catch(() => null);
-  const file = form?.get('file');
   const usedFor = form?.get('used_for');
-  if (!(file instanceof File) || typeof usedFor !== 'string' || !PURPOSES.includes(usedFor)) {
-    return problem(400, 'IMAGE_MISSING', 'Choose an image.');
-  }
-  const wrong = imageFileProblem(file);
-  if (wrong) return problem(400, 'IMAGE_NOT_ALLOWED', wrong);
+  const sent = isPurpose(usedFor)
+    ? await sendToStorage(req, form?.get('file'), usedFor, fetcher)
+    : missing(req);
+  if (sent instanceof Response) return sent;
+  return postToMedia(req, ['uploads', sent.uploadId, 'complete'], {}, fetcher);
+}
 
-  const post = (path: string[], body: object) =>
-    forwardToBackend(
-      new Request(new URL(req.url).origin, {
-        method: 'POST',
-        headers: jsonHeaders(req.headers),
-        body: JSON.stringify(body)
-      }),
-      ['admin', 'v1', 'catalog', 'media', 'uploads', ...path],
-      { fetch: fetcher }
-    );
+/** POST /api/catalog/images/{id}/replace: another file for a picture, everywhere it is used. */
+export async function replaceCatalogImage(
+  req: Request,
+  imageId: string,
+  fetcher: typeof fetch = fetch
+): Promise<Response> {
+  const form = await req.formData().catch(() => null);
+  const version = Number(form?.get('version'));
+  const usedFor = form?.get('used_for');
+  if (!Number.isInteger(version) || version < 1 || !isPurpose(usedFor)) return missing(req);
+  const sent = await sendToStorage(req, form?.get('file'), usedFor, fetcher);
+  if (sent instanceof Response) return sent;
+  return postToMedia(req, [imageId, 'replace'], { upload_id: sent.uploadId, version }, fetcher);
+}
 
-  const started = await post([], {
-    file_name: file.name,
-    content_type: file.type,
-    size_bytes: file.size,
-    used_for: usedFor
-  });
+/** The file on the storage, not yet in the library; or the answer that says what went wrong. */
+async function sendToStorage(
+  req: Request,
+  file: FormDataEntryValue | null | undefined,
+  usedFor: ImagePurpose,
+  fetcher: typeof fetch
+): Promise<{ uploadId: string } | Response> {
+  if (!(file instanceof File)) return missing(req);
+  const wrong = imageFileProblem(file, usedFor);
+  if (wrong) return problem(req, 400, 'IMAGE_NOT_ALLOWED', wrong);
+
+  const started = await postToMedia(
+    req,
+    ['uploads'],
+    { file_name: file.name, content_type: file.type, size_bytes: file.size, used_for: usedFor },
+    fetcher
+  );
   if (!started.ok) return started;
-
-  let uploadId: string;
   try {
     const { data } = (await started.json()) as { data: UploadLink };
-    uploadId = data.id;
     const sent = await fetcher(data.url, {
       method: data.method,
       headers: data.headers,
@@ -62,11 +73,32 @@ export async function uploadCatalogImage(
     });
     await sent.body?.cancel();
     if (!sent.ok) throw new Error(`Storage answered ${sent.status}`);
+    return { uploadId: data.id };
   } catch {
-    return problem(502, 'STORAGE_UNAVAILABLE', 'The image could not be saved. Please try again.');
+    return problem(
+      req,
+      502,
+      'STORAGE_UNAVAILABLE',
+      'The image could not be saved. Please try again.'
+    );
   }
-  return post([uploadId, 'complete'], {});
 }
+
+const postToMedia = (req: Request, path: string[], body: object, fetcher: typeof fetch) =>
+  forwardToBackend(
+    new Request(new URL(req.url).origin, {
+      method: 'POST',
+      headers: jsonHeaders(req.headers),
+      body: JSON.stringify(body)
+    }),
+    ['admin', 'v1', 'catalog', 'media', ...path],
+    { fetch: fetcher }
+  );
+
+const problem = (req: Request, status: number, code: string, text: string) =>
+  problemResponse(status, code, text, { requestId: req.headers.get('x-request-id') });
+
+const missing = (req: Request) => problem(req, 400, 'IMAGE_MISSING', 'Choose an image.');
 
 /** The caller's headers, without those that describe its multipart body. */
 function jsonHeaders(headers: Headers): Headers {

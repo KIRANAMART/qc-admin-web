@@ -37,6 +37,7 @@ export function TaxClassForm({
   readOnly = false,
   canViewHistory = false,
   onReload,
+  onSaved,
   onClose
 }: {
   taxClass?: TaxClass;
@@ -45,6 +46,8 @@ export function TaxClassForm({
   readOnly?: boolean;
   canViewHistory?: boolean;
   onReload?: () => void;
+  /** The product form picks the new class at once (KAN-375). */
+  onSaved?: (taxClass: TaxClass) => void;
   onClose: () => void;
 }) {
   const create = useCreateTaxClass();
@@ -81,6 +84,7 @@ export function TaxClassForm({
         ? await update.mutateAsync({ taxClass, input })
         : await create.mutateAsync(input);
       toast.success(taxClass ? 'Changes saved' : `${saved.name} added`);
+      onSaved?.(saved);
       onClose();
     } catch (error) {
       setToConfirm(null);

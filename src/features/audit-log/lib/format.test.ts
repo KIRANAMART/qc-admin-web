@@ -79,6 +79,9 @@ describe('audit log formatting (IAM-W4)', () => {
     expect(recordLabel({ subject_type: 'tax_class', subject_id: 't1' })).toBe('Tax class · t1');
     expect(recordHref('category', 'c1')).toBe('/dashboard/catalog/categories/c1/edit');
     expect(recordHref('category', 'main')).toBeNull();
+    expect(actionLabel('product.hidden')).toEqual({ label: 'Hidden', tone: 'removed' });
+    expect(recordHref('product', 'p1')).toBe('/dashboard/catalog/products/p1');
+    expect(recordHref('image', 'i1')).toBe('/dashboard/catalog/media?image=i1');
     expect(recordHref('brand', 'b1')).toBe('/dashboard/catalog/brands/b1/edit');
     expect(recordHref('tax_class', 't1')).toBe('/dashboard/catalog/tax?class=t1');
     // The panel opens by code, the audit log only knows the id.

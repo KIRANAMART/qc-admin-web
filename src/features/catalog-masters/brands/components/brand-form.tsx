@@ -13,6 +13,7 @@ import { ChoiceCardsField, type Choice } from '../../shared/components/choice-ca
 import { FormNoticeBanner } from '../../shared/components/form-notice';
 import { ImageField } from '../../shared/components/image-field';
 import { UsedByCard } from '../../shared/components/used-by-card';
+import { usePanelGuard } from '../../shared/hooks/use-panel-guard';
 import { useSaveProblems } from '../../shared/hooks/use-save-problems';
 import { findTaken } from '../../shared/lib/find-taken';
 import { leaveGuard } from '../../shared/lib/leave-guard';
@@ -59,13 +60,18 @@ export function BrandForm({
   brand,
   canEdit,
   canViewHistory = false,
-  onReload
+  onReload,
+  onSaved,
+  onCancel
 }: {
   brand?: Brand;
   /** May open the brand that already uses a name. */
   canEdit: boolean;
   canViewHistory?: boolean;
   onReload?: () => void;
+  /** In a side panel (product form, KAN-375) the form doesn't go back to the brands list. */
+  onSaved?: (brand: Brand) => void;
+  onCancel?: () => void;
 }) {
   const router = useRouter();
   const create = useCreateBrand();
@@ -93,6 +99,7 @@ export function BrandForm({
     }
   });
   const { mayLeave, guardLink } = leaveGuard(() => form.state.isDefaultValue);
+  usePanelGuard(() => !form.state.isSubmitting && mayLeave());
 
   async function send(input: BrandInput) {
     try {
@@ -100,7 +107,8 @@ export function BrandForm({
         ? await update.mutateAsync({ brand, input })
         : await create.mutateAsync(input);
       toast.success(brand ? 'Changes saved' : `${saved.name} added`);
-      router.push(BRANDS_PATH);
+      if (onSaved) onSaved(saved);
+      else router.push(BRANDS_PATH);
     } catch (error) {
       setQuestion(null);
       problems.show(form, error);
@@ -243,7 +251,11 @@ export function BrandForm({
                 type='button'
                 variant='outline'
                 disabled={saving}
-                onClick={() => mayLeave() && router.push(BRANDS_PATH)}
+                onClick={() => {
+                  if (!mayLeave()) return;
+                  if (onCancel) onCancel();
+                  else router.push(BRANDS_PATH);
+                }}
               >
                 Cancel
               </Button>
