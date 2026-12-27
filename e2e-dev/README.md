@@ -1,4 +1,4 @@
-# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268), service areas and timings (KAN-269), vendor applications (KAN-322), vendors (KAN-323), catalog masters (KAN-380)
+# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268), service areas and timings (KAN-269), vendor applications (KAN-322), vendors (KAN-323), catalog masters (KAN-380), products and photos (KAN-381)
 
 `pnpm test:e2e:dev` runs `e2e-dev/*.spec.ts` with Playwright against the **real dev stack**:
 browser -> https://admin.<domain> (AUTH_MODE=laravel) -> Kong -> qc-backend `/admin/v1/auth`.
@@ -87,9 +87,19 @@ first and nothing in use can be deleted. Last everything is deleted on the scree
 Uses only `E2E_STAFF_*`, no mail log. The tree must be there first (once):
 `kubectl -n kiranamart-dev exec deploy/qc-backend-api -- php artisan catalog:seed-categories`.
 Leaves nothing behind (a broken run is cleaned up by the next one), but customers can see `Test Category <letters>`
-during a run. It waits once for a new minute, because of the 120 calls a minute. Pictures are not part of it: on dev they
-need the storage of KAN-381. Only this file: `pnpm test:e2e:dev catalog-masters`. Wait a minute between runs. Local run:
+during a run. It waits once for a new minute, because of the 120 calls a minute. Pictures are not part of it:
+`products` tests them. Only this file: `pnpm test:e2e:dev catalog-masters`. Wait a minute between runs. Local run:
 `E2E_CUSTOMER_API_URL=http://127.0.0.1:8001/customer/v1`.
+
+`products.spec.ts` (KAN-381): the super admin creates a product in the real form with two pack sizes and two photos (one of
+about 9 MB, one cut to a square). The queue worker makes the shop sizes 160, 480 and 1200. The pictures come from the CDN
+with a one-year cache header and `cf-cache-status: HIT`, and the CDN refuses originals and other folders. A new crop and a new
+file get new addresses. A small photo is refused, the same file is found again, and a photo in use can't be deleted.
+Uses only `E2E_STAFF_*`, no mail log. Needs `CATALOG_MEDIA_DISK=media` and a worker on queue `media` (qc-gitops
+`docs/product-photos.md`). While `CATALOG_MEDIA_URL` is empty the pictures have signed links and the CDN test is skipped.
+Deletes its product, brand and photos; a broken run is cleaned up by the next one. Only this file: `pnpm test:e2e:dev products`.
+Wait a minute between runs. Local run: the S3 server of `vendor-applications` below, backend `.env` with
+`CATALOG_MEDIA_DISK=media` and `QUEUE_CONNECTION=redis`, and `php artisan horizon`.
 
 ## Accounts (once, in the dev api pod)
 Two staff users. Passwords: 10+ chars, upper, lower, number. The first one needs a role that can
