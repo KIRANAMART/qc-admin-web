@@ -47,6 +47,17 @@ function render(search = '', permissions = ['*'], onUrlUpdate?: (e: UrlUpdateEve
 describe('AuditLogView (IAM-W4.1)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it('asks once for the last 30 days, not again with every render', async () => {
+    const sent = fakeBackend({
+      'GET /access/audit-log': { body: page(entries) },
+      'GET /access/users': { body: { data: [], meta: {} } }
+    });
+    render('?range=30d&record=u-ravi');
+    await screen.findByRole('button', { name: 'Staff user · u-ravi' });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(sent.filter(({ path }) => path === '/access/audit-log')).toHaveLength(1);
+  });
+
   it('lists entries newest first with actor, module, action, record and IP', async () => {
     fakeBackend({
       'GET /access/audit-log': { body: page(entries, 'c2') },

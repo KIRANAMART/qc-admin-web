@@ -67,7 +67,8 @@ export function timeWindow(
     case 'today':
       return { ok: true, from: `${todayInIst(now)}T00:00:00${IST_OFFSET}` };
     case '30d':
-      return { ok: true, from: new Date(now - 30 * DAY).toISOString() };
+      // A whole day, not "now": `from` is part of the query key, and a new key on every render asks without end.
+      return { ok: true, from: `${todayInIst(now - 30 * DAY)}T00:00:00${IST_OFFSET}` };
     case 'custom': {
       if (!f.from || !f.to || !DATE.test(f.from) || !DATE.test(f.to)) {
         return { ok: false, message: 'Pick a start and an end date.' };

@@ -92,6 +92,27 @@ describe('CategoryForm (CAT-W1.1)', () => {
     expect(router.push).not.toHaveBeenCalled();
   });
 
+  it('what the backend refused stays on the field until the value changes', async () => {
+    const message = 'Milk already has a sub-category called Toned milk.';
+    fakeBackend({
+      ...LIST,
+      'POST /catalog/categories': invalid([{ field: 'name', message }])
+    });
+    renderWithQuery(<CategoryCreate parentId='milk' canEdit />);
+    const name = await screen.findByLabelText(/^Name/);
+    await userEvent.type(name, 'toned milk');
+    await userEvent.click(screen.getByRole('button', { name: 'Create category' }));
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    await userEvent.click(name);
+    await userEvent.tab();
+    expect(screen.getByText(message)).toBeInTheDocument();
+    // The same value can be sent again.
+    await userEvent.click(screen.getByRole('button', { name: 'Create category' }));
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    await userEvent.type(name, ' 2');
+    expect(screen.queryByText(message)).not.toBeInTheDocument();
+  });
+
   it('edit: address locked, save off until something changes, hiding asks first', async () => {
     const sent = fakeBackend({
       ...LIST,

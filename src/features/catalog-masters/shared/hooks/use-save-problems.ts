@@ -18,6 +18,8 @@ interface FormMeta<Field extends string> {
     field: Field,
     update: (meta: AnyFieldLikeMetaBase) => AnyFieldLikeMetaBase
   ) => void;
+  getFieldValue: (field: Field) => unknown;
+  store: { subscribe: (listener: () => void) => { unsubscribe: () => void } };
 }
 
 /**
@@ -37,18 +39,33 @@ export function useSaveProblems<Field extends string>({
 }) {
   const [notice, setNotice] = useState<FormNotice | null>(null);
 
+  /**
+   * Kept under `onServer`: TanStack Form drops an `onSubmit` error as soon as the field loses the focus. The
+   * message then vanished before anyone could read it, and the form moved up under the button being clicked.
+   */
   const setError = (form: FormMeta<Field>, field: Field, message: string | undefined) =>
     form.setFieldMeta(field, (meta) => ({
       ...meta,
       isTouched: true,
-      errorMap: { ...meta.errorMap, onSubmit: message ? { message } : undefined }
+      errorMap: { ...meta.errorMap, onServer: message ? { message } : undefined }
     }));
+
+  /** The message stays until the refused value is changed. */
+  function refuse(form: FormMeta<Field>, field: Field, message: string) {
+    const refused = form.getFieldValue(field);
+    setError(form, field, message);
+    const values = form.store.subscribe(() => {
+      if (form.getFieldValue(field) === refused) return;
+      values.unsubscribe();
+      setError(form, field, undefined);
+    });
+  }
 
   /** Call before every submit: the next answer decides again, so old errors must not block it. */
   function clear(form: FormMeta<Field>) {
     setNotice(null);
     for (const field of new Set([...Object.values(fields), ...Object.values(codes)])) {
-      if (field && form.getFieldMeta(field)?.errorMap.onSubmit) setError(form, field, undefined);
+      if (field && form.getFieldMeta(field)?.errorMap.onServer) setError(form, field, undefined);
     }
   }
 
@@ -63,14 +80,14 @@ export function useSaveProblems<Field extends string>({
       for (const [name, messages] of fieldErrors) {
         const field = fields[name.split('.')[0]!];
         const text = messages[0] ?? 'Check this field';
-        if (field) setError(form, field, text);
+        if (field) refuse(form, field, text);
         else setNotice({ kind: 'problem', text, requestId: error.requestId });
       }
       return void focusFirstError(formRef.current);
     }
     const field = codes[error.code];
     if (field) {
-      setError(form, field, error.message);
+      refuse(form, field, error.message);
       return void focusFirstError(formRef.current);
     }
     if (field === null) return setNotice({ kind: 'problem', text: error.message });

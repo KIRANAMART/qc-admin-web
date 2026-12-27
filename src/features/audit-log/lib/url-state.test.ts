@@ -16,6 +16,13 @@ describe('audit log time window (IAM-W4.1)', () => {
     });
   });
 
+  it('starts the last 30 days at the beginning of an IST day', () => {
+    expect(timeWindow({ range: '30d', from: null, to: null }, NOW)).toEqual({
+      ok: true,
+      from: '2026-11-22T00:00:00+05:30'
+    });
+  });
+
   it('turns custom dates into whole IST days, at most 90', () => {
     expect(timeWindow({ range: 'custom', from: '2026-12-01', to: '2026-12-20' }, NOW)).toEqual({
       ok: true,
