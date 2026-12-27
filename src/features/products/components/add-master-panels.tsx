@@ -9,10 +9,13 @@ import type { Picked } from '../schemas/product';
 /** "Add brand" beside the product form; the new one is picked at once. */
 export function AddBrandPanel({
   open,
+  name,
   onAdded,
   onClose
 }: {
   open: boolean;
+  /** Filled in already, e.g. as a vendor wrote it. */
+  name?: string;
   onAdded: (brand: Picked) => void;
   onClose: () => void;
 }) {
@@ -24,6 +27,7 @@ export function AddBrandPanel({
       onClose={onClose}
     >
       <BrandForm
+        startName={name}
         // Opening another brand here would leave the product.
         canEdit={false}
         onSaved={({ id, name }) => {

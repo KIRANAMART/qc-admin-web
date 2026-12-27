@@ -18,5 +18,7 @@ export const productUrlState = {
   status: parseAsStringLiteral(PRODUCT_STATUSES),
   /** Only set by a link of the tax classes screen; shown as a chip. */
   tax_class: parseAsString,
+  /** Only set by "Show imported products"; shown as a chip too. */
+  import: parseAsString,
   sort: parseAsStringLiteral(PRODUCT_SORTS).withDefault('name')
 };

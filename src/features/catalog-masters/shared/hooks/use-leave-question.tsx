@@ -11,10 +11,12 @@ import { ConfirmDialog } from '@/features/stores/components/confirm-dialog';
  */
 export function useLeaveQuestion({
   isDirty,
+  title = 'Leave without saving?',
   children
 }: {
   /** Asked at that moment, so the form doesn't have to report every change. */
   isDirty: () => boolean;
+  title?: string;
   /** What is lost. */
   children: ReactNode;
 }) {
@@ -50,7 +52,7 @@ export function useLeaveQuestion({
     question: (
       <ConfirmDialog
         open={target !== null}
-        title='Leave without saving?'
+        title={title}
         confirmLabel='Leave'
         cancelLabel='Keep editing'
         destructive

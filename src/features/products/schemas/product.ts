@@ -23,6 +23,8 @@ export interface Picked {
 export interface PackSizeInput {
   /** Stays the same while rows move; images point to it. */
   key: string;
+  /** The size of a product request it was filled in from (approvals, KAN-376). */
+  requestSizeId?: string;
   /** Null until it is saved. A saved one can be hidden, not removed. */
   id: string | null;
   size: string;

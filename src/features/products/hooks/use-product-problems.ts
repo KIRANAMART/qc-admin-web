@@ -33,7 +33,13 @@ const list = <T>(value: unknown) => (Array.isArray(value) ? (value as T[]) : [])
  * Shows why a save was refused. Like use-save-problems of the masters, but this form has rows, and
  * answers that the backend names by code.
  */
-export function useProductProblems(formRef: RefObject<HTMLFormElement | null>) {
+export function useProductProblems(
+  formRef: RefObject<HTMLFormElement | null>,
+  /** Link to the product that is there already; default: "Open X". */
+  takenLink: (number: string, name: string) => { href: string; label?: string } = (number) => ({
+    href: productHref(number)
+  })
+) {
   const [notice, setNotice] = useState<FormNotice | null>(null);
   /** Fields with a message of the backend. */
   const marked = useRef<FieldName[]>([]);
@@ -67,6 +73,9 @@ export function useProductProblems(formRef: RefObject<HTMLFormElement | null>) {
             field,
             message: message ?? 'Check this field'
           }));
+    if (problems.length === 0 && error.status === 409) {
+      return setNotice({ kind: 'problem', text: error.message, requestId });
+    }
     // 403 (role changed meanwhile), 5xx...: toast with the request id.
     if (problems.length === 0) return void handleApiError(error, undefined, 'mutation');
 
@@ -85,7 +94,7 @@ export function useProductProblems(formRef: RefObject<HTMLFormElement | null>) {
           same.field === 'name'
             ? 'This product may already exist. A new size belongs there as a pack size, not as a new product.'
             : 'Another product has the same code.',
-        other: { name: same.name, href: productHref(same.number) }
+        other: { name: same.name, ...takenLink(same.number, same.name) }
       });
     }
     focusFirstProblem(formRef.current);

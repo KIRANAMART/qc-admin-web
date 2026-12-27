@@ -87,6 +87,34 @@ describe('ProductsView (CAT-W2.1)', () => {
     });
   });
 
+  it('shows only what one import saved, until the chip is taken off', async () => {
+    const sent = fakeBackend({ ...masters, [LIST]: { body: paged(sampleProducts) } });
+    show(allProductAbilities, '?import=f-31&brand=amul');
+    await table().findByRole('link', { name: 'Amul Toned Milk' });
+    const lists = () => sent.filter(({ path }) => path === '/catalog/products');
+    expect(lists().at(-1)!.search.get('import_id')).toBe('f-31');
+    // The export starts with the same filters.
+    expect(screen.getByRole('link', { name: 'Import or export' })).toHaveAttribute(
+      'href',
+      '/dashboard/catalog/import?panel=export&brand=amul'
+    );
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'Show all products, not only the imported ones'
+      })
+    );
+    await waitFor(() => expect(lists().at(-1)!.search.get('import_id')).toBeNull());
+  });
+
+  it('a list without filters links to the page of files, not into the export', async () => {
+    fakeBackend({ ...masters, [LIST]: { body: paged(sampleProducts) } });
+    show();
+    expect(await screen.findByRole('link', { name: 'Import or export' })).toHaveAttribute(
+      'href',
+      '/dashboard/catalog/import'
+    );
+  });
+
   it('comes from a tax class with a chip that can be taken off', async () => {
     const sent = fakeBackend({ ...masters, [LIST]: { body: paged(sampleProducts) } });
     show(allProductAbilities, '?tax_class=bread');

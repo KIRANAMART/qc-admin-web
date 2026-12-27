@@ -58,6 +58,7 @@ interface Question {
 /** Add and edit share this one form (CAT-W1.2). Pass `brand` to edit. */
 export function BrandForm({
   brand,
+  startName = '',
   canEdit,
   canViewHistory = false,
   onReload,
@@ -65,6 +66,8 @@ export function BrandForm({
   onCancel
 }: {
   brand?: Brand;
+  /** Name of a new brand that is known already. */
+  startName?: string;
   /** May open the brand that already uses a name. */
   canEdit: boolean;
   canViewHistory?: boolean;
@@ -83,7 +86,9 @@ export function BrandForm({
   const problems = useSaveProblems<keyof BrandInput>({ formRef, fields: SERVER_FIELDS });
   const locked = saving || problems.outdated;
 
-  const [defaultValues] = useState(() => (brand ? brandToInput(brand) : emptyBrand));
+  const [defaultValues] = useState(() =>
+    brand ? brandToInput(brand) : { ...emptyBrand, name: startName }
+  );
   const form = useAppForm({
     defaultValues,
     // Checked on submit, then on every change.

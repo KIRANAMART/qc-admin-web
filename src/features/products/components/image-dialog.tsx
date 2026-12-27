@@ -23,6 +23,7 @@ export function ImageDialog({
   imageId,
   previews,
   asked,
+  canCrop = () => true,
   onCrop,
   onClose
 }: {
@@ -30,6 +31,7 @@ export function ImageDialog({
   imageId: string | null;
   previews: Record<string, string>;
   asked: Attribute[];
+  canCrop?: (id: string) => boolean;
   onCrop: (id: string) => void;
   onClose: () => void;
 }) {
@@ -54,7 +56,7 @@ export function ImageDialog({
                 <FormPicture image={one.image} preview={previews[one.image.id]} />
               </div>
               <div className='flex flex-wrap gap-2'>
-                {one.image.status !== 'failed' && (
+                {one.image.status !== 'failed' && canCrop(one.image.id) && (
                   <Button type='button' variant='outline' onClick={() => onCrop(one.image.id)}>
                     Crop
                   </Button>

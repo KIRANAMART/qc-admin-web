@@ -7,7 +7,16 @@ import { NO_BRAND_PICKED, type Picked } from '../schemas/product';
 import { FieldShell } from './field-shell';
 
 /** The brand, or the answer "No brand". A hidden brand can't be picked, only kept. */
-export function BrandField({ disabled, onAdd }: { disabled: boolean; onAdd?: () => void }) {
+export function BrandField({
+  disabled,
+  unknown = null,
+  onAdd
+}: {
+  disabled: boolean;
+  /** What a vendor wrote, when it is not in Brands. */
+  unknown?: string | null;
+  onAdd?: () => void;
+}) {
   const field = useFieldContext<Picked | null>();
   const { brands, search, onSearch, options, message, noneFound, more } = useBrandSearch({
     hiddenOff: true
@@ -19,7 +28,28 @@ export function BrandField({ disabled, onAdd }: { disabled: boolean; onAdd?: () 
     hint: 'Loose vegetables…'
   };
   return (
-    <FieldShell label='Brand' required description='Or "No brand"'>
+    <FieldShell
+      label='Brand'
+      required
+      description={
+        unknown && value === null ? (
+          <>
+            The vendor wrote &quot;{unknown}&quot;, which is not in Brands.{' '}
+            {onAdd && (
+              <button
+                type='button'
+                className='text-foreground font-medium underline underline-offset-4'
+                onClick={onAdd}
+              >
+                Add {unknown}
+              </button>
+            )}
+          </>
+        ) : (
+          'Or "No brand"'
+        )
+      }
+    >
       {({ id, 'aria-invalid': invalid, 'aria-describedby': describedBy }) => (
         <SearchPicker
           id={id}

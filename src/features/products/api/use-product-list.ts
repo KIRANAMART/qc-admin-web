@@ -19,6 +19,7 @@ export function useProductList(params: ProductListParams) {
               brand_id: params.brandId ?? undefined,
               status: params.status ?? undefined,
               tax_class_id: params.taxClassId ?? undefined,
+              import_id: params.importId ?? undefined,
               sort: params.sort,
               direction: params.direction,
               page: params.page,

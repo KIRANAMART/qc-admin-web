@@ -8,6 +8,8 @@ export interface ProductListParams {
   brandId: string | null;
   status: ProductStatus | null;
   taxClassId: string | null;
+  /** Only the products one import saved. */
+  importId?: string | null;
   sort: ProductSort;
   direction: 'asc' | 'desc';
   page: number;

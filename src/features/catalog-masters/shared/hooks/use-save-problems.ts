@@ -6,7 +6,7 @@ import { handleApiError } from '@/lib/api/handle-api-error';
 
 export type FormNotice =
   /** A name or code is in use; `other` is the record that has it, when we know it. */
-  | { kind: 'taken'; text: string; other?: { name: string; href: string } }
+  | { kind: 'taken'; text: string; other?: { name: string; href: string; label?: string } }
   /** Someone else saved first. Nothing can be saved until the form is loaded again. */
   | { kind: 'conflict'; by: string | null }
   | { kind: 'problem'; text: string; requestId?: string };

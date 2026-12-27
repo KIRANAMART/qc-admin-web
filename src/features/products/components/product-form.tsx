@@ -19,7 +19,8 @@ import { useUpdateProduct } from '../api/use-update-product';
 import type { FormMasters } from '../hooks/use-form-masters';
 import { useFormImages } from '../hooks/use-form-images';
 import { useProductProblems } from '../hooks/use-product-problems';
-import { askedFor } from '../lib/asked-attributes';
+import type { ProductFormTask } from '../form-task';
+import { askedFor, type Asked } from '../lib/asked-attributes';
 import { focusField, focusFirstProblem } from '../lib/focus-field';
 import { hideText } from '../lib/format';
 import { productGaps } from '../lib/gaps';
@@ -45,6 +46,7 @@ import { LabelSection } from './label-section';
 import { LibraryDialog } from './library-dialog';
 import { NeededCard } from './needed-card';
 import { PackSizesSection } from './pack-sizes-section';
+import { ProductStatusBadge } from './product-status-badge';
 
 const ACTIVE: Choice<ProductStatus> = {
   value: 'active',
@@ -63,11 +65,12 @@ const WAS_ON_SALE: Choice<ProductStatus>[] = [
 
 /**
  * Add, edit and "Make a copy" share this one form (CAT-W2.2). Pass `product` to edit, `copyOf` to
- * start from another product.
+ * start from another product. `task` gives it another job: approving a product request (CAT-W3.3).
  */
 export function ProductForm({
   product,
   copyOf,
+  task,
   masters: { categories, attributes },
   abilities,
   startAt,
@@ -75,6 +78,7 @@ export function ProductForm({
 }: {
   product?: Product;
   copyOf?: Product;
+  task?: ProductFormTask;
   masters: FormMasters;
   abilities: Pick<ProductAbilities, 'canCreateBrand' | 'canCreateTax'>;
   /** Backend name of the field that gets the focus, from "Still missing: ..." links. */
@@ -84,11 +88,12 @@ export function ProductForm({
   const router = useRouter();
   const create = useCreateProduct();
   const update = useUpdateProduct();
-  const saving = create.isPending || update.isPending;
+  const [taskRuns, setTaskRuns] = useState(false);
+  const saving = create.isPending || update.isPending || taskRuns;
   const formRef = useRef<HTMLFormElement>(null);
-  const problems = useProductProblems(formRef);
-  const locked = saving || problems.outdated;
-  const canBeDraft = !product || product.status === 'draft';
+  const problems = useProductProblems(formRef, task?.takenLink);
+  const locked = saving || problems.outdated || (task?.locked ?? false);
+  const canBeDraft = !task && (!product || product.status === 'draft');
 
   const [panel, setPanel] = useState<'brand' | 'taxClass' | 'library' | null>(null);
   const [openImage, setOpenImage] = useState<string | null>(null);
@@ -97,7 +102,13 @@ export function ProductForm({
 
   const askedIn = (category: string) => askedFor(attributes, categories, category);
   const [defaultValues] = useState(() =>
-    product ? productToInput(product) : copyOf ? copyToInput(copyOf) : emptyProduct()
+    task
+      ? task.initial
+      : product
+        ? productToInput(product)
+        : copyOf
+          ? copyToInput(copyOf)
+          : emptyProduct()
   );
   const form = useAppForm({
     defaultValues,
@@ -116,8 +127,11 @@ export function ProductForm({
   const images = useFormImages(form);
   const uploading = images.uploads.busy;
   const { leave, question } = useLeaveQuestion({
-    isDirty: () => !saving && (uploading || !form.state.isDefaultValue),
-    children: `Your changes${product ? ` to ${product.name}` : ''} are lost. New images stay in the Media library.`
+    isDirty: () => !saving && !task?.locked && (uploading || !form.state.isDefaultValue),
+    title: task?.leaveTitle,
+    children:
+      task?.leaveText ??
+      `Your changes${product ? ` to ${product.name}` : ''} are lost. New images stay in the Media library.`
   });
 
   useEffect(() => {
@@ -132,6 +146,7 @@ export function ProductForm({
 
   async function send(input: ProductInput) {
     const asked = askedIn(input.category);
+    if (task) return runTask(task, input, asked);
     const body = toProductBody(input, asked);
     try {
       const saved = product
@@ -148,23 +163,41 @@ export function ProductForm({
     }
   }
 
+  async function runTask(job: ProductFormTask, input: ProductInput, asked: Asked) {
+    setTaskRuns(true);
+    try {
+      // It leaves the page, so the form stays locked.
+      await job.save(input, asked);
+    } catch (error) {
+      setTaskRuns(false);
+      if (!job.onError(error)) problems.show(form, error, asked, sentRows(input));
+    }
+  }
+
   function submit() {
     problems.clear(form);
     void form.handleSubmit();
   }
+
+  const labels = task
+    ? { submit: task.submitLabel, saving: task.savingLabel }
+    : product
+      ? { submit: 'Save changes', saving: 'Saving…' }
+      : { submit: 'Create product', saving: 'Creating…' };
 
   return (
     <form.AppForm>
       <form
         ref={formRef}
         noValidate
-        aria-label={product ? `Edit ${product.name}` : 'Add product'}
+        aria-label={task?.name ?? (product ? `Edit ${product.name}` : 'Add product')}
         className='flex max-w-6xl flex-col gap-6'
         onSubmit={(e) => {
           e.preventDefault();
           submit();
         }}
       >
+        {task?.banner}
         {problems.notice && (
           <FormNoticeBanner
             notice={problems.notice}
@@ -186,6 +219,8 @@ export function ProductForm({
             !problems.notice && (
               <NotReady
                 missing={missing}
+                before={task ? 'it can be approved' : 'customers can buy it'}
+                then={task ? 'approve' : 'save'}
                 onDraft={
                   canBeDraft && !locked && !uploading
                     ? () => {
@@ -225,6 +260,7 @@ export function ProductForm({
                         {() => (
                           <BrandField
                             disabled={locked}
+                            unknown={task?.unknownBrand}
                             onAdd={abilities.canCreateBrand ? () => setPanel('brand') : undefined}
                           />
                         )}
@@ -268,15 +304,23 @@ export function ProductForm({
                     )}
                   </div>
                   <div className='flex min-w-0 flex-col gap-5'>
-                    <form.AppField name='productStatus'>
-                      {() => (
-                        <ChoiceCardsField
-                          legend='Status'
-                          options={canBeDraft ? NOT_SOLD_YET : WAS_ON_SALE}
-                          disabled={locked}
-                        />
-                      )}
-                    </form.AppField>
+                    {task ? (
+                      <div className='flex flex-col items-start gap-1.5 text-sm'>
+                        <span className='font-medium'>Status</span>
+                        <ProductStatusBadge status='active' />
+                        <span className='text-muted-foreground'>{task.statusText}</span>
+                      </div>
+                    ) : (
+                      <form.AppField name='productStatus'>
+                        {() => (
+                          <ChoiceCardsField
+                            legend='Status'
+                            options={canBeDraft ? NOT_SOLD_YET : WAS_ON_SALE}
+                            disabled={locked}
+                          />
+                        )}
+                      </form.AppField>
+                    )}
                     <NeededCard asked={asked} />
                   </div>
                 </div>
@@ -284,7 +328,8 @@ export function ProductForm({
                 <PackSizesSection
                   asked={asked.packSize}
                   medicine={asked.medicine}
-                  isNew={!product}
+                  // The vendor's sizes come with "Packed" or "Loose".
+                  isNew={!product && !task}
                   locked={locked}
                 />
                 <ImagesSection
@@ -320,19 +365,15 @@ export function ProductForm({
                 loading={saving}
                 disabled={locked || uploading || (product !== undefined && unchanged)}
               >
-                {product
-                  ? saving
-                    ? 'Saving…'
-                    : 'Save changes'
-                  : saving
-                    ? 'Creating…'
-                    : 'Create product'}
+                {saving ? labels.saving : labels.submit}
               </Button>
               <Button
                 type='button'
                 variant='outline'
                 disabled={saving}
-                onClick={() => leave(product ? productHref(product.number) : PRODUCTS_PATH)}
+                onClick={() =>
+                  leave(task?.cancelHref ?? (product ? productHref(product.number) : PRODUCTS_PATH))
+                }
               >
                 Cancel
               </Button>
@@ -354,6 +395,7 @@ export function ProductForm({
             imageId={images.crops.current ? null : openImage}
             previews={images.previews}
             asked={askedIn(category).packSize}
+            canCrop={task?.canCrop}
             onCrop={images.crops.open}
             onClose={() => setOpenImage(null)}
           />
@@ -382,6 +424,7 @@ export function ProductForm({
       {abilities.canCreateBrand && (
         <AddBrandPanel
           open={panel === 'brand'}
+          name={task?.unknownBrand ?? undefined}
           onAdded={(brand) => form.setFieldValue('brand', brand)}
           onClose={() => setPanel(null)}
         />
@@ -411,13 +454,24 @@ export function ProductForm({
   );
 }
 
-function NotReady({ missing, onDraft }: { missing: number; onDraft?: () => void }) {
+function NotReady({
+  missing,
+  before,
+  then,
+  onDraft
+}: {
+  missing: number;
+  /** What has to wait: "customers can buy it". */
+  before: string;
+  /** save, approve */
+  then: string;
+  onDraft?: () => void;
+}) {
   return (
     <AuthBanner tone='error'>
       <p>
         <strong>
-          {missing === 1 ? '1 thing is' : `${missing} things are`} missing before customers can buy
-          it.
+          {missing === 1 ? '1 thing is' : `${missing} things are`} missing before {before}.
         </strong>{' '}
         {onDraft ? (
           <>
@@ -428,7 +482,7 @@ function NotReady({ missing, onDraft }: { missing: number; onDraft?: () => void 
             .
           </>
         ) : (
-          `Fill ${missing === 1 ? 'it' : 'them'} in to save.`
+          `Fill ${missing === 1 ? 'it' : 'them'} in to ${then}.`
         )}
       </p>
     </AuthBanner>

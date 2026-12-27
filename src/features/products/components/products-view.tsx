@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useQueryStates } from 'nuqs';
 import { useCallback, useEffect } from 'react';
 import { Button, buttonVariants } from '@kiranamart/ui-web';
+import { Icons } from '@/components/icons';
 import { EmptyPanel } from '@/components/empty-panel';
 import { FilterSelect } from '@/components/filter-select';
 import PageContainer from '@/components/layout/page-container';
@@ -15,7 +16,7 @@ import { cn } from '@/lib/utils';
 import { useProductList } from '../api/use-product-list';
 import { toTarget, useProductActions } from '../hooks/use-product-actions';
 import { PRODUCT_STATUSES, STATUS_LABELS } from '../lib/format';
-import { IMPORT_PATH, NEW_PRODUCT_PATH } from '../lib/paths';
+import { exportHref, IMPORT_PATH, NEW_PRODUCT_PATH } from '../lib/paths';
 import { PRODUCT_PAGE_SIZES, productUrlState, type ProductSort } from '../lib/url-state';
 import type { ProductAbilities, ProductListItem } from '../types';
 import { BrandFilter } from './brand-filter';
@@ -36,6 +37,7 @@ export function ProductsView({ abilities }: { abilities: ProductAbilities }) {
     brandId: url.brand,
     status: url.status,
     taxClassId: url.tax_class,
+    importId: url.import,
     sort: url.sort,
     direction: url.dir,
     page: url.page,
@@ -48,7 +50,12 @@ export function ProductsView({ abilities }: { abilities: ProductAbilities }) {
   const active = [url.category, url.brand, url.status].filter((value) => value !== null).length;
   const loaded = list.data !== undefined && !list.isPlaceholderData;
   const noneAtAll =
-    loaded && total === 0 && url.q.trim() === '' && active === 0 && url.tax_class === null;
+    loaded &&
+    total === 0 &&
+    url.q.trim() === '' &&
+    active === 0 &&
+    url.tax_class === null &&
+    url.import === null;
 
   // A shared link, or deleting the last draft of a page, can point past the end.
   const pastTheEnd = loaded && products.length === 0 && total > 0 && url.page > 1;
@@ -64,6 +71,7 @@ export function ProductsView({ abilities }: { abilities: ProductAbilities }) {
       brand: null,
       status: null,
       tax_class: null,
+      import: null,
       page: null
     });
   const onSort = (by: ProductSort) =>
@@ -136,7 +144,7 @@ export function ProductsView({ abilities }: { abilities: ProductAbilities }) {
       pageHeaderAction={
         !noneAtAll && (canCreate || canImport) ? (
           <>
-            {canImport && <ImportLink />}
+            {canImport && <ImportLink href={exportHref(url)} />}
             {canCreate && <AddProductLink label='+ Add product' />}
           </>
         ) : undefined
@@ -149,7 +157,7 @@ export function ProductsView({ abilities }: { abilities: ProductAbilities }) {
         >
           <div className='flex flex-wrap justify-center gap-2'>
             {canCreate && <AddProductLink label='Add your first product' />}
-            {canImport && <ImportLink />}
+            {canImport && <ImportLink href={IMPORT_PATH} />}
           </div>
         </EmptyPanel>
       ) : (
@@ -195,6 +203,19 @@ export function ProductsView({ abilities }: { abilities: ProductAbilities }) {
               onRemove={() => void setUrl({ tax_class: null, page: null })}
             />
           )}
+          {url.import && (
+            <Button
+              type='button'
+              variant='secondary'
+              size='sm'
+              className='self-start'
+              aria-label='Show all products, not only the imported ones'
+              onClick={() => void setUrl({ import: null, page: null })}
+            >
+              Only products of one import
+              <Icons.close className='size-3.5' aria-hidden='true' />
+            </Button>
+          )}
           {results()}
         </div>
       )}
@@ -213,8 +234,8 @@ const AddProductLink = ({ label }: { label: string }) => (
   </Link>
 );
 
-const ImportLink = () => (
-  <Link href={IMPORT_PATH} className={cn(buttonVariants({ variant: 'outline' }), 'max-md:flex-1')}>
+const ImportLink = ({ href }: { href: string }) => (
+  <Link href={href} className={cn(buttonVariants({ variant: 'outline' }), 'max-md:flex-1')}>
     Import or export
   </Link>
 );

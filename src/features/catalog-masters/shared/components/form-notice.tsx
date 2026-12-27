@@ -42,7 +42,7 @@ function Message({ notice, what, onReload, onOpenOther }: Props) {
                 onClick={onOpenOther}
                 className='font-medium underline underline-offset-4'
               >
-                Open {notice.other.name}
+                {notice.other.label ?? `Open ${notice.other.name}`}
               </Link>
             )}
           </p>
