@@ -10,7 +10,7 @@ import { priceKeys } from './keys';
 const PER_PAGE = 100;
 
 /** GET /stores: every store the admin may see, A to Z. Each has its own prices. */
-export function usePriceStores() {
+export function usePriceStores(enabled = true) {
   return useQuery({
     queryKey: priceKeys.stores,
     queryFn: async (): Promise<PriceStore[]> => {
@@ -27,6 +27,7 @@ export function usePriceStores() {
       );
       return [first, ...(await Promise.all(others))].flatMap(({ data }) => data);
     },
+    enabled,
     // The pages show their own error.
     meta: { handlesOwnErrors: true }
   });

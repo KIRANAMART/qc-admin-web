@@ -4,6 +4,8 @@ export const PRICE_HISTORY_PATH = `${PRICES_PATH}/history`;
 export const MRP_REQUESTS_PATH = `${PRICES_PATH}/mrp-requests`;
 export const PRICE_FILES_PATH = `${PRICES_PATH}/import`;
 export const FEES_PATH = `${PRICES_PATH}/fees`;
+export const COUPONS_PATH = `${PRICES_PATH}/coupons`;
+export const COUPON_REPORT_PATH = `${COUPONS_PATH}/report`;
 /** Under Finance in the menu: finance staff have no rights in Pricing. */
 export const COMMISSION_PATH = '/dashboard/finance/commission';
 export const NEW_PRICE_FILE_PATH = `${PRICE_FILES_PATH}/new`;
@@ -47,3 +49,13 @@ export const feesHref = (query: { tab?: string | null; place?: string | null }) 
 
 /** Opens the panel with the rate of one vendor, its own or the default. */
 export const vendorRateHref = (vendorId: string) => withQuery(COMMISSION_PATH, { rate: vendorId });
+
+export const couponsHref = (query: { status?: string | null } = {}) =>
+  withQuery(COUPONS_PATH, query);
+
+export const newCouponHref = (copy?: string) => withQuery(`${COUPONS_PATH}/new`, { copy });
+
+export const couponHref = (id: string) => `${COUPONS_PATH}/${encodeURIComponent(id)}/edit`;
+
+/** The orders behind one coupon. */
+export const couponUsesHref = (id: string) => withQuery(COUPON_REPORT_PATH, { coupon: id });

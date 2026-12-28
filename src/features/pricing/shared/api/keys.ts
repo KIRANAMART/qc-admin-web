@@ -1,6 +1,9 @@
 import type { RateHistoryParams } from '../../commission/api/use-rate-history';
 import type { VendorRatesParams } from '../../commission/api/use-vendor-rates';
 import type { CodHistoryParams } from '../../cod/api/use-cod-history';
+import type { CouponListParams } from '../../coupons/api/use-coupon-list';
+import type { CouponReportParams } from '../../coupons/api/use-coupon-report';
+import type { CouponUsesParams } from '../../coupons/api/use-coupon-uses';
 import type { FeeHistoryParams } from '../../fees/api/use-fee-history';
 import type { HistoryParams } from '../../history/api/use-price-history';
 import type { PriceListParams } from '../../price-list/api/use-price-list';
@@ -41,5 +44,14 @@ export const priceKeys = {
   vendorRates: (params: VendorRatesParams) =>
     ['pricing', 'commission', 'vendor-rates', params] as const,
   vendorRate: (vendorId: string) => ['pricing', 'commission', 'vendor-rate', vendorId] as const,
-  rateHistory: (params: RateHistoryParams) => ['pricing', 'commission', 'history', params] as const
+  rateHistory: (params: RateHistoryParams) => ['pricing', 'commission', 'history', params] as const,
+  coupons: ['pricing', 'coupons'] as const,
+  couponList: (params: CouponListParams) => ['pricing', 'coupons', 'list', params] as const,
+  coupon: (id: string) => ['pricing', 'coupons', 'one', id] as const,
+  couponHistory: (id: string, cursor?: string) =>
+    ['pricing', 'coupons', 'history', id, cursor] as const,
+  couponReport: (params: CouponReportParams) => ['pricing', 'coupons', 'report', params] as const,
+  couponUses: (params: CouponUsesParams) => ['pricing', 'coupons', 'uses', params] as const,
+  /** Apart from the others: never asked again behind an open form. */
+  couponForEdit: (id: string) => ['pricing', 'coupon-for-edit', id] as const
 };

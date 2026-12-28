@@ -16,6 +16,7 @@ export function ConfirmDialog({
   open,
   title,
   children,
+  details,
   confirmLabel,
   cancelLabel = 'Cancel',
   destructive = false,
@@ -26,6 +27,8 @@ export function ConfirmDialog({
   open: boolean;
   title: string;
   children: ReactNode;
+  /** Below the question: a list or a box, which can't be part of its text. */
+  details?: ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
   destructive?: boolean;
@@ -40,6 +43,7 @@ export function ConfirmDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{children}</DialogDescription>
         </DialogHeader>
+        {details}
         <DialogFooter>
           <Button type='button' variant='outline' disabled={saving} onClick={onCancel}>
             {cancelLabel}

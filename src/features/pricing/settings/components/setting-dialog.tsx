@@ -21,6 +21,8 @@ export function SettingDialog({
   title,
   intro,
   confirmLabel,
+  savingLabel = 'Saving…',
+  notePlaceholder = 'Why, for example higher rider cost',
   destructive = false,
   saving,
   onConfirm,
@@ -31,6 +33,8 @@ export function SettingDialog({
   /** Read out with the title. */
   intro: ReactNode;
   confirmLabel: string;
+  savingLabel?: string;
+  notePlaceholder?: string;
   destructive?: boolean;
   saving: boolean;
   onConfirm: (note: string | null) => void;
@@ -55,7 +59,7 @@ export function SettingDialog({
             maxLength={NOTE_MAX}
             disabled={saving}
             autoComplete='off'
-            placeholder='Why, for example higher rider cost'
+            placeholder={notePlaceholder}
             aria-describedby={`${id}-help`}
             onChange={(e) => setNote(e.target.value)}
           />
@@ -71,7 +75,7 @@ export function SettingDialog({
             loading={saving}
             onClick={() => onConfirm(toNote(note))}
           >
-            {saving ? 'Saving…' : confirmLabel}
+            {saving ? savingLabel : confirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

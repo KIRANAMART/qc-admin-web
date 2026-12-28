@@ -141,6 +141,8 @@ export const ACTION_FILTERS: { value: string; label: string }[] = [
   { value: 'charges.*', label: 'All small cart and handling fee changes' },
   { value: 'cod.*', label: 'All cash on delivery changes' },
   { value: 'commission.*', label: 'All commission changes' },
+  { value: 'coupon.*', label: 'All coupon changes' },
+  { value: 'coupon.switched_off', label: 'Coupon switched off' },
   { value: 'vendor_application.*', label: 'All vendor application events' },
   { value: 'vendor_application.approved', label: 'Vendor application approved' },
   { value: 'vendor_application.rejected', label: 'Vendor application rejected' },
@@ -182,6 +184,7 @@ const SUBJECTS: Record<string, string> = {
   fee_config: 'Fees of a place',
   commission_rate: 'Commission rate',
   cod_setting: 'Cash on delivery setting',
+  coupon: 'Coupon',
   pack_size: 'Pack size'
 };
 

@@ -1,6 +1,6 @@
 import type { SessionUser } from '@/lib/auth/types';
 import { can } from '@/lib/rbac/can';
-import type { CommissionAbilities, PricingAbilities } from '../../types';
+import type { CommissionAbilities, CouponAbilities, PricingAbilities } from '../../types';
 
 export const SET_PRICE_PERMISSION = 'pricing.price-list.edit';
 export const DECIDE_MRP_PERMISSION = 'catalog.products.edit';
@@ -41,5 +41,22 @@ export function commissionAbilities({
     canViewVendors: can(permissions, 'partners.vendors.view'),
     canViewApplications: can(permissions, 'partners.onboarding.view'),
     canFilterCities: can(permissions, 'stores.cities.view')
+  };
+}
+
+export const CREATE_COUPON_PERMISSION = 'pricing.coupons.create';
+
+export function couponAbilities({
+  permissions,
+  scopeLevel
+}: Pick<SessionUser, 'permissions' | 'scopeLevel'>): CouponAbilities {
+  return {
+    canCreate: can(permissions, CREATE_COUPON_PERMISSION),
+    canEdit: can(permissions, 'pricing.coupons.edit'),
+    canDelete: can(permissions, 'pricing.coupons.delete'),
+    allCities: scopeLevel === 'platform',
+    wholeCities: scopeLevel !== 'stores',
+    canViewStores: can(permissions, 'stores.list.view'),
+    canOpenOrders: can(permissions, 'orders.detail')
   };
 }

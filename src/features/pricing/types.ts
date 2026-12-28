@@ -103,3 +103,29 @@ export interface PricingAbilities {
   canViewBrands: boolean;
   canViewProducts: boolean;
 }
+
+/** Coupons (KAN-447). */
+export type Coupon = Schemas['CouponResource'];
+export type CouponBody = Schemas['CouponRequest'];
+export type CouponUpdate = Schemas['UpdateCouponRequest'];
+export type CouponStatus = Schemas['CouponStatus'];
+export type CouponTab = Schemas['CouponTab'];
+export type CouponChange = Schemas['CouponChangeResource'];
+export type CouponValues = Schemas['CouponValuesResource'];
+export type CouponUsage = Schemas['CouponUsageResource'];
+export type UsageNumbers = Schemas['UsageNumbersResource'];
+export type CouponUse = Schemas['CouponUseResource'];
+export type CouponUseStatus = Schemas['CouponUseStatus'];
+
+export interface CouponAbilities {
+  canCreate: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+  /** Only they add and change coupons for all cities. */
+  allCities: boolean;
+  /** A whole city can be picked; staff of single stores pick stores only. */
+  wholeCities: boolean;
+  /** Needed to pick a city or store. */
+  canViewStores: boolean;
+  canOpenOrders: boolean;
+}
