@@ -36,6 +36,8 @@ const VERBS: Record<string, { label: string; tone: ActionTone }> = {
   started: { label: 'Started', tone: 'updated' },
   stopped: { label: 'Stopped', tone: 'warning' },
   finished: { label: 'Finished', tone: 'created' },
+  // Prices (KAN-445)
+  cost_changed: { label: 'Buying cost changed', tone: 'updated' },
   // Vendor applications (KAN-318)
   viewed: { label: 'Viewed', tone: 'neutral' },
   document_opened: { label: 'File opened', tone: 'neutral' },
@@ -130,6 +132,11 @@ export const ACTION_FILTERS: { value: string; label: string }[] = [
   { value: 'brand.*', label: 'All brand changes' },
   { value: 'attribute.*', label: 'All attribute changes' },
   { value: 'tax_class.*', label: 'All tax class changes' },
+  { value: 'price.cost_changed', label: 'Buying cost changed' },
+  { value: 'rule.*', label: 'All price rule changes' },
+  { value: 'limit.*', label: 'All changes of vendor limits' },
+  { value: 'price_file.*', label: 'All price files' },
+  { value: 'mrp_request.*', label: 'All MRP request events' },
   { value: 'vendor_application.*', label: 'All vendor application events' },
   { value: 'vendor_application.approved', label: 'Vendor application approved' },
   { value: 'vendor_application.rejected', label: 'Vendor application rejected' },
@@ -163,7 +170,12 @@ const SUBJECTS: Record<string, string> = {
   category: 'Category',
   brand: 'Brand',
   attribute: 'Attribute',
-  tax_class: 'Tax class'
+  tax_class: 'Tax class',
+  price_rule: 'Price rule',
+  price_limit: 'Limit for vendors',
+  price_file: 'Price file',
+  mrp_request: 'MRP request',
+  pack_size: 'Pack size'
 };
 
 export const subjectLabel = (type: string) => SUBJECTS[type] ?? humanize(type);

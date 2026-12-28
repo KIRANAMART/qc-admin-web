@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_ADMIN } from '../playwright.config';
+import { adminCookies } from './helpers/admin-session';
 
 // KAN-167 (IAM-F4): audit log list, URL filters and the entry drawer against a faked /admin/v1.
 // Super admin signs in with the mobile number so the email's login limit isn't shared.
@@ -49,6 +50,7 @@ async function login(page: Page, identifier: string) {
 }
 
 test('super admin filters the audit log and shares an open entry (IAM-W4.1, W4.2)', async ({
+  browser,
   page
 }) => {
   const queries: URLSearchParams[] = [];
@@ -63,7 +65,7 @@ test('super admin filters the audit log and shares an open entry (IAM-W4.1, W4.2
     route.fulfill({ json: { data: changed } })
   );
 
-  await login(page, E2E_ADMIN.phone);
+  await page.context().addCookies(await adminCookies(browser));
   await page.goto('/dashboard/access/audit');
   await expect(page.getByRole('heading', { name: 'Audit log' })).toBeVisible();
   const table = page.getByRole('table', { name: 'Audit log' });

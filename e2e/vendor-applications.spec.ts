@@ -1,5 +1,6 @@
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { E2E_ADMIN } from '../playwright.config';
+import { adminCookies } from './helpers/admin-session';
 import {
   allOk,
   application,
@@ -91,16 +92,7 @@ const darkPixels = (page: Page) =>
   });
 
 test.describe('super admin', () => {
-  // One sign-in for both tests: the suite is close to the limit of 5 a minute per account.
-  test.describe.configure({ mode: 'serial' });
-  let cookies: Awaited<ReturnType<BrowserContext['cookies']>>;
-  test.beforeAll(async ({ browser }) => {
-    const page = await browser.newPage();
-    await login(page, E2E_ADMIN.phone);
-    cookies = await page.context().cookies();
-    await page.close();
-  });
-  test.beforeEach(({ context }) => context.addCookies(cookies));
+  test.beforeEach(async ({ browser, context }) => context.addCookies(await adminCookies(browser)));
 
   test('admin checks the files, asks for changes, and approves (VND-W1.1, W1.2)', async ({
     page

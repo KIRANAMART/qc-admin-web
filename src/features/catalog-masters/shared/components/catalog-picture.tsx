@@ -8,7 +8,8 @@ export function CatalogPicture({
   name,
   className
 }: {
-  image: CatalogImage | null;
+  /** Pricing has only the addresses, not the whole library image. */
+  image: Pick<CatalogImage, 'sizes'> | null;
   name: string;
   className?: string;
 }) {

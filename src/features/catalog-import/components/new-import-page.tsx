@@ -4,16 +4,15 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@kiranamart/ui-web';
 import PageContainer from '@/components/layout/page-container';
-import { Progress } from '@/components/ui/progress';
 import { AuthBanner } from '@/features/auth/components/auth-banner';
-import { countOf } from '@/features/catalog-masters/shared/lib/format';
 import { useWarnBeforeUnload } from '@/features/media/hooks/use-warn-before-unload';
 import { IMPORT_PATH } from '@/features/products/lib/paths';
 import { useImportUpload } from '../hooks/use-import-upload';
-import { columnsProblem, fileSize, openCsv, type CsvFile } from '../lib/csv-file';
+import { columnsProblem, openCsv, type CsvFile } from '../lib/csv-file';
 import { MODES } from '../lib/modes';
 import { importHref } from '../lib/paths';
 import type { ImportMode } from '../types';
+import { ChosenFile } from './chosen-file';
 import { FileDropZone } from './file-drop-zone';
 import { ImportSteps } from './import-steps';
 import { ImportTips } from './import-tips';
@@ -43,7 +42,6 @@ export function NewImportPage() {
 
   const missing = chosen && columnsProblem(chosen, mode);
   const problem = wrongFile ?? (missing ? { name: chosen.file.name, text: missing } : null);
-  const percent = Math.round((upload.progress ?? 0) * 100);
 
   return (
     <PageContainer pageTitle='New import' pageDescription='Nothing is saved before you say so.'>
@@ -55,29 +53,12 @@ export function NewImportPage() {
           </AuthBanner>
         )}
         {chosen ? (
-          <div className='flex flex-col gap-3 rounded-lg border p-4'>
-            <div className='flex items-center justify-between gap-3'>
-              <span className='flex min-w-0 flex-col'>
-                <strong className='break-all'>{chosen.file.name}</strong>
-                <span className='text-muted-foreground text-sm'>
-                  {countOf(chosen.rows, 'row')}, {fileSize(chosen.file.size)}
-                </span>
-              </span>
-              <Button
-                type='button'
-                variant='outline'
-                onClick={() => (sending ? upload.cancel() : setChosen(null))}
-              >
-                {sending ? 'Cancel upload' : 'Remove'}
-              </Button>
-            </div>
-            {sending && (
-              <div role='status' className='flex flex-col gap-1.5 text-sm'>
-                <Progress value={percent} aria-label='Uploading' />
-                {percent < 100 ? `Uploading, ${percent}%` : 'Reading the file…'}
-              </div>
-            )}
-          </div>
+          <ChosenFile
+            chosen={chosen}
+            progress={upload.progress}
+            onCancel={upload.cancel}
+            onRemove={() => setChosen(null)}
+          />
         ) : (
           <FileDropZone onFile={(file) => void choose(file)} />
         )}
