@@ -5,6 +5,7 @@ import {
   actorLabel,
   changeKind,
   describeUserAgent,
+  fieldLabel,
   formatValue,
   formatWhen,
   formatWhenFull,
@@ -60,6 +61,22 @@ describe('audit log formatting (IAM-W4)', () => {
     expect(formatValue(null)).toBe('-');
     expect(formatValue(['a', 'b'])).toBe('a, b');
     expect(formatValue(true)).toBe('Yes');
+  });
+
+  it('shows money in rupees and the steps of a fee in words (KAN-450)', () => {
+    expect(fieldLabel('handling_fee_paise')).toBe('Handling fee');
+    expect(formatValue(500, 'handling_fee_paise')).toBe('₹5');
+    expect(formatValue(8450, 'new_price_paise')).toBe('₹84.50');
+    expect(formatValue(200_000, 'max_order_paise')).toBe('₹2,000');
+    expect(formatValue(null, 'free_from_paise')).toBe('-');
+    expect(formatValue(500, 'max_quantity')).toBe('500');
+    const steps = [
+      { from_paise: 0, fee_paise: 3100 },
+      { from_paise: 9900, fee_paise: 1500 }
+    ];
+    expect(fieldLabel('slabs')).toBe('Steps');
+    expect(formatValue(steps, 'slabs')).toBe('₹31 from ₹0, ₹15 from ₹99');
+    expect(formatValue({ a: 1 }, 'other')).toBe('{"a":1}');
   });
 
   it('tells created, removed and updated changes apart', () => {

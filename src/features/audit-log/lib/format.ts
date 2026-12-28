@@ -238,17 +238,40 @@ export const formatWhenFull = (iso: string) => `${full.format(new Date(iso))} IS
 
 export const REDACTED = '[redacted]';
 
-/** One before/after value as text. Secrets are never stored, only "changed" (IAM-W4.2). */
-export function formatValue(value: unknown): string {
+const MONEY = /_paise$/;
+const rupees = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  minimumFractionDigits: 2,
+  trailingZeroDisplay: 'stripIfInteger'
+});
+
+/** A step of the delivery fee (KAN-442). */
+const isFeeStep = (value: object): value is { from_paise: number; fee_paise: number } =>
+  'from_paise' in value && 'fee_paise' in value;
+
+/**
+ * One before/after value as text. Secrets are never stored, only "changed" (IAM-W4.2). The name of the field
+ * tells which numbers are money: 3100 in `handling_fee_paise` is "₹31".
+ */
+export function formatValue(value: unknown, field = ''): string {
   if (value === null || value === undefined || value === '') return '-';
   if (value === REDACTED) return 'Changed (hidden)';
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-  if (Array.isArray(value)) return value.length === 0 ? 'None' : value.map(formatValue).join(', ');
-  if (typeof value === 'object') return JSON.stringify(value);
+  if (typeof value === 'number' && MONEY.test(field)) return rupees.format(value / 100);
+  if (Array.isArray(value))
+    return value.length === 0 ? 'None' : value.map((one) => formatValue(one, field)).join(', ');
+  if (typeof value === 'object') {
+    return isFeeStep(value)
+      ? `${rupees.format(value.fee_paise / 100)} from ${rupees.format(value.from_paise / 100)}`
+      : JSON.stringify(value);
+  }
   return String(value);
 }
 
-export const fieldLabel = humanize;
+/** "handling_fee_paise" -> "Handling fee": the value has the currency. */
+export const fieldLabel = (field: string) =>
+  field === 'slabs' ? 'Steps' : humanize(field.replace(MONEY, ''));
 
 export type ChangeKind = 'created' | 'removed' | 'updated' | 'none';
 

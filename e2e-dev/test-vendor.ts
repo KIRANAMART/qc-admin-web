@@ -1,8 +1,8 @@
 // What a test vendor needs on the admin side (KAN-322, KAN-323): a test city, KYC files, an approval.
-import { expect, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import { smallPdf } from '../e2e/helpers/small-pdf';
 import { call } from './admin';
-import type { KycFile, VendorApplicant } from './vendor-applicant';
+import { newShop, VendorApplicant, type KycFile } from './vendor-applicant';
 
 /** Coming soon and at sea, so no customer can order there. Made once. */
 export const CITY = {
@@ -82,4 +82,25 @@ export async function approveApplication(page: Page, applicant: VendorApplicant)
   const vendors = await call(page, 'GET', `/partners/vendors?search=${search}`);
   expect(vendors.body.data).toHaveLength(1);
   return vendors.body.data[0].id;
+}
+
+export interface TestVendor {
+  id: string;
+  name: string;
+}
+
+/** A vendor of an earlier run, else a new one. For tests that only need some vendor (KAN-450). */
+export async function activeTestVendor(
+  page: Page,
+  request: APIRequestContext
+): Promise<TestVendor> {
+  const { body } = await call(page, 'GET', '/partners/vendors?status=active&search=Test%20Vendor');
+  const found = (body.data as { id: string; shop_name: string }[]).find(({ shop_name: name }) =>
+    name.startsWith('Test Vendor ')
+  );
+  if (found) return { id: found.id, name: found.shop_name };
+  const shop = newShop();
+  const applicant = new VendorApplicant(request, shop);
+  await sendApplication(page, applicant);
+  return { id: await approveApplication(page, applicant), name: shop.shopName };
 }

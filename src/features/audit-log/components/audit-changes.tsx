@@ -68,11 +68,13 @@ export function AuditChanges({
                 {fieldLabel(field)}
               </th>
               {showBefore && (
-                <td className='text-muted-foreground px-2 py-1.5 break-words'>
-                  {formatValue(change.from)}
+                <td className='text-muted-foreground px-2 py-1.5 wrap-anywhere'>
+                  {formatValue(change.from, field)}
                 </td>
               )}
-              {showAfter && <td className='px-2 py-1.5 break-words'>{formatValue(change.to)}</td>}
+              {showAfter && (
+                <td className='px-2 py-1.5 wrap-anywhere'>{formatValue(change.to, field)}</td>
+              )}
             </tr>
           ))}
         </tbody>
@@ -82,9 +84,11 @@ export function AuditChanges({
           <li key={field} className='flex flex-col gap-0.5 rounded-md border p-2 text-sm'>
             <span className='font-medium'>{fieldLabel(field)}</span>
             {showBefore && (
-              <span className='text-muted-foreground'>Before: {formatValue(change.from)}</span>
+              <span className='text-muted-foreground'>
+                Before: {formatValue(change.from, field)}
+              </span>
             )}
-            {showAfter && <span>After: {formatValue(change.to)}</span>}
+            {showAfter && <span>After: {formatValue(change.to, field)}</span>}
           </li>
         ))}
       </ul>

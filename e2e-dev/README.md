@@ -1,4 +1,4 @@
-# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268), service areas and timings (KAN-269), vendor applications (KAN-322), vendors (KAN-323), catalog masters (KAN-380), products and photos (KAN-381), prices (KAN-449)
+# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268), service areas and timings (KAN-269), vendor applications (KAN-322), vendors (KAN-323), catalog masters (KAN-380), products and photos (KAN-381), prices (KAN-449), fees and commission (KAN-450)
 
 `pnpm test:e2e:dev` runs `e2e-dev/*.spec.ts` with Playwright against the **real dev stack**:
 browser -> https://admin.<domain> (AUTH_MODE=laravel) -> Kong -> qc-backend `/admin/v1/auth`.
@@ -127,6 +127,15 @@ two stores of `service-areas`, so don't run both at once. The product `Price Tes
 and hidden after a run; the 25 draft products with the 500 SKUs are deleted. Takes about 1.5 minutes; wait a minute between runs.
 Only this file: `pnpm test:e2e:dev pricing`. Local run: `E2E_SHOP_URL=http://localhost:3200` and the customer web on that port.
 
+`fees.spec.ts` (KAN-450): the super admin gives the store `Area Test Main` its own delivery fee and changes it. The bill of customers
+there must have it within a minute, with nothing restarted; the audit log and the change history must name the staff user. Then small
+cart and handling fees of the city, a save after somebody else's, removing the own fees, a cash limit of the city, and a commission
+rate of a test vendor. It never touches a default, so real customers and vendors notice nothing. The test with goods in the cart is
+**skipped until stock (KAN-84) exists**, it uses the product of `pricing`. Uses `E2E_STAFF_*`, the two stores of `service-areas` (don't
+run them at once) and a `Test Vendor <letters>` of an earlier run; without one it registers a new one, which needs what
+`vendor-applications` needs. The product needs what `pricing` needs. Removes its settings at the end, but the lines in the history
+and the audit log stay. Takes about 20 seconds; wait a minute between runs. Only this file: `pnpm test:e2e:dev fees`.
+
 ## Accounts (once, in the dev api pod)
 Two staff users. Passwords: 10+ chars, upper, lower, number. The first one needs a role that can
 open /dashboard/overview: `--role=super_admin` once IAM-B3 (KAN-160) is merged (before that, drop the flag).
@@ -158,7 +167,7 @@ pnpm test:e2e:dev            # report: playwright-report-dev/index.html
 | `E2E_MAIL_LOG_CMD` | `kubectl -n kiranamart-dev logs deploy/qc-backend-worker --since=5m --tail=2000` | prints the mail log (MAIL_MAILER=log) |
 | `E2E_SMS_LOG_CMD` | `kubectl -n kiranamart-dev logs deploy/qc-backend-api --since=5m --tail=5000` | prints the SMS log (SMS_DRIVER=log), KAN-322 |
 | `E2E_VENDOR_API_URL` | `https://api.130-210-93-66.sslip.io/vendor/v1` | where the test vendor registers, KAN-322 |
-| `E2E_CUSTOMER_API_URL` | `https://api.130-210-93-66.sslip.io/customer/v1` | the public serviceability check (KAN-269) and category tree (KAN-380) |
+| `E2E_CUSTOMER_API_URL` | `https://api.130-210-93-66.sslip.io/customer/v1` | the public serviceability check (KAN-269), category tree (KAN-380) and bill (KAN-450) |
 | `E2E_SHOP_URL` | `https://shop.130-210-93-66.sslip.io` | the shop, where customers must see a new price (KAN-449) |
 | `E2E_RESET_LINK` | - | once Brevo sends real emails: paste the reset link from the inbox instead of reading the log |
 
