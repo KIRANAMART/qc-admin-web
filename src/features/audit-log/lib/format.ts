@@ -47,6 +47,12 @@ const VERBS: Record<string, { label: string; tone: ActionTone }> = {
   cancelled: { label: 'Cancelled', tone: 'removed' },
   reorder_level_changed: { label: 'Reorder level changed', tone: 'updated' },
   stopped_keeping: { label: 'Not kept any more', tone: 'removed' },
+  // Buying and receiving goods (KAN-505)
+  edited: { label: 'Edited', tone: 'updated' },
+  approval_asked: { label: 'Approval asked', tone: 'warning' },
+  sent_back: { label: 'Sent back', tone: 'warning' },
+  thrown_away: { label: 'Thrown away', tone: 'removed' },
+  corrected: { label: 'Corrected', tone: 'updated' },
   // Vendor applications (KAN-318)
   viewed: { label: 'Viewed', tone: 'neutral' },
   document_opened: { label: 'File opened', tone: 'neutral' },
@@ -158,6 +164,13 @@ export const ACTION_FILTERS: { value: string; label: string }[] = [
   { value: 'count.approved_own', label: 'Own stock count approved' },
   { value: 'stock.reorder_level_changed', label: 'Reorder level changed' },
   { value: 'stock.stopped_keeping', label: 'Product not kept any more' },
+  { value: 'supplier.*', label: 'All supplier changes' },
+  { value: 'purchase_order.*', label: 'All purchase order events' },
+  { value: 'purchase_order.sent', label: 'Purchase order sent' },
+  { value: 'purchase_order.cancelled', label: 'Purchase order cancelled' },
+  { value: 'receipt.*', label: 'All goods inward events' },
+  { value: 'receipt.finished', label: 'Goods inward finished' },
+  { value: 'batch.corrected', label: 'Batch corrected' },
   { value: 'vendor_application.*', label: 'All vendor application events' },
   { value: 'vendor_application.approved', label: 'Vendor application approved' },
   { value: 'vendor_application.rejected', label: 'Vendor application rejected' },
@@ -203,7 +216,11 @@ const SUBJECTS: Record<string, string> = {
   pack_size: 'Pack size',
   stock_item: 'Stock of a product',
   stock_adjustment: 'Stock adjustment',
-  stock_count: 'Stock count'
+  stock_count: 'Stock count',
+  supplier: 'Supplier',
+  purchase_order: 'Purchase order',
+  goods_receipt: 'Goods inward',
+  stock_batch: 'Batch'
 };
 
 export const subjectLabel = (type: string) => SUBJECTS[type] ?? humanize(type);

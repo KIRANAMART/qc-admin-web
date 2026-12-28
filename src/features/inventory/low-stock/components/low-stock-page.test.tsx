@@ -50,8 +50,8 @@ function open(
 const table = async () => within(await screen.findByRole('table', { name: 'Low stock' }));
 
 describe('LowStockPage (INV-W1.4)', () => {
-  it('lists what runs out; without purchase orders there is nothing to tick', async () => {
-    open();
+  it('lists what runs out; who may not order has nothing to tick', async () => {
+    open('?store=BLR-01', { canOrder: false });
     const rows = await table();
     const onions = within(await rows.findByRole('row', { name: /Onion/ }));
     expect(onions.getByText('Out of stock')).toBeVisible();
@@ -78,10 +78,10 @@ describe('LowStockPage (INV-W1.4)', () => {
     expect(screen.queryByText(/no reorder level/)).toBeNull();
   });
 
-  it('starts a purchase order for one store, once KAN-505 allows it', async () => {
+  it('starts a purchase order for one store', async () => {
     open(
       '?store=all',
-      { canOrder: true },
+      {},
       {
         [`GET ${LOW}`]: {
           body: lowStockPage([lowStockLine(), lowStockLine(stockItem({ id: 'w1' }, whitefield))])

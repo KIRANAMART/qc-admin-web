@@ -29,8 +29,9 @@ export const mayAllStock: InventoryAbilities = {
   canViewMovements: true,
   canViewBatches: true,
   canViewLowStock: true,
-  canOrder: false,
+  canOrder: true,
   canOpenOrders: true,
+  canOpenReceipts: true,
   wholeCities: true,
   canViewCategories: true,
   canViewBrands: true

@@ -1,4 +1,4 @@
-import { adjustmentsHref, countHref, orderHref } from '../../shared/lib/paths';
+import { adjustmentsHref, countHref, orderHref, receiptHref } from '../../shared/lib/paths';
 import type { InventoryAbilities, Movement, MovementType } from '../../types';
 
 export const MOVEMENT_TYPES = [
@@ -37,7 +37,7 @@ const REFERENCE_LABELS: Record<string, string> = {
 export const referenceLabel = ({ type }: Movement['reference']) =>
   REFERENCE_LABELS[type] ?? 'Belongs to';
 
-/** Null when there is no page for it, or the person may not open it. Goods inward gets its page with KAN-505. */
+/** Null when there is no page for it, or the person may not open it. */
 export function referenceHref(
   { type, id, number }: Movement['reference'],
   abilities: InventoryAbilities
@@ -47,6 +47,8 @@ export function referenceHref(
       return abilities.canViewAdjustments ? adjustmentsHref({ id: number }) : null;
     case 'count':
       return abilities.canViewCounts ? countHref(number) : null;
+    case 'receipt':
+      return abilities.canOpenReceipts ? receiptHref(number) : null;
     case 'order':
       return abilities.canOpenOrders ? orderHref(id) : null;
     default:

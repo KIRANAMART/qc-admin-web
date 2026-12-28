@@ -44,8 +44,10 @@ describe('LedgerPage (INV-W1.5)', () => {
       'href',
       '/dashboard/inventory/audits/SC-000012'
     );
-    // Goods inward gets its page with KAN-505.
-    expect(rows.queryByRole('link', { name: 'GRN-000081' })).toBeNull();
+    expect(rows.getByRole('link', { name: 'GRN-000081' })).toHaveAttribute(
+      'href',
+      '/dashboard/inventory/inward/GRN-000081'
+    );
     expect(rows.getByText(/Approved by Ravi Kumar/)).toBeVisible();
     expect(asked().get('store_id')).toBe('s1');
   });

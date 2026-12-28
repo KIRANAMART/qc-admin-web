@@ -656,3 +656,36 @@ body {
     -webkit-text-fill-color: currentColor;
   }
 }
+
+/* Lists for the shelf and finished deliveries: only the page, on as many sheets as it needs. */
+@media print {
+  [data-slot='sidebar'],
+  [data-slot^='infobar']:not([data-slot='infobar-wrapper']),
+  [data-slot='sidebar-inset'] > header {
+    display: none;
+  }
+  html,
+  body,
+  [data-slot='sidebar-wrapper'],
+  [data-slot='sidebar-inset'],
+  [data-slot='sidebar-inset'] > div,
+  [data-slot='page-scroller'] {
+    display: block;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+  /* Nothing can be scrolled on paper, so every column has to fit. */
+  [data-slot='table-container'] {
+    overflow: visible;
+  }
+  [data-slot='table-head'],
+  [data-slot='table-cell'] {
+    white-space: normal;
+    font-size: 9pt;
+  }
+}

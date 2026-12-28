@@ -30,8 +30,8 @@ export function ListFilters({
   active: number;
   onSearch: (search: string) => void;
   onClear: () => void;
-  /** The selects; on a phone they get a class for the full width. */
-  children: (className?: string) => ReactNode;
+  /** The selects; on a phone they get a class for the full width. Without them it is only a search. */
+  children?: (className?: string) => ReactNode;
 }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [text, setText] = useSearchText(search, onSearch);
@@ -49,17 +49,29 @@ export function ListFilters({
     </Button>
   );
 
+  const input = (
+    <Input
+      type='search'
+      aria-label={`Search ${what}`}
+      placeholder={placeholder}
+      maxLength={60}
+      className='min-w-0 flex-1 md:min-w-64'
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+    />
+  );
+  if (!children) {
+    return (
+      <div className='flex flex-wrap gap-2'>
+        {input}
+        {clearButton}
+      </div>
+    );
+  }
+
   return (
     <div className='flex flex-wrap gap-2'>
-      <Input
-        type='search'
-        aria-label={`Search ${what}`}
-        placeholder={placeholder}
-        maxLength={60}
-        className='min-w-0 flex-1 md:min-w-64'
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-      />
+      {input}
       <div className='hidden flex-wrap gap-2 md:flex'>
         {children()}
         {clearButton}

@@ -141,7 +141,7 @@ export const adminModules: AdminModule[] = [
   ]),
   mod('M05', 'inventory', 'Inventory', 'inventory', [
     ['M05.1', 'overview', 'Stock Overview', 'page', 'R1', '/dashboard/inventory'],
-    ['M05.2', 'inward', 'Stock Inward (GRN)', 'page', 'R1', '/dashboard/inventory/inward'],
+    ['M05.2', 'inward', 'Goods Inward', 'page', 'R1', '/dashboard/inventory/inward'],
     ['M05.3', 'batches', 'Batches and Expiry', 'page', 'R1', '/dashboard/inventory/batches'],
     ['M05.4', 'adjustments', 'Stock Adjustment', 'page', 'R1', '/dashboard/inventory/adjustments'],
     ['M05.5', 'ledger', 'Movement Ledger', 'page', 'R1', '/dashboard/inventory/ledger'],
@@ -153,11 +153,10 @@ export const adminModules: AdminModule[] = [
       'purchase-orders',
       'Purchase Orders',
       'page',
-      'R2',
+      'R1',
       '/dashboard/inventory/purchase-orders'
     ],
-    // Its pages come with KAN-505, together with the purchase orders.
-    ['M05.10', 'suppliers', 'Suppliers', 'page', 'R2', '/dashboard/inventory/suppliers']
+    ['M05.10', 'suppliers', 'Suppliers', 'page', 'R1', '/dashboard/inventory/suppliers']
   ]),
   mod('M06', 'stores', 'Stores', 'stores', [
     ['M06.1', 'cities', 'Cities', 'page', 'R1', '/dashboard/stores/cities'],

@@ -9,13 +9,16 @@ import { useStockBatches } from '../../stock/api/use-stock-batches';
 import { useStockItem } from '../../stock/api/use-stock-item';
 import { SEARCH_FIRST } from '../../stock/lib/url-state';
 import { AdjustForm } from './adjust-form';
+import type { AdjustInput } from '../schemas/adjustment';
 import { AdjustSearch } from './adjust-search';
 
 interface Props {
   /** Id of the stock item, SEARCH_FIRST, or null while the panel is closed. */
   id: string | null;
   store: Store;
-  abilities: InventoryAbilities;
+  abilities: Pick<InventoryAbilities, 'canViewBatches'>;
+  /** What the page knows already, e.g. an expired batch. */
+  start?: Partial<AdjustInput>;
   onPick: (id: string) => void;
   /** It is large, so somebody else has to approve it. */
   onWaiting: (adjustment: Adjustment) => void;
@@ -43,6 +46,7 @@ export function AdjustPanel({ id, store, onPick, ...rest }: Props) {
 function Loaded({
   id,
   abilities,
+  start,
   onWaiting,
   onClose
 }: Omit<Props, 'id' | 'store' | 'onPick'> & { id: string }) {
@@ -66,6 +70,7 @@ function Loaded({
     <AdjustForm
       detail={item.data}
       batches={batches.data ?? []}
+      start={start}
       onWaiting={onWaiting}
       onClose={onClose}
     />

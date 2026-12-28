@@ -294,8 +294,9 @@ describe('links and rights', () => {
     expect(referenceHref({ type: 'adjustment', id: 'a1', number: 'AD-000214' }, mayAllStock)).toBe(
       '/dashboard/inventory/adjustments?id=AD-000214'
     );
-    // The page comes with KAN-505.
-    expect(referenceHref({ type: 'receipt', id: 'g1', number: 'GRN-1' }, mayAllStock)).toBeNull();
+    const receipt = { type: 'receipt', id: 'g1', number: 'GR-000037' };
+    expect(referenceHref(receipt, mayAllStock)).toBe('/dashboard/inventory/inward/GR-000037');
+    expect(referenceHref(receipt, { ...mayAllStock, canOpenReceipts: false })).toBeNull();
   });
 
   it('makes a purchase order for one store only', () => {
@@ -312,13 +313,13 @@ describe('links and rights', () => {
     });
   });
 
-  it('follows the permissions; purchase orders wait for KAN-505', () => {
+  it('follows the permissions', () => {
     const admin = inventoryAbilities({
       permissions: ['*'],
       role: 'super_admin',
       scopeLevel: 'platform'
     });
-    expect(admin).toMatchObject({ canApproveCounts: true, isSuperAdmin: true, canOrder: false });
+    expect(admin).toMatchObject({ canApproveCounts: true, isSuperAdmin: true, canOrder: true });
     const manager = inventoryAbilities({
       permissions: ['inventory.audits.view', 'inventory.audits.edit'],
       role: 'store_manager',

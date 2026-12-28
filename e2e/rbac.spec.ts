@@ -42,9 +42,9 @@ test('a forbidden URL opened directly returns the 403 page (AC 3)', async ({ pag
 
 test('allowed placeholder pages render, unknown and R2 pages are 404', async ({ page }) => {
   await login(page, STORE_MANAGER);
-  const allowed = await page.goto('/dashboard/inventory/batches');
+  const allowed = await page.goto('/dashboard/orders');
   expect(allowed?.status()).toBe(200);
-  await expect(page.getByRole('heading', { name: 'Batches and Expiry' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'All Orders' })).toBeVisible();
   await expect(page.getByText('Coming soon')).toBeVisible();
 
   expect((await page.goto('/dashboard/no-such-page'))?.status()).toBe(404);

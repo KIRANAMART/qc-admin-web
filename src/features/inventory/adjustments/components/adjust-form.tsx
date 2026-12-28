@@ -43,11 +43,14 @@ const NEW_NUMBERS = new Set(['STOCK_CHANGED', 'STOCK_NOT_AVAILABLE']);
 export function AdjustForm({
   detail,
   batches,
+  start,
   onWaiting,
   onClose
 }: {
   detail: StockItemDetail;
   batches: StockBatch[];
+  /** Filled in when the panel opens. */
+  start?: Partial<AdjustInput>;
   onWaiting: (adjustment: Adjustment) => void;
   onClose: () => void;
 }) {
@@ -62,8 +65,9 @@ export function AdjustForm({
   const context = { stock, batches };
   const now: StockItemDetail = { ...detail, stock_item: stock };
 
+  const [defaultValues] = useState<AdjustInput>(() => ({ ...emptyAdjustment, ...start }));
   const form = useAppForm({
-    defaultValues: emptyAdjustment,
+    defaultValues,
     validationLogic: revalidateLogic(),
     validators: { onDynamic: adjustSchema(context) },
     onSubmitInvalid: () => focusFirstError(formRef.current),
