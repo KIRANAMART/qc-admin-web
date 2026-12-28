@@ -2,8 +2,13 @@ import { CatalogPicture } from '@/features/catalog-masters/shared/components/cat
 import { sizeName } from '../lib/pack-size';
 import type { PackSize } from '../../types';
 
+/** What a cell shows; prices and stock each have their own kind of pack size. */
+type ShownSize = Pick<PackSize, 'label' | 'detail' | 'active' | 'image'> & {
+  product: Pick<PackSize['product'], 'name'>;
+};
+
 /** Picture, product and size. */
-export function PackSizeCell({ packSize }: { packSize: PackSize }) {
+export function PackSizeCell({ packSize }: { packSize: ShownSize }) {
   const { product, image, active } = packSize;
   return (
     <div className='flex items-center gap-2.5'>
@@ -23,7 +28,7 @@ export function PackSizePicture({
   packSize: { product, image },
   className
 }: {
-  packSize: Pick<PackSize, 'product' | 'image'>;
+  packSize: Pick<ShownSize, 'product' | 'image'>;
   className?: string;
 }) {
   return (

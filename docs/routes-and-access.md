@@ -22,7 +22,7 @@ src/app/
 ```
 
 ## One registry: `src/config/modules.ts`
-16 modules, 107 entries (doc 13). Each entry: code (`M02.1`), title, kind (`page`, `detail`, `action`, `public`), release (`R1`, `R1-lite`, `R2`), route and permission (`<module>.<entry>`, e.g. `orders.list`, `orders.cancel`).
+16 modules, 108 entries (107 of doc 13, and `M05.10` Suppliers of KAN-501). Each entry: code (`M02.1`), title, kind (`page`, `detail`, `action`, `public`), release (`R1`, `R1-lite`, `R2`), route and permission (`<module>.<entry>`, e.g. `orders.list`, `orders.cancel`).
 The sidebar, Cmd+K, breadcrumbs and route guards all read it. `src/config/modules.test.ts` enforces the convention.
 
 ## Adding a real screen

@@ -147,7 +147,7 @@ export const adminModules: AdminModule[] = [
     ['M05.5', 'ledger', 'Movement Ledger', 'page', 'R1', '/dashboard/inventory/ledger'],
     ['M05.6', 'alerts', 'Low Stock Alerts', 'page', 'R1-lite', '/dashboard/inventory/alerts'],
     ['M05.7', 'transfers', 'Stock Transfer', 'page', 'R2', '/dashboard/inventory/transfers'],
-    ['M05.8', 'audits', 'Cycle Count and Audit', 'page', 'R2', '/dashboard/inventory/audits'],
+    ['M05.8', 'audits', 'Stock Counts', 'page', 'R1', '/dashboard/inventory/audits'],
     [
       'M05.9',
       'purchase-orders',
@@ -155,7 +155,9 @@ export const adminModules: AdminModule[] = [
       'page',
       'R2',
       '/dashboard/inventory/purchase-orders'
-    ]
+    ],
+    // Its pages come with KAN-505, together with the purchase orders.
+    ['M05.10', 'suppliers', 'Suppliers', 'page', 'R2', '/dashboard/inventory/suppliers']
   ]),
   mod('M06', 'stores', 'Stores', 'stores', [
     ['M06.1', 'cities', 'Cities', 'page', 'R1', '/dashboard/stores/cities'],

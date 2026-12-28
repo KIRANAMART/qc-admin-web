@@ -38,6 +38,15 @@ const VERBS: Record<string, { label: string; tone: ActionTone }> = {
   finished: { label: 'Finished', tone: 'created' },
   // Prices (KAN-445)
   cost_changed: { label: 'Buying cost changed', tone: 'updated' },
+  // Store stock (KAN-504)
+  saved: { label: 'Saved', tone: 'created' },
+  sent_for_approval: { label: 'Sent for approval', tone: 'warning' },
+  approved_own: { label: 'Approved their own', tone: 'warning' },
+  reversed: { label: 'Reversed', tone: 'updated' },
+  finished_counting: { label: 'Counting finished', tone: 'updated' },
+  cancelled: { label: 'Cancelled', tone: 'removed' },
+  reorder_level_changed: { label: 'Reorder level changed', tone: 'updated' },
+  stopped_keeping: { label: 'Not kept any more', tone: 'removed' },
   // Vendor applications (KAN-318)
   viewed: { label: 'Viewed', tone: 'neutral' },
   document_opened: { label: 'File opened', tone: 'neutral' },
@@ -143,6 +152,12 @@ export const ACTION_FILTERS: { value: string; label: string }[] = [
   { value: 'commission.*', label: 'All commission changes' },
   { value: 'coupon.*', label: 'All coupon changes' },
   { value: 'coupon.switched_off', label: 'Coupon switched off' },
+  { value: 'adjustment.*', label: 'All stock adjustments' },
+  { value: 'adjustment.approved_own', label: 'Own stock adjustment approved' },
+  { value: 'count.*', label: 'All stock count events' },
+  { value: 'count.approved_own', label: 'Own stock count approved' },
+  { value: 'stock.reorder_level_changed', label: 'Reorder level changed' },
+  { value: 'stock.stopped_keeping', label: 'Product not kept any more' },
   { value: 'vendor_application.*', label: 'All vendor application events' },
   { value: 'vendor_application.approved', label: 'Vendor application approved' },
   { value: 'vendor_application.rejected', label: 'Vendor application rejected' },
@@ -185,7 +200,10 @@ const SUBJECTS: Record<string, string> = {
   commission_rate: 'Commission rate',
   cod_setting: 'Cash on delivery setting',
   coupon: 'Coupon',
-  pack_size: 'Pack size'
+  pack_size: 'Pack size',
+  stock_item: 'Stock of a product',
+  stock_adjustment: 'Stock adjustment',
+  stock_count: 'Stock count'
 };
 
 export const subjectLabel = (type: string) => SUBJECTS[type] ?? humanize(type);

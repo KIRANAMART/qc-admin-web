@@ -3,11 +3,11 @@ import { adminModules, allEntries } from './modules';
 
 // KAN-57 AC 1: all 16 modules from doc 13 are in the registry, with clean routes.
 describe('admin module registry', () => {
-  it('has the 16 modules M01..M16 with the 107 sub-modules of doc 13', () => {
+  it('has the 16 modules M01..M16 with the 107 sub-modules of doc 13 and suppliers (KAN-501)', () => {
     expect(adminModules.map((m) => m.code)).toEqual(
       Array.from({ length: 16 }, (_, i) => `M${String(i + 1).padStart(2, '0')}`)
     );
-    expect(allEntries).toHaveLength(107);
+    expect(allEntries).toHaveLength(108);
     for (const adminModule of adminModules) {
       for (const entry of adminModule.entries)
         expect(entry.code.startsWith(`${adminModule.code}.`)).toBe(true);
