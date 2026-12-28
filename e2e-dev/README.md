@@ -1,4 +1,4 @@
-# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268), service areas and timings (KAN-269), vendor applications (KAN-322), vendors (KAN-323), catalog masters (KAN-380), products and photos (KAN-381), prices (KAN-449), fees and commission (KAN-450), coupons (KAN-451)
+# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268), service areas and timings (KAN-269), vendor applications (KAN-322), vendors (KAN-323), catalog masters (KAN-380), products and photos (KAN-381), prices (KAN-449), fees and commission (KAN-450), coupons (KAN-451), customer prices (KAN-452)
 
 `pnpm test:e2e:dev` runs `e2e-dev/*.spec.ts` with Playwright against the **real dev stack**:
 browser -> https://admin.<domain> (AUTH_MODE=laravel) -> Kong -> qc-backend `/admin/v1/auth`.
@@ -150,6 +150,17 @@ Uses `E2E_STAFF_*`, the SMS log (one customer signs in) and the two stores of `s
 leaves one test customer and one coupon `E2E...P`, switched off, with two uses in the report: a used coupon can't be deleted. Takes up
 to 80 seconds, because a coupon has to end. Wait a minute between runs. Only this file: `pnpm test:e2e:dev coupons`.
 
+`customer-prices.spec.ts` (KAN-452): the bill of a cart must be the one worked out by hand in qc-backend `docs/quotes.md`, "Worked
+example": own fees and a 12% coupon in the store `Area Test Main`, three packs of 1 kg and one of 5 kg, ₹611.50 to pay. Then staff raise
+one price: the answer must ask for a yes and have the old and new amounts, and a checkout that started before keeps the old bill. Last
+the shop refuses a checkout for an empty cart. Stand-ins until the real parts exist:
+- **Stock (KAN-84):** the first two tests are **skipped** until then; that ticket must give `E2E-PRICE-BASMATI-1KG` and
+  `E2E-PRICE-BASMATI-5KG` at least 3 pieces in `Area Test Main`.
+- **Cart (KAN-85):** the cart page is empty until then, so the notice on the page is not tested here. Add it when the cart is real.
+
+Uses `E2E_STAFF_*`, the two stores of `service-areas` and the product of `pricing` (don't run them at once). Removes its fees and coupon.
+Takes about 10 seconds; wait a minute between runs. Only this file: `pnpm test:e2e:dev customer-prices`.
+
 ## Accounts (once, in the dev api pod)
 Two staff users. Passwords: 10+ chars, upper, lower, number. The first one needs a role that can
 open /dashboard/overview: `--role=super_admin` once IAM-B3 (KAN-160) is merged (before that, drop the flag).
@@ -182,8 +193,8 @@ pnpm test:e2e:dev            # report: playwright-report-dev/index.html
 | `E2E_SMS_LOG_CMD` | `kubectl -n kiranamart-dev logs deploy/qc-backend-api --since=5m --tail=5000` | prints the SMS log (SMS_DRIVER=log), KAN-322 |
 | `E2E_ARTISAN_CMD` | `kubectl -n kiranamart-dev exec deploy/qc-backend-api -- php artisan` | runs the backend's artisan, for orders with a coupon (KAN-451); locally `php ../qc-backend/artisan` |
 | `E2E_VENDOR_API_URL` | `https://api.130-210-93-66.sslip.io/vendor/v1` | where the test vendor registers, KAN-322 |
-| `E2E_CUSTOMER_API_URL` | `https://api.130-210-93-66.sslip.io/customer/v1` | the public serviceability check (KAN-269), category tree (KAN-380), bill (KAN-450) and coupons (KAN-451) |
-| `E2E_SHOP_URL` | `https://shop.130-210-93-66.sslip.io` | the shop, where customers must see a new price (KAN-449) and use a coupon (KAN-451) |
+| `E2E_CUSTOMER_API_URL` | `https://api.130-210-93-66.sslip.io/customer/v1` | the public serviceability check (KAN-269), category tree (KAN-380), bill (KAN-450, KAN-452) and coupons (KAN-451) |
+| `E2E_SHOP_URL` | `https://shop.130-210-93-66.sslip.io` | the shop, where customers must see a new price (KAN-449) use a coupon (KAN-451) and start a checkout (KAN-452) |
 | `E2E_RESET_LINK` | - | once Brevo sends real emails: paste the reset link from the inbox instead of reading the log |
 
 The invite test always reads the log (it invites a new made-up address each run), so with Brevo on

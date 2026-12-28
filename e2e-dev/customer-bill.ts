@@ -19,18 +19,25 @@ export interface CouponProblem {
   missing_paise: number | null;
 }
 export interface CustomerBill {
-  lines: { status: string }[];
+  lines: { status: string; price_paise: number | null }[];
   bill: {
     item_total_paise: number;
+    mrp_total_paise: number;
     coupon_discount_paise: number;
     delivery_fee_paise: number;
     small_cart_fee_paise: number;
     handling_fee_paise: number;
     to_pay_paise: number;
+    saving_paise: number;
+    free_delivery_missing_paise: number | null;
   };
   fees: Fees;
   coupon: { works: boolean; discount_paise: number; problem: CouponProblem | null } | null;
-  changes: { needs_yes: boolean; items: { kind: string }[] } | null;
+  changes: {
+    needs_yes: boolean;
+    to_pay_before_paise: number;
+    items: { kind: string; before_paise: number; now_paise: number }[];
+  } | null;
   can_order: boolean;
   kept: { id: string } | null;
 }
@@ -68,6 +75,24 @@ export async function keptBill(customer: APIRequestContext, place: Point, id: st
   });
   expect(answer.status(), await answer.text()).toBe(200);
   return ((await answer.json()) as { data: CustomerBill }).data.bill;
+}
+
+/** What our own store asks for these pack sizes, as the shop pages show it. */
+export async function shopPrices(customer: APIRequestContext, place: Point, sizeIds: string[]) {
+  const query = sizeIds.map((id) => `pack_size_ids[]=${id}`).join('&');
+  const answer = await customer.get(`${CUSTOMER_API_URL}/pricing/prices?${query}`, {
+    headers: headers(place)
+  });
+  expect(answer.status(), await answer.text()).toBe(200);
+  const { data } = (await answer.json()) as {
+    data: { pack_size_id: string; sellers: { listing_id: string | null; price_paise: number }[] }[];
+  };
+  return sizeIds.map(
+    (id) =>
+      data
+        .find((size) => size.pack_size_id === id)
+        ?.sellers.find(({ listing_id: listing }) => listing === null)?.price_paise ?? null
+  );
 }
 
 /** A code typed at a place. Without a token it is a guest. */
