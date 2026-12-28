@@ -1,6 +1,6 @@
 import type { SessionUser } from '@/lib/auth/types';
 import { can } from '@/lib/rbac/can';
-import type { PricingAbilities } from '../../types';
+import type { CommissionAbilities, PricingAbilities } from '../../types';
 
 export const SET_PRICE_PERMISSION = 'pricing.price-list.edit';
 export const DECIDE_MRP_PERMISSION = 'catalog.products.edit';
@@ -24,5 +24,22 @@ export function pricingAbilities(
     canViewCategories: may('catalog.categories'),
     canViewBrands: may('catalog.brands'),
     canViewProducts: may('catalog.products')
+  };
+}
+
+export const EDIT_COMMISSION_PERMISSION = 'finance.commission.edit';
+
+/** Commission is the same in every city, so the backend answers only staff of all cities, also for reading. */
+export const mayOpenCommission = ({ scopeLevel }: Pick<SessionUser, 'scopeLevel'>) =>
+  scopeLevel === 'platform';
+
+export function commissionAbilities({
+  permissions
+}: Pick<SessionUser, 'permissions'>): CommissionAbilities {
+  return {
+    canEdit: can(permissions, EDIT_COMMISSION_PERMISSION),
+    canViewVendors: can(permissions, 'partners.vendors.view'),
+    canViewApplications: can(permissions, 'partners.onboarding.view'),
+    canFilterCities: can(permissions, 'stores.cities.view')
   };
 }

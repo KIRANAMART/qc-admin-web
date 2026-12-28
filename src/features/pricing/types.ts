@@ -59,6 +59,27 @@ export type MrpRejectBody = Schemas['RejectMrpRequestRequest'];
 export type PriceFile = Schemas['PriceFileResource'];
 export type PriceFileRow = Schemas['PriceFileRowResource'];
 
+/** Fees, commission and cash on delivery (KAN-446). */
+export type PlaceFees = Schemas['PlaceFeesResource'];
+export type DeliveryFees = Schemas['DeliveryFeesResource'];
+export type ExtraCharges = Schemas['ExtraChargesResource'];
+export type FeeChange = Schemas['FeeChangeResource'];
+export type FeeKind = Schemas['FeeKind'];
+export type CodSetting = Schemas['CodResource'];
+export type CodChange = Schemas['CodChangeResource'];
+export type DefaultRate = Schemas['DefaultRateResource'];
+export type VendorRate = Schemas['VendorRateResource'];
+export type RateChange = Schemas['CommissionChangeResource'];
+
+/** What the signed-in admin may do on the commission page (worked out on the server page). */
+export interface CommissionAbilities {
+  canEdit: boolean;
+  /** Needed to find a vendor without a rate of its own. */
+  canViewVendors: boolean;
+  canViewApplications: boolean;
+  canFilterCities: boolean;
+}
+
 /** A dark store, as far as prices need it. */
 export type PriceStore = Pick<
   Schemas['StoreListItemResource'],

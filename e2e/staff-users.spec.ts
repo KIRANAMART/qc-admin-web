@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_ADMIN } from '../playwright.config';
+import { adminCookies } from './helpers/admin-session';
 
 // KAN-165 (IAM-F2): staff users list + create against a faked /admin/v1 (no backend in CI).
-// Super admin signs in with the mobile number so the email's login limit isn't shared.
 const API = '**/api/backend/admin/v1';
 const SUPPORT = 'support_agent@kiranamart.local';
 
@@ -41,7 +41,11 @@ async function login(page: Page, identifier: string) {
   await expect(page).toHaveURL(/\/dashboard\/overview$/);
 }
 
-test('super admin lists, filters and creates a staff user (IAM-W2.1, W2.2)', async ({ page }) => {
+test('super admin lists, filters and creates a staff user (IAM-W2.1, W2.2)', async ({
+  browser,
+  context,
+  page
+}) => {
   const listQueries: URLSearchParams[] = [];
   let created: unknown;
   await page.route(`${API}/access/roles`, (route) => route.fulfill({ json: { data: [role] } }));
@@ -59,7 +63,7 @@ test('super admin lists, filters and creates a staff user (IAM-W2.1, W2.2)', asy
     route.fulfill({ json: { data: user('u2', 'Ravi Kumar', 'invited') } })
   );
 
-  await login(page, E2E_ADMIN.phone);
+  await context.addCookies(await adminCookies(browser));
   await page.goto('/dashboard/access/users');
   await expect(page.getByRole('heading', { name: 'Staff users' })).toBeVisible();
   const table = page.getByRole('table', { name: 'Staff users' });

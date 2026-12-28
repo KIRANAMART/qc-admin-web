@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_ADMIN } from '../playwright.config';
+import { adminCookies } from './helpers/admin-session';
 
 // KAN-166 (IAM-F3): roles list, role editor, duplicate, and 403 for missing permissions,
 // against a faked /admin/v1 (no backend in CI).
@@ -41,6 +42,8 @@ async function login(page: Page, identifier: string) {
 }
 
 test('super admin opens a system role read only, duplicates it and creates a role', async ({
+  browser,
+  context,
   page
 }) => {
   let created: unknown;
@@ -69,7 +72,7 @@ test('super admin opens a system role read only, duplicates it and creates a rol
     route.fulfill({ json: { data: catalog } })
   );
 
-  await login(page, E2E_ADMIN.phone);
+  await context.addCookies(await adminCookies(browser));
   await page.goto('/dashboard/access/roles');
   const table = page.getByRole('table', { name: 'Roles' });
   await expect(table.getByRole('link', { name: 'Store manager', exact: true })).toBeVisible();

@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger
 } from '@kiranamart/ui-web';
 import { Icons } from '@/components/icons';
+import { vendorRateHref } from '@/features/pricing/shared/lib/paths';
 import { editVendorHref, vendorHistoryHref, vendorHref } from '../lib/paths';
 import type { VendorAbilities, VendorListItem, VendorSwitch } from '../types';
 
@@ -37,6 +38,11 @@ export function VendorRowMenu({
         {abilities.canEdit && (
           <DropdownMenuItem onClick={() => router.push(editVendorHref(vendor.id))}>
             Edit
+          </DropdownMenuItem>
+        )}
+        {abilities.canViewCommission && (
+          <DropdownMenuItem onClick={() => router.push(vendorRateHref(vendor.id))}>
+            Commission
           </DropdownMenuItem>
         )}
         {abilities.canViewHistory && (

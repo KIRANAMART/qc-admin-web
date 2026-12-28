@@ -15,6 +15,16 @@ export function readRupees(text: string): number | null {
   return paise === null || paise === 0 ? null : paise;
 }
 
+/** Fees and limits: "25" -> 2500, "0" -> 0. Null when it is empty or has paise ("5.50"). */
+export function readWholeRupees(text: string): number | null {
+  if (text.includes(',') && !GROUPED.test(text.trim())) return null;
+  const paise = toPaise(text);
+  return paise === null || paise % 100 !== 0 ? null : paise;
+}
+
+/** 2500 -> "25", as typed in a box for whole rupees. */
+export const toWholeRupees = (paise: number) => String(Math.round(paise / 100));
+
 /** A price box that has to be filled in. The form keeps the text; readRupees gives the paise. */
 export const rupees = z.string().refine((text) => readRupees(text) !== null, WRONG_AMOUNT);
 

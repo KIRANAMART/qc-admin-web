@@ -3,6 +3,9 @@ export const RULES_PATH = `${PRICES_PATH}/rules`;
 export const PRICE_HISTORY_PATH = `${PRICES_PATH}/history`;
 export const MRP_REQUESTS_PATH = `${PRICES_PATH}/mrp-requests`;
 export const PRICE_FILES_PATH = `${PRICES_PATH}/import`;
+export const FEES_PATH = `${PRICES_PATH}/fees`;
+/** Under Finance in the menu: finance staff have no rights in Pricing. */
+export const COMMISSION_PATH = '/dashboard/finance/commission';
 export const NEW_PRICE_FILE_PATH = `${PRICE_FILES_PATH}/new`;
 
 const withQuery = (path: string, query: Record<string, string | null | undefined>) => {
@@ -37,3 +40,10 @@ export const downloadPricesHref = (query: {
   category?: string | null;
   brand?: string | null;
 }) => withQuery(PRICE_FILES_PATH, { panel: 'download', ...query });
+
+/** One tab of the fees; `place` is the code of a city or store. */
+export const feesHref = (query: { tab?: string | null; place?: string | null }) =>
+  withQuery(FEES_PATH, query);
+
+/** Opens the panel with the rate of one vendor, its own or the default. */
+export const vendorRateHref = (vendorId: string) => withQuery(COMMISSION_PATH, { rate: vendorId });

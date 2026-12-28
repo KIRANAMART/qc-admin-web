@@ -19,6 +19,7 @@ export function vendorAbilities(
     canViewApplications: has('partners.onboarding.view'),
     canViewLocations: has('partners.vendor-locations'),
     canViewHistory: has('access.audit'),
+    canViewCommission: user.scopeLevel === 'platform' && has('finance.commission'),
     canFilterCities: user.scopeLevel === 'platform' && has('stores.cities.view')
   };
 }

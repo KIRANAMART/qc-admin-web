@@ -137,6 +137,10 @@ export const ACTION_FILTERS: { value: string; label: string }[] = [
   { value: 'limit.*', label: 'All changes of vendor limits' },
   { value: 'price_file.*', label: 'All price files' },
   { value: 'mrp_request.*', label: 'All MRP request events' },
+  { value: 'delivery_fee.*', label: 'All changes of the delivery fee' },
+  { value: 'charges.*', label: 'All small cart and handling fee changes' },
+  { value: 'cod.*', label: 'All cash on delivery changes' },
+  { value: 'commission.*', label: 'All commission changes' },
   { value: 'vendor_application.*', label: 'All vendor application events' },
   { value: 'vendor_application.approved', label: 'Vendor application approved' },
   { value: 'vendor_application.rejected', label: 'Vendor application rejected' },
@@ -175,6 +179,9 @@ const SUBJECTS: Record<string, string> = {
   price_limit: 'Limit for vendors',
   price_file: 'Price file',
   mrp_request: 'MRP request',
+  fee_config: 'Fees of a place',
+  commission_rate: 'Commission rate',
+  cod_setting: 'Cash on delivery setting',
   pack_size: 'Pack size'
 };
 

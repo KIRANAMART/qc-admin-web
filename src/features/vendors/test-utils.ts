@@ -18,6 +18,7 @@ export const allAbilities: VendorAbilities = {
   canViewApplications: true,
   canViewLocations: true,
   canViewHistory: true,
+  canViewCommission: true,
   canFilterCities: true
 };
 

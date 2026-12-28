@@ -1,3 +1,7 @@
+import type { RateHistoryParams } from '../../commission/api/use-rate-history';
+import type { VendorRatesParams } from '../../commission/api/use-vendor-rates';
+import type { CodHistoryParams } from '../../cod/api/use-cod-history';
+import type { FeeHistoryParams } from '../../fees/api/use-fee-history';
 import type { HistoryParams } from '../../history/api/use-price-history';
 import type { PriceListParams } from '../../price-list/api/use-price-list';
 import type { DownloadFilters } from '../../price-files/types';
@@ -24,5 +28,18 @@ export const priceKeys = {
   /** Id or number, as in the address of the page. */
   file: (id: string) => ['pricing', 'files', 'file', id] as const,
   fileRows: (id: string, status: string, show: string, page: number) =>
-    ['pricing', 'files', 'rows', id, status, show, page] as const
+    ['pricing', 'files', 'rows', id, status, show, page] as const,
+  /** The fees of every place, and their history. */
+  fees: ['pricing', 'fees'] as const,
+  feePlaces: ['pricing', 'fees', 'places'] as const,
+  feeHistory: (params: FeeHistoryParams) => ['pricing', 'fees', 'history', params] as const,
+  cod: ['pricing', 'cod'] as const,
+  codSettings: ['pricing', 'cod', 'settings'] as const,
+  codHistory: (params: CodHistoryParams) => ['pricing', 'cod', 'history', params] as const,
+  commission: ['pricing', 'commission'] as const,
+  defaultRate: ['pricing', 'commission', 'default'] as const,
+  vendorRates: (params: VendorRatesParams) =>
+    ['pricing', 'commission', 'vendor-rates', params] as const,
+  vendorRate: (vendorId: string) => ['pricing', 'commission', 'vendor-rate', vendorId] as const,
+  rateHistory: (params: RateHistoryParams) => ['pricing', 'commission', 'history', params] as const
 };

@@ -37,6 +37,8 @@ export interface VendorAbilities {
   canViewLocations: boolean;
   /** Shows "View change history" and "See all" (audit log). */
   canViewHistory: boolean;
+  /** Commission is for staff of all cities with a right in Finance. */
+  canViewCommission: boolean;
   /** Works in more than one city and may list them: shows the City filter. */
   canFilterCities: boolean;
 }

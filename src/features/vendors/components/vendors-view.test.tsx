@@ -142,6 +142,7 @@ describe('VendorsView (VND-W2.1)', () => {
       canViewApplications: false,
       canViewLocations: false,
       canViewHistory: false,
+      canViewCommission: false,
       canFilterCities: false
     });
     await screen.findAllByText('Jayanagar Fresh');
