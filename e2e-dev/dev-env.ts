@@ -99,6 +99,15 @@ const run = (cmd: string) => execSync(cmd, { encoding: 'utf8', maxBuffer: 32 * 1
 const readMailLog = () => run(process.env.E2E_MAIL_LOG_CMD ?? DEFAULT_MAIL_LOG_CMD);
 const readSmsLog = () => run(process.env.E2E_SMS_LOG_CMD ?? DEFAULT_SMS_LOG_CMD);
 
+/** KAN-451: where `php artisan` of the backend runs. */
+const DEFAULT_ARTISAN_CMD = 'kubectl -n kiranamart-dev exec deploy/qc-backend-api -- php artisan';
+
+/** Runs PHP in the backend and answers what it wrote. Only for what no API can do yet. */
+export function runArtisan(php: string): string {
+  if (php.includes("'")) throw new Error('Use double quotes, the command is in single ones.');
+  return run(`${process.env.E2E_ARTISAN_CMD ?? DEFAULT_ARTISAN_CMD} tinker --execute='${php}'`);
+}
+
 /** All SMS to this number (E.164) in a piece of log, oldest first. */
 export function smsTo(log: string, phone: string): string[] {
   return (

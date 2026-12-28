@@ -1,4 +1,5 @@
-// What a customer pays at a place: the public bill of the customer API (KAN-444). The cart page asks for the same one.
+// What a customer pays at a place: the public bill of the customer API (KAN-444), and what a coupon does there (KAN-443).
+// The cart page asks for the same ones.
 import { expect, type APIRequestContext } from '@playwright/test';
 import { CUSTOMER_API_URL } from './dev-env';
 import type { Point } from './geo';
@@ -9,16 +10,26 @@ export interface Fees {
   small_cart: { below_paise: number; fee_paise: number } | null;
   handling_paise: number;
 }
+export interface CouponProblem {
+  code: string;
+  starts_at: string | null;
+  ends_at: string | null;
+  limit: number | null;
+  min_order_paise: number | null;
+  missing_paise: number | null;
+}
 export interface CustomerBill {
   lines: { status: string }[];
   bill: {
     item_total_paise: number;
+    coupon_discount_paise: number;
     delivery_fee_paise: number;
     small_cart_fee_paise: number;
     handling_fee_paise: number;
     to_pay_paise: number;
   };
   fees: Fees;
+  coupon: { works: boolean; discount_paise: number; problem: CouponProblem | null } | null;
   changes: { needs_yes: boolean; items: { kind: string }[] } | null;
   can_order: boolean;
   kept: { id: string } | null;
@@ -26,11 +37,13 @@ export interface CustomerBill {
 export interface CartInput {
   items?: { pack_size_id: string; quantity: number; seen_price_paise?: number }[];
   seen_fees?: Fees;
+  coupon_code?: string;
   keep_prices?: boolean;
 }
 
-const headers = ({ latitude, longitude }: Point) => ({
+const headers = ({ latitude, longitude }: Point, accessToken?: string) => ({
   Accept: 'application/json',
+  ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
   'X-Delivery-Location': `${latitude.toFixed(6)},${longitude.toFixed(6)}`
 });
 
@@ -55,4 +68,38 @@ export async function keptBill(customer: APIRequestContext, place: Point, id: st
   });
   expect(answer.status(), await answer.text()).toBe(200);
   return ((await answer.json()) as { data: CustomerBill }).data.bill;
+}
+
+/** A code typed at a place. Without a token it is a guest. */
+export async function checkCoupon(
+  customer: APIRequestContext,
+  place: Point,
+  code: string,
+  itemTotalPaise: number,
+  accessToken?: string
+) {
+  const answer = await customer.post(`${CUSTOMER_API_URL}/pricing/coupons/check`, {
+    data: { code, item_total_paise: itemTotalPaise },
+    headers: headers(place, accessToken)
+  });
+  expect(answer.status(), await answer.text()).toBe(200);
+  const { data } = (await answer.json()) as {
+    data: { works: boolean; saving_paise: number; problem: CouponProblem | null };
+  };
+  return data;
+}
+
+/** The codes in the coupon list of a cart. */
+export async function listedCoupons(
+  customer: APIRequestContext,
+  place: Point,
+  itemTotalPaise: number
+) {
+  const answer = await customer.get(
+    `${CUSTOMER_API_URL}/pricing/coupons?item_total_paise=${itemTotalPaise}`,
+    { headers: headers(place) }
+  );
+  expect(answer.status(), await answer.text()).toBe(200);
+  const { data } = (await answer.json()) as { data: { coupon: { code: string } }[] };
+  return data.map(({ coupon }) => coupon.code);
 }

@@ -1,4 +1,4 @@
-# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268), service areas and timings (KAN-269), vendor applications (KAN-322), vendors (KAN-323), catalog masters (KAN-380), products and photos (KAN-381), prices (KAN-449), fees and commission (KAN-450)
+# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268), service areas and timings (KAN-269), vendor applications (KAN-322), vendors (KAN-323), catalog masters (KAN-380), products and photos (KAN-381), prices (KAN-449), fees and commission (KAN-450), coupons (KAN-451)
 
 `pnpm test:e2e:dev` runs `e2e-dev/*.spec.ts` with Playwright against the **real dev stack**:
 browser -> https://admin.<domain> (AUTH_MODE=laravel) -> Kong -> qc-backend `/admin/v1/auth`.
@@ -136,6 +136,20 @@ run them at once) and a `Test Vendor <letters>` of an earlier run; without one i
 `vendor-applications` needs. The product needs what `pricing` needs. Removes its settings at the end, but the lines in the history
 and the audit log stay. Takes about 20 seconds; wait a minute between runs. Only this file: `pnpm test:e2e:dev fees`.
 
+`coupons.spec.ts` (KAN-451): the super admin adds a percentage coupon for the store `Area Test Main` in the real form. Customers there
+find it at once, those of the other store don't. Then every reason why a coupon does not work: cart too small, ended, not started,
+switched off, other address, unknown, used before, used up; the shop's own API must pass the reason on. Two orders with the coupon
+must be in the usage report, neither limit can be passed, and a cancelled order gives its use back. Stand-ins until the real parts
+exist:
+- **Orders (KAN-86):** the shop can't place one yet, so the test calls the contract that Orders will use (`ReserveCoupon`,
+  `ReleaseCoupon`) with `artisan tinker` in the API pod (`E2E_ARTISAN_CMD`). The order numbers `E2E-...` lead nowhere.
+- **Stock (KAN-84):** the test with goods in the cart is **skipped** until then, it uses the product of `pricing`.
+- **Cart (KAN-85):** the cart page is empty until then, so the messages on the page are not tested here.
+
+Uses `E2E_STAFF_*`, the SMS log (one customer signs in) and the two stores of `service-areas` (don't run them at once). Every run
+leaves one test customer and one coupon `E2E...P`, switched off, with two uses in the report: a used coupon can't be deleted. Takes up
+to 80 seconds, because a coupon has to end. Wait a minute between runs. Only this file: `pnpm test:e2e:dev coupons`.
+
 ## Accounts (once, in the dev api pod)
 Two staff users. Passwords: 10+ chars, upper, lower, number. The first one needs a role that can
 open /dashboard/overview: `--role=super_admin` once IAM-B3 (KAN-160) is merged (before that, drop the flag).
@@ -166,9 +180,10 @@ pnpm test:e2e:dev            # report: playwright-report-dev/index.html
 | `E2E_BASE_URL` | `https://admin.130-210-93-66.sslip.io` | admin web to test |
 | `E2E_MAIL_LOG_CMD` | `kubectl -n kiranamart-dev logs deploy/qc-backend-worker --since=5m --tail=2000` | prints the mail log (MAIL_MAILER=log) |
 | `E2E_SMS_LOG_CMD` | `kubectl -n kiranamart-dev logs deploy/qc-backend-api --since=5m --tail=5000` | prints the SMS log (SMS_DRIVER=log), KAN-322 |
+| `E2E_ARTISAN_CMD` | `kubectl -n kiranamart-dev exec deploy/qc-backend-api -- php artisan` | runs the backend's artisan, for orders with a coupon (KAN-451); locally `php ../qc-backend/artisan` |
 | `E2E_VENDOR_API_URL` | `https://api.130-210-93-66.sslip.io/vendor/v1` | where the test vendor registers, KAN-322 |
-| `E2E_CUSTOMER_API_URL` | `https://api.130-210-93-66.sslip.io/customer/v1` | the public serviceability check (KAN-269), category tree (KAN-380) and bill (KAN-450) |
-| `E2E_SHOP_URL` | `https://shop.130-210-93-66.sslip.io` | the shop, where customers must see a new price (KAN-449) |
+| `E2E_CUSTOMER_API_URL` | `https://api.130-210-93-66.sslip.io/customer/v1` | the public serviceability check (KAN-269), category tree (KAN-380), bill (KAN-450) and coupons (KAN-451) |
+| `E2E_SHOP_URL` | `https://shop.130-210-93-66.sslip.io` | the shop, where customers must see a new price (KAN-449) and use a coupon (KAN-451) |
 | `E2E_RESET_LINK` | - | once Brevo sends real emails: paste the reset link from the inbox instead of reading the log |
 
 The invite test always reads the log (it invites a new made-up address each run), so with Brevo on

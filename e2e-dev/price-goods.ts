@@ -79,6 +79,22 @@ export async function putOnSale(page: Page) {
   return { number: product.number, small: ofSku(SIZES[0]!.sku), big: ofSku(SIZES[1]!.sku) };
 }
 
+/** Only when it is another one: a price of the same amount is still a change in the history. */
+export async function setStorePrice(page: Page, sizeId: string, storeId: string, paise: number) {
+  const path = `/pricing/prices/${sizeId}`;
+  const { stores } = await api<{
+    stores: { store: { id: string }; price_paise: number | null; version: number }[];
+  }>(page, 'GET', path);
+  const price = stores.find(({ store }) => store.id === storeId)!;
+  if (price.price_paise === paise) return;
+  await api(page, 'PUT', path, {
+    store_id: storeId,
+    price_paise: paise,
+    confirm_unusual: true,
+    version: price.version
+  });
+}
+
 export async function takeOffSale(page: Page) {
   // Read again: the version of the start may be old by now.
   const product = await findProduct(page);

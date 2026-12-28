@@ -107,7 +107,7 @@ describe('CouponReportPage (PRC-W3.3)', () => {
     const rows = within(await screen.findByRole('table', { name: 'Usage of each coupon' }));
     await userEvent.click(await rows.findByRole('button', { name: 'SAVE50' }));
     expect(await screen.findByRole('heading', { name: 'Uses of SAVE50' })).toBeVisible();
-    expect(screen.getByText(/1,284 of 5,000 used/)).toBeVisible();
+    expect(screen.getByText(/Used 1,284 of 5,000/)).toBeVisible();
     const orders = within(await screen.findByRole('table', { name: 'Orders with this coupon' }));
     expect(await orders.findByRole('link', { name: 'KM-2612-004812' })).toHaveAttribute(
       'href',

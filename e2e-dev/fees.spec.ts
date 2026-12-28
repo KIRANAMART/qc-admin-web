@@ -6,7 +6,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import { call, signIn } from './admin';
 import { billAt, keptBill, type CustomerBill } from './customer-bill';
 import { devEnv } from './dev-env';
-import { putOnSale, takeOffSale } from './price-goods';
+import { putOnSale, setStorePrice, takeOffSale } from './price-goods';
 import { closeTestStores, openTestStores, type TestStore } from './test-area-stores';
 import { activeTestVendor, type TestVendor } from './test-vendor';
 
@@ -199,19 +199,7 @@ test.describe.serial('fees, cash on delivery and commission on dev (KAN-450)', (
     test.setTimeout(150_000);
     const { small } = await putOnSale(page);
     try {
-      const path = `/pricing/prices/${small.id}`;
-      const { stores: prices } = await api<{
-        stores: { store: { id: string }; price_paise: number | null; version: number }[];
-      }>('GET', path);
-      const price = prices.find(({ store }) => store.id === stores.main.id)!;
-      if (price.price_paise !== 9000) {
-        await api('PUT', path, {
-          store_id: stores.main.id,
-          price_paise: 9000,
-          confirm_unusual: true,
-          version: price.version
-        });
-      }
+      await setStorePrice(page, small.id, stores.main.id, 9000);
       const items = [{ pack_size_id: small.id, quantity: 1, seen_price_paise: 9000 }];
       const first = await billAt(customer, stores.main, { items, keep_prices: true });
       test.skip(first.lines[0]?.status === 'not_sold_here', NO_STOCK);

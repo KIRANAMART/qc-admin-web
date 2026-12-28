@@ -36,7 +36,7 @@ export const CouponCard = ({ coupon }: { coupon: Coupon }) => (
         {coupon.code} <CouponStatusBadge status={coupon.status} />
       </span>
       <span className='text-muted-foreground text-sm'>
-        {offerText(coupon)}, {validText(coupon)}, {whereText(coupon)}. {usedText(coupon)} used
+        {offerText(coupon)}, {validText(coupon)}, {whereText(coupon)}. Used {usedText(coupon)}
       </span>
     </div>
     <Link href={couponHref(coupon.id)} className={cn(buttonVariants({ variant: 'outline' }))}>
