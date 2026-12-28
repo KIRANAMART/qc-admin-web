@@ -3,27 +3,11 @@ import type { components } from '@kiranamart/api-admin';
 // Shapes come from the generated /admin/v1 client (KAN-46); never hand-written.
 type Schemas = components['schemas'];
 
-/**
- * The generated type calls these fields plain text, but the API sends what stands here (qc-backend
- * PackSizeResource). Take this out once the OpenAPI document says so too.
- */
-export type PackSize = Omit<
-  Schemas['PackSizeResource'],
-  'active' | 'barcode' | 'detail' | 'loose' | 'max_discount_percent' | 'price_rule'
-> & {
-  active: boolean;
-  barcode: string | null;
-  detail: string | null;
-  loose: boolean;
-  max_discount_percent: number | null;
-  price_rule: Schemas['PriceRule'] | null;
-};
+export type PackSize = Schemas['PackSizeResource'];
 
 /** The price of one pack size in one store. */
 export type StorePrice = Schemas['StorePriceResource'];
-export type PriceListItem = Omit<Schemas['StorePriceListItemResource'], 'pack_size'> & {
-  pack_size: PackSize;
-};
+export type PriceListItem = Schemas['StorePriceListItemResource'];
 export interface PackSizePrices {
   pack_size: PackSize;
   stores: StorePrice[];
@@ -41,18 +25,12 @@ export type RuleScope = Schemas['RuleScope'];
 export type RuleMethod = Schemas['RuleMethod'];
 export type Rounding = Schemas['Rounding'];
 
-/** Numbers that the generated type calls text, like PackSize. */
-export type VendorLimit = Omit<Schemas['LimitResource'], 'max_discount_percent' | 'version'> & {
-  max_discount_percent: number;
-  version: number;
-};
+export type VendorLimit = Schemas['LimitResource'];
 
 export type PriceChange = Schemas['PriceChangeResource'];
 export type PriceSource = Schemas['PriceSource'];
 
-export type MrpRequest = Omit<Schemas['MrpRequestResource'], 'pack_size'> & {
-  pack_size: PackSize | null;
-};
+export type MrpRequest = Schemas['MrpRequestResource'];
 export type MrpRejectReason = Schemas['MrpRejectReason'];
 export type MrpRejectBody = Schemas['RejectMrpRequestRequest'];
 

@@ -27,11 +27,19 @@ export const ruleFor = ({ applies_to: target, target_name: name }: PriceRuleLine
 export const ruleWhere = ({ scope_type: scope, scope_name: name }: PriceRuleLine) =>
   scope === 'all' ? 'All stores' : (name ?? (scope === 'city' ? 'Deleted city' : 'Deleted store'));
 
+/** Inside a sentence: "all stores", "Bengaluru". Names keep their capitals. */
+export const ruleWhereInside = (rule: PriceRuleLine) =>
+  rule.scope_type === 'all' ? 'all stores' : ruleWhere(rule);
+
 /** "Buying cost + 12.5%", "5% off MRP", "At MRP". */
 export function priceText({ method, percent }: Pick<RuleBody, 'method' | 'percent'>) {
   if (method === 'markup') return percent === 0 ? 'Buying cost' : `Buying cost + ${percent}%`;
   return percent === 0 ? 'At MRP' : `${percent}% off MRP`;
 }
+
+/** The same inside a sentence: "10% off MRP", "buying cost + 15%". MRP stays as it is. */
+export const priceTextInside = (rule: Parameters<typeof priceText>[0]) =>
+  priceText(rule).replace(/^[AB]/, (first) => first.toLowerCase());
 
 /** At MRP there is nothing to round. */
 export const roundingText = ({ method, percent, rounding }: PriceRuleLine) =>

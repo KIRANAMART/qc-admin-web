@@ -1,4 +1,4 @@
-# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268), service areas and timings (KAN-269), vendor applications (KAN-322), vendors (KAN-323), catalog masters (KAN-380), products and photos (KAN-381)
+# Dev end-to-end tests: staff login (KAN-170), staff users (KAN-171), roles and scope (KAN-172), audit log (KAN-173), cities (KAN-267), dark stores (KAN-268), service areas and timings (KAN-269), vendor applications (KAN-322), vendors (KAN-323), catalog masters (KAN-380), products and photos (KAN-381), prices (KAN-449)
 
 `pnpm test:e2e:dev` runs `e2e-dev/*.spec.ts` with Playwright against the **real dev stack**:
 browser -> https://admin.<domain> (AUTH_MODE=laravel) -> Kong -> qc-backend `/admin/v1/auth`.
@@ -116,6 +116,17 @@ and the mail log: the email must link to the import page (`CATALOG_FILES_URL` of
 `files`. Deletes its products and brand. Wait a minute between runs, also between these two files: together they come near
 the limit of 120 calls a minute.
 
+`pricing.spec.ts` (KAN-449): the super admin sets a price in the store price list. Above the MRP it is refused, else it is in the
+history and customers see it at once, on the category page and the product page of the shop (that test is **skipped until stock
+(KAN-84) exists**; that ticket must give `E2E-PRICE-BASMATI-1KG` stock in the store `Area Test Main`). A price rule shows what
+changes before it is saved, leaves prices set by hand alone, and the worker writes the others. A CSV file with 500 rows, 10 of them
+wrong, ends with 490 prices, a report, an email and an error file, which goes back in once it is corrected. Uses `E2E_STAFF_*` (the
+identifier must be the email address) and the mail log: the email must link to the price files page (`PRICING_FILES_URL` of the
+backend). Needs the starter categories, `CATALOG_MEDIA_DISK=media` and a worker on queues `default`, `media` and `files`. It uses the
+two stores of `service-areas`, so don't run both at once. The product `Price Test Basmati`, its brand and tax class are made once
+and hidden after a run; the 25 draft products with the 500 SKUs are deleted. Takes about 1.5 minutes; wait a minute between runs.
+Only this file: `pnpm test:e2e:dev pricing`. Local run: `E2E_SHOP_URL=http://localhost:3200` and the customer web on that port.
+
 ## Accounts (once, in the dev api pod)
 Two staff users. Passwords: 10+ chars, upper, lower, number. The first one needs a role that can
 open /dashboard/overview: `--role=super_admin` once IAM-B3 (KAN-160) is merged (before that, drop the flag).
@@ -148,6 +159,7 @@ pnpm test:e2e:dev            # report: playwright-report-dev/index.html
 | `E2E_SMS_LOG_CMD` | `kubectl -n kiranamart-dev logs deploy/qc-backend-api --since=5m --tail=5000` | prints the SMS log (SMS_DRIVER=log), KAN-322 |
 | `E2E_VENDOR_API_URL` | `https://api.130-210-93-66.sslip.io/vendor/v1` | where the test vendor registers, KAN-322 |
 | `E2E_CUSTOMER_API_URL` | `https://api.130-210-93-66.sslip.io/customer/v1` | the public serviceability check (KAN-269) and category tree (KAN-380) |
+| `E2E_SHOP_URL` | `https://shop.130-210-93-66.sslip.io` | the shop, where customers must see a new price (KAN-449) |
 | `E2E_RESET_LINK` | - | once Brevo sends real emails: paste the reset link from the inbox instead of reading the log |
 
 The invite test always reads the log (it invites a new made-up address each run), so with Brevo on

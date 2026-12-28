@@ -49,6 +49,9 @@ export const VENDOR_API_URL =
 export const CUSTOMER_API_URL =
   process.env.E2E_CUSTOMER_API_URL ?? 'https://api.130-210-93-66.sslip.io/customer/v1';
 
+/** KAN-449: the shop, where customers must see a new price. */
+export const SHOP_URL = process.env.E2E_SHOP_URL ?? 'https://shop.130-210-93-66.sslip.io';
+
 /** SMS_DRIVER=log: the API pod writes every SMS to its log. */
 const DEFAULT_SMS_LOG_CMD =
   'kubectl -n kiranamart-dev logs deploy/qc-backend-api --since=5m --tail=5000';

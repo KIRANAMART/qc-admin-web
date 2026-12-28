@@ -25,7 +25,14 @@ import type {
 import { useCreateRule } from '../api/use-create-rule';
 import { usePreviewRule } from '../api/use-preview-rule';
 import { useUpdateRule } from '../api/use-update-rule';
-import { priceText, ROUNDINGS, ruleTitle, ruleWhere, TARGETS } from '../lib/rule-text';
+import {
+  priceTextInside,
+  ROUNDINGS,
+  ruleTitle,
+  ruleWhere,
+  ruleWhereInside,
+  TARGETS
+} from '../lib/rule-text';
 import {
   emptyRule,
   MAX_PERCENT,
@@ -152,8 +159,8 @@ export function RuleForm({
         )}
         {rule && !rule.can_change && (
           <AuthBanner tone='info'>
-            This rule counts for {ruleWhere(rule).toLowerCase()}. Only staff who work in all cities
-            can change it.
+            This rule counts for {ruleWhereInside(rule)}. Only staff who work in all cities can
+            change it.
           </AuthBanner>
         )}
         {exists && (
@@ -307,7 +314,7 @@ export function RuleForm({
       </form>
       {asked && (
         <PreviewDialog
-          name={`${titleOf(asked.body)}, ${priceText(asked.body).toLowerCase()}`}
+          name={`${titleOf(asked.body)}, ${priceTextInside(asked.body)}`}
           preview={asked.preview}
           saving={saving}
           onConfirm={() => void save(asked.body)}
